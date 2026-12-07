@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b52">
+<title>خطبة وزواج بالحلال</title>
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#"><span class="brand-icon">💍</span><span><b>خدمة</b><small>زواج بالحلال</small></span></a>
+<div class="top-actions">
+<button class="ghost-btn" onclick="openModal('requestModal')">＋ إضافة طلب</button>
+<button class="login-btn" onclick="openModal('loginModal')">دخول / حساب جديد</button>
+</div>
+</header>
+<main>
+<section class="hero">
+<div class="hero-content">
+<span class="eyebrow">5EDMA · زواج بالحلال</span>
+<h1>بداية حكاية<br><span>تُبنى على التفاهم</span></h1>
+<p>مساحة جادة للباحثين عن شريك الحياة، بخصوصية واحترام وإشراف إدارة التطبيق.</p>
+<button class="primary-btn" onclick="openModal('loginModal')">ابدأ رحلتك ←</button>
+</div>
+<div class="hero-art"><div class="ring">💍</div><div class="art-caption">المودة · الاحترام · التوافق</div></div>
+</section>
+
+<section class="section welcome">
+<div><span class="eyebrow purple">مساحتك الخاصة</span><h2>اختر القسم المناسب</h2><p>تصفح الأقسام حسب نوع الحساب والاشتراك.</p></div>
+<div class="preview-note">الطلبات المنشورة والمعتمدة من إدارة التطبيق فقط.</div>
+</section>
+
+<section class="category-grid" id="categories">
+<article class="category free-card" onclick="selectCategory('free')">
+<div class="category-icon">♧</div><span class="category-label">مجاني للنساء المسجلات</span>
+<h3>طلبات الزواج العادية</h3><p>طلبات الرجال العادية المعتمدة، متاحة للنساء المسجلات.</p><span class="category-link">تصفح الطلبات ←</span><div class="gender-art">♂　♀</div>
+</article>
+<article class="category women-card" onclick="selectCategory('women')">
+<div class="category-icon">✿</div><span class="category-label vip-label">VIP · للرجال</span>
+<h3>عروض النساء المميزة</h3><p>عروض نسائية مميزة تتطلب اشتراكاً فعالاً.</p><span class="category-link">اكتشف العروض ←</span><div class="flower-art">✿</div>
+</article>
+<article class="category men-card" onclick="selectCategory('men')">
+<div class="category-icon">♛</div><span class="category-label vip-label">VIP · للنساء</span>
+<h3>عروض الرجال المميزة</h3><p>طلبات رجال مميزة للنساء المشتركات في VIP.</p><span class="category-link">اكتشف العروض ←</span><div class="crown-art">♛</div>
+</article>
+</section>
+
+
+
+
+
+<section class="direct-marriage-contact" id="direct-marriage-contact">
+  <div class="direct-contact-icon">💌</div>
+  <div class="direct-contact-content">
+    <span class="direct-contact-label">تنويه خاص للفتيات</span>
+    <h2>حابة تقدمي طلب زواج بشكل مباشر؟</h2>
+    <p>
+      إذا كنتِ ترغبين بالتواصل مع صاحب الموقع مباشرة لتقديم طلب زواج بالحلال،
+      أو واجهتِ صعوبة في التسجيل أو استخدام الموقع، فيكِ تتواصلي معنا مباشرة عبر واتساب.
+    </p>
+    <a class="direct-contact-button"
+       href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D9%86%D8%A7%20%D9%81%D8%AA%D8%A7%D8%A9%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D9%85%D9%88%D9%82%D8%B9%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A8%D8%B4%D9%83%D9%84%20%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%20%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85%20%D8%B7%D9%84%D8%A8%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D8%A3%D9%88%D8%AF%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%AA%D9%82%D8%AF%D9%8A%D9%85%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8."
+       target="_blank" rel="noopener">
+       <span>تواصلي مباشرة عبر واتساب</span>
+       <span class="direct-contact-whatsapp">✆</span>
+    </a>
+    <small>سيتم استقبال رسالتك والتواصل معك لمتابعة طلبك بكل خصوصية واحترام.</small>
+  </div>
+</section>
+
+<section class="section vip-showcase" id="womenVipTeasers">
+  <div class="vip-showcase-heading">
+    <span class="vip-showcase-kicker">زواج بالحلال</span>
+    <h2>🌸 عروض العضوية المميزة</h2>
+    <p>تعرّف على نماذج الملفات المتاحة ضمن عضوية VIP</p>
+  </div>
+
+  <div class="vip-showcase-grid">
+
+    <article class="vip-showcase-card">
+      <div class="vip-showcase-card-top">
+        <span class="vip-showcase-badge">👑 VIP</span>
+        <span class="vip-showcase-sample">ملف تجريبي</span>
+      </div>
+      <div class="vip-showcase-profile">
+        <div class="vip-showcase-avatar">ج</div>
+        <div class="vip-showcase-name">
+          <h3>جوري</h3>
+          <span>عضوية نسائية مميزة</span>
+        </div>
+      </div>
+      <div class="vip-showcase-info">
+        <div><span>العمر</span><strong>24 سنة</strong></div>
+        <div><span>المحافظة</span><strong>دمشق</strong></div>
+      </div>
+      <div class="vip-showcase-locked">🔒 التفاصيل الكاملة متاحة لمشتركي VIP</div>
+      <a class="vip-showcase-card-button"
+         href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%85%D9%84%D9%81%20%D8%AC%D9%88%D8%B1%D9%8A%20%D9%81%D9%8A%20%D9%82%D8%B3%D9%85%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D9%83%D9%8A%D9%81%D9%8A%D8%A9%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20VIP."
+         target="_blank" rel="noopener">استفسر عن العرض</a>
+    </article>
+    <article class="vip-showcase-card">
+      <div class="vip-showcase-card-top">
+        <span class="vip-showcase-badge">👑 VIP</span>
+        <span class="vip-showcase-sample">ملف تجريبي</span>
+      </div>
+      <div class="vip-showcase-profile">
+        <div class="vip-showcase-avatar">م</div>
+        <div class="vip-showcase-name">
+          <h3>مادلين</h3>
+          <span>عضوية نسائية مميزة</span>
+        </div>
+      </div>
+      <div class="vip-showcase-info">
+        <div><span>العمر</span><strong>27 سنة</strong></div>
+        <div><span>المحافظة</span><strong>حمص</strong></div>
+      </div>
+      <div class="vip-showcase-locked">🔒 التفاصيل الكاملة متاحة لمشتركي VIP</div>
+      <a class="vip-showcase-card-button"
+         href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%85%D9%84%D9%81%20%D9%85%D8%A7%D8%AF%D9%84%D9%8A%D9%86%20%D9%81%D9%8A%20%D9%82%D8%B3%D9%85%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D9%83%D9%8A%D9%81%D9%8A%D8%A9%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20VIP."
+         target="_blank" rel="noopener">استفسر عن العرض</a>
+    </article>
+    <article class="vip-showcase-card">
+      <div class="vip-showcase-card-top">
+        <span class="vip-showcase-badge">👑 VIP</span>
+        <span class="vip-showcase-sample">ملف تجريبي</span>
+      </div>
+      <div class="vip-showcase-profile">
+        <div class="vip-showcase-avatar">س</div>
+        <div class="vip-showcase-name">
+          <h3>سالي</h3>
+          <span>عضوية نسائية مميزة</span>
+        </div>
+      </div>
+      <div class="vip-showcase-info">
+        <div><span>العمر</span><strong>25 سنة</strong></div>
+        <div><span>المحافظة</span><strong>اللاذقية</strong></div>
+      </div>
+      <div class="vip-showcase-locked">🔒 التفاصيل الكاملة متاحة لمشتركي VIP</div>
+      <a class="vip-showcase-card-button"
+         href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%85%D9%84%D9%81%20%D8%B3%D8%A7%D9%84%D9%8A%20%D9%81%D9%8A%20%D9%82%D8%B3%D9%85%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D9%83%D9%8A%D9%81%D9%8A%D8%A9%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20VIP."
+         target="_blank" rel="noopener">استفسر عن العرض</a>
+    </article>
+    <article class="vip-showcase-card">
+      <div class="vip-showcase-card-top">
+        <span class="vip-showcase-badge">👑 VIP</span>
+        <span class="vip-showcase-sample">ملف تجريبي</span>
+      </div>
+      <div class="vip-showcase-profile">
+        <div class="vip-showcase-avatar">ل</div>
+        <div class="vip-showcase-name">
+          <h3>لارا</h3>
+          <span>عضوية نسائية مميزة</span>
+        </div>
+      </div>
+      <div class="vip-showcase-info">
+        <div><span>العمر</span><strong>23 سنة</strong></div>
+        <div><span>المحافظة</span><strong>حلب</strong></div>
+      </div>
+      <div class="vip-showcase-locked">🔒 التفاصيل الكاملة متاحة لمشتركي VIP</div>
+      <a class="vip-showcase-card-button"
+         href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%85%D9%84%D9%81%20%D9%84%D8%A7%D8%B1%D8%A7%20%D9%81%D9%8A%20%D9%82%D8%B3%D9%85%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D9%83%D9%8A%D9%81%D9%8A%D8%A9%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20VIP."
+         target="_blank" rel="noopener">استفسر عن العرض</a>
+    </article>
+    <article class="vip-showcase-card">
+      <div class="vip-showcase-card-top">
+        <span class="vip-showcase-badge">👑 VIP</span>
+        <span class="vip-showcase-sample">ملف تجريبي</span>
+      </div>
+      <div class="vip-showcase-profile">
+        <div class="vip-showcase-avatar">ي</div>
+        <div class="vip-showcase-name">
+          <h3>ياسمين</h3>
+          <span>عضوية نسائية مميزة</span>
+        </div>
+      </div>
+      <div class="vip-showcase-info">
+        <div><span>العمر</span><strong>26 سنة</strong></div>
+        <div><span>المحافظة</span><strong>طرطوس</strong></div>
+      </div>
+      <div class="vip-showcase-locked">🔒 التفاصيل الكاملة متاحة لمشتركي VIP</div>
+      <a class="vip-showcase-card-button"
+         href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%85%D9%84%D9%81%20%D9%8A%D8%A7%D8%B3%D9%85%D9%8A%D9%86%20%D9%81%D9%8A%20%D9%82%D8%B3%D9%85%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D9%83%D9%8A%D9%81%D9%8A%D8%A9%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20VIP."
+         target="_blank" rel="noopener">استفسر عن العرض</a>
+    </article>
+    <article class="vip-showcase-card">
+      <div class="vip-showcase-card-top">
+        <span class="vip-showcase-badge">👑 VIP</span>
+        <span class="vip-showcase-sample">ملف تجريبي</span>
+      </div>
+      <div class="vip-showcase-profile">
+        <div class="vip-showcase-avatar">ر</div>
+        <div class="vip-showcase-name">
+          <h3>ريتا</h3>
+          <span>عضوية نسائية مميزة</span>
+        </div>
+      </div>
+      <div class="vip-showcase-info">
+        <div><span>العمر</span><strong>28 سنة</strong></div>
+        <div><span>المحافظة</span><strong>حماة</strong></div>
+      </div>
+      <div class="vip-showcase-locked">🔒 التفاصيل الكاملة متاحة لمشتركي VIP</div>
+      <a class="vip-showcase-card-button"
+         href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D9%85%D9%84%D9%81%20%D8%B1%D9%8A%D8%AA%D8%A7%20%D9%81%D9%8A%20%D9%82%D8%B3%D9%85%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D9%83%D9%8A%D9%81%D9%8A%D8%A9%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20VIP."
+         target="_blank" rel="noopener">استفسر عن العرض</a>
+    </article>
+  </div>
+
+  <div class="vip-showcase-footer">
+    <div>
+      <strong>💎 اكتشف التفاصيل الكاملة</strong>
+      <p>تواصل معنا لمعرفة باقات VIP وطريقة تفعيل اشتراكك.</p>
+    </div>
+    <a class="vip-showcase-subscribe"
+       href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D9%81%D9%8A%20VIP%20%D8%B6%D9%85%D9%86%20%D9%82%D8%B3%D9%85%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84.%20%D8%A3%D8%B1%D8%AC%D9%88%20%D8%A5%D8%B1%D8%B3%D8%A7%D9%84%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D8%A7%D9%82%D8%A9%20%D9%88%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%A7%D9%84%D8%AA%D9%81%D8%B9%D9%8A%D9%84."
+       target="_blank" rel="noopener">👑 اشتراك VIP عبر واتساب</a>
+  </div>
+
+  <p class="vip-showcase-disclaimer">
+    تنويه: الأسماء والبيانات المعروضة تجريبية لتوضيح شكل البطاقات، ولا تمثل عضوات أو طلبات زواج حقيقية.
+  </p>
+</section>
+
+
+
+<section class="section list-section" id="listSection">
+<div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">طلبات الزواج العادية</h2></div><span class="count" id="resultCount">0 طلب</span></div>
+
+<div class="cards" id="offerCards"></div>
+<p class="empty-message" id="emptyMessage">لا توجد طلبات منشورة حالياً في هذا القسم.</p>
+</section>
+
+<section class="section how"><span class="eyebrow purple">كيف تبدأ؟</span><h2>خطوات واضحة</h2>
+<div class="steps"><article><b>01</b><h3>أنشئ حسابك</h3><p>رقم هاتف وكلمة مرور وتحديد الجنس.</p></article><article><b>02</b><h3>تأكيد الإدارة</h3><p>تفعيل الحساب يدوياً بعد مراجعة الإدارة.</p></article><article><b>03</b><h3>أرسل طلبك</h3><p>تعبئة البيانات وإرسالها للمراجعة.</p></article></div>
+</section>
+<section class="trust-strip"><div>🔒 <b>خصوصية البيانات</b><small>عرض المعلومات وفق الصلاحيات</small></div><div>✓ <b>مراجعة إدارية</b><small>لا ينشر أي طلب تلقائياً</small></div><div>♡ <b>تواصل منظم</b><small>وفق موافقة الطرفين</small></div></section>
+</main>
+<footer><b>خطبة وزواج</b> · زواج بالحلال<small>نسعى لتجربة جادة ومحترمة</small></footer>
+
+<div class="modal-backdrop" id="loginModal"><form class="modal">
+<button type="button" class="close" onclick="closeModal('loginModal')">×</button><div class="modal-symbol">💍</div><h2>إنشاء حساب / تسجيل الدخول</h2><p>حساب خاص بقسم الزواج فقط.</p>
+<label>رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="09[0-9]{8}" autocomplete="tel" required placeholder="09xxxxxxxx">
+<label>كلمة المرور</label><input id="password" type="password" minlength="6" required placeholder="كلمة المرور — 6 أحرف على الأقل">
+<label>الجنس</label><div class="gender-options"><label><input type="radio" name="gender" value="male" required> ♂ ذكر</label><label><input type="radio" name="gender" value="female" required> ♀ أنثى</label></div>
+<label class="check-line"><input type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر وأن بياناتي صحيحة.</label>
+<div class="notice">التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.</div>
+<button class="primary-btn full" type="submit">متابعة</button></form></div>
+
+
+<div class="modal-backdrop" id="marriageProfileModal">
+  <form class="modal marriage-profile-modal" id="marriageProfileForm">
+    <button type="button" class="close" onclick="closeModal('marriageProfileModal')">×</button>
+    <div class="modal-symbol">✨</div>
+    <h2>إعدادات حسابي</h2>
+    <p>اختَر اسماً مستعاراً ورمزاً شخصياً يظهران على بطاقة طلبك.</p>
+    <label class="profile-field">
+      الاسم المستعار
+      <input name="nickname" type="text" minlength="2" maxlength="24"
+        required placeholder="اكتب الاسم الذي تحب أن يظهر">
+    </label>
+    <div class="profile-avatar-title">اختر الرمز الشخصي</div>
+    <div id="marriageAvatarChoices" class="marriage-avatar-grid"></div>
+    <div id="marriageProfileMessage" class="notice">
+      هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. لا يظهر اسمك الحقيقي أو رقم هاتفك.
+    </div>
+    <button class="primary-btn full" type="submit">حفظ التعديلات</button>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitDemo(event,'request')">
+<button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol">♡</div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
+<div class="form-grid">
+<label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
+<label>العمر<input name="age" type="number" min="18" max="90" required></label>
+<label>المهنة<input name="job" required placeholder="المهنة"></label>
+<label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
+<label>الطائفة<select name="religion"><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>الطائفة المطلوبة<select name="preferred_religion"><option>جميع الطوائف</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>العمر المطلوب من / إلى<div class="age-range"><input name="age_from" type="number" min="18" placeholder="من"><input name="age_to" type="number" min="18" placeholder="إلى"></div></label>
+<label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
+<label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
+<label>طريقة التواصل<select name="contact"><option>عن طريق إدارة التطبيق</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
+<div class="notice form-notice">بمجرد إرسال الطلب إلى الإدارة عبر واتساب، ستتواصل معك الإدارة لتدبير أمور دفع أجور نشر الطلب. يرجى إرسال الطلب وانتظار تواصل الإدارة معك.</div>
+</div>
+<label>نوع الطلب<select name="request_type" required><option value="عادي">طلب عادي</option><option value="VIP">طلب VIP</option></select></label>
+<div class="notice">سيتم إرسال بياناتك إلى إدارة التطبيق عبر واتساب. لا يُنشر طلبك إلا بعد مراجعته وموافقتك والتحقق من الدفع عند الحاجة.</div>
+<button class="primary-btn full" type="submit">إرسال الطلب عبر واتساب</button></form></div>
+
+<div class="modal-backdrop" id="vipModal"><div class="modal"><button class="close" onclick="closeModal('vipModal')">×</button><div class="modal-symbol">♛</div><h2>عروض VIP</h2><p id="vipText">مشاهدة العروض تتطلب حساباً مناسباً واشتراكاً فعالاً.</p><div class="notice">بعد طلب الاشتراك، تتواصل معك الإدارة لترتيب الدفع وتفعيل الباقة. الأسعار والمدد تحددها الإدارة.</div><button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+
+</body></html>
