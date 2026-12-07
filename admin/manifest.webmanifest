@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "إدارة خطبة وزواج",
+  "short_name": "إدارة الزواج",
+  "description": "إدارة خطبة وزواج - تطبيق إدارة مستقل",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#70475f",
+  "icons": [
+    {
+      "src": "./icons/app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
