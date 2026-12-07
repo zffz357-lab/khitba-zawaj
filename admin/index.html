@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة زواج بالحلال</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1f7;color:#292333;font-family:Tahoma,Arial,sans-serif}
+header{background:#30243c;color:white;padding:22px 16px;text-align:center}
+header h1{margin:0 0 7px;font-size:23px}header p{margin:0;color:#e3d8eb;font-size:13px}
+main{max-width:1000px;margin:20px auto;padding:0 12px}
+.panel{background:white;border-radius:15px;padding:17px;margin:14px 0;box-shadow:0 3px 15px #24152b0d}
+h2{font-size:18px;margin:0 0 15px;color:#513b60}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd4e4;border-radius:9px;margin:6px 0 12px;font:inherit;background:#fff}
+button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:bold;cursor:pointer;margin:3px}
+.primary{background:#65427d;color:white}.green{background:#16834b;color:white}.red{background:#c43c48;color:white}.black{background:#29252d;color:white}.pink{background:#f8e1ed;color:#8e315e}.blue{background:#e0edff;color:#245a9c}
+.hidden{display:none!important}.muted{color:#777;font-size:13px}.message{padding:10px;border-radius:8px;background:#f1eaf6;margin:10px 0;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+.stat{background:#f5f0f8;border-radius:11px;padding:13px;text-align:center}.stat b{display:block;font-size:24px;color:#684782;margin-bottom:4px}
+.member,.package{border:1px solid #eee5f1;border-radius:11px;padding:13px;margin:10px 0}
+.member strong{font-size:16px}.actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+#login{max-width:420px;margin:35px auto}
+</style>
+
+<meta name="theme-color" content="#70475f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إدارة زواج">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/app.svg" type="image/svg+xml">
+<link rel="stylesheet" >
+</head>
+<body>
+<header><h1>لوحة إدارة زواج بالحلال</h1><p>إدارة الأعضاء والعضويات والعروض المميزة</p></header>
+<main>
+<section id="login" class="panel">
+<h2>دخول المدير</h2>
+<p class="muted">أنشئ حساب المدير المستقل باستخدام البريد المدعو للإدارة.</p>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button class="primary" style="width:100%" onclick="login()">دخول لوحة الإدارة</button>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="registerAdmin()">إنشاء حساب المدير لأول مرة</button>
+<div id="loginMsg" class="message hidden"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<div class="row" style="align-items:center">
+<div><h2 style="margin:0">إدارة القسم</h2><span class="muted">لوحة مستقلة عن الإدارة العامة</span></div>
+<div style="text-align:left"><button class="black" onclick="logout()">تسجيل الخروج</button></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>إحصائيات الأعضاء</h2>
+<div class="stats">
+<div class="stat"><b id="allCount">0</b>كل الأعضاء</div>
+<div class="stat"><b id="pendingCount">0</b>بانتظار الموافقة</div>
+<div class="stat"><b id="approvedCount">0</b>مقبولون</div>
+<div class="stat"><b id="rejectedCount">0</b>مرفوضون</div>
+<div class="stat"><b id="suspendedCount">0</b>موقوفون</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>الأعضاء وطلبات التسجيل</h2>
+<div class="row">
+<select id="statusFilter" onchange="renderMembers()">
+<option value="all">كل الحالات</option>
+<option value="pending">بانتظار الموافقة</option>
+<option value="approved">مقبول</option>
+<option value="rejected">مرفوض</option>
+<option value="suspended">موقوف</option>
+</select>
+<input id="memberSearch" placeholder="بحث برقم الهاتف" oninput="renderMembers()">
+</div>
+<div id="membersList">جارٍ تحميل الأعضاء...</div>
+</div>
+
+<div class="panel">
+<h2>إنشاء باقة VIP</h2>
+<div class="row">
+<input id="packageName" placeholder="اسم الباقة">
+<select id="packageAudience">
+<option value="male">للرجال: مشاهدة عروض النساء</option>
+<option value="female">للنساء: مشاهدة عروض الرجال</option>
+</select>
+<input id="packageDays" type="number" min="1" value="30" placeholder="المدة بالأيام">
+<input id="packagePrice" type="number" min="0" placeholder="السعر">
+</div>
+<button class="primary" onclick="addPackage()">إضافة الباقة</button>
+<div id="packagesList"></div>
+</div>
+
+<div class="panel">
+<h2>منح اشتراك VIP لعضو</h2>
+<p class="muted">اختر عضواً مقبولاً وباقة، ثم سجّل الاشتراك بعد الاتفاق على الدفع.</p>
+<select id="subscriptionMember"><option value="">اختر العضو</option></select>
+<select id="subscriptionPackage"><option value="">اختر الباقة</option></select>
+<select id="paymentStatus">
+<option value="paid">مدفوع</option>
+<option value="waived">ممنوح مجاناً</option>
+<option value="pending">بانتظار الدفع</option>
+</select>
+<button class="green" onclick="grantSubscription()">تسجيل الاشتراك</button>
+<div id="subscriptionMsg" class="message hidden"></div>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://wjqconzpvuzmnmzsyebw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let members = [], packages = [], memberProfiles = [], memberSubscriptions = [];
+
+function msg(id,text){
+ const el=document.getElementById(id);
+ el.textContent=text;el.classList.remove('hidden');
+}
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email||!password)return msg('loginMsg','أدخل البريد وكلمة المرور.');
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error)return msg('loginMsg','تعذر تسجيل الدخول: '+error.message);
+ const {data:claimed,error:claimError}=await db.rpc('marriage_claim_admin_invite');
+ if(claimError||!claimed){await db.auth.signOut();return msg('loginMsg','هذا البريد غير مدعو لإدارة التطبيق.');}
+ const {data:admin,error:adminError}=await db.from('marriage_admins')
+   .select('user_id').eq('user_id',data.user.id).maybeSingle();
+ if(adminError||!admin){
+   await db.auth.signOut();
+   return msg('loginMsg','هذا الحساب غير مسجل كمدير في التطبيق.');
+ }
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ await loadAll();
+}
+async function registerAdmin(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email||!password)return msg('loginMsg','أدخل البريد وكلمة المرور أولاً.');
+ if(password.length<6)return msg('loginMsg','كلمة المرور يجب ألا تقل عن 6 أحرف.');
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error)return msg('loginMsg','تعذر إنشاء الحساب: '+error.message);
+ if(!data.session)return msg('loginMsg','تم إنشاء الحساب. أكمل تأكيد البريد إذا طُلب منك، ثم ارجع وسجّل الدخول.');
+ const {data:claimed,error:claimError}=await db.rpc('marriage_claim_admin_invite');
+ if(claimError||!claimed){await db.auth.signOut();return msg('loginMsg','هذا البريد غير مدعو لإدارة التطبيق.');}
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ await loadAll();
+}
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+async function loadAll(){
+ await Promise.all([loadMembers(),loadPackages()]);
+}
+async function loadMembers(){
+ const [mr,pr,sr] = await Promise.all([
+  db.from('marriage_members').select('*').order('created_at',{ascending:false}),
+  db.from('marriage_member_profiles').select('user_id,nickname,avatar'),
+  db.from('marriage_vip_subscriptions').select('user_id,audience,ends_at,active,payment_status')
+ ]);
+ if(mr.error){
+  document.getElementById('membersList').textContent='تعذر تحميل الأعضاء: '+mr.error.message;
+  return;
+ }
+ memberProfiles = pr.error ? [] : (pr.data || []);
+ memberSubscriptions = sr.error ? [] : (sr.data || []);
+
+ const now = Date.now();
+ members = (mr.data || []).map(m=>{
+  const profile = memberProfiles.find(x=>x.user_id===m.user_id);
+  const activeUntil = audience => memberSubscriptions
+   .filter(x=>x.user_id===m.user_id && x.audience===audience &&
+     x.active && ['paid','waived'].includes(x.payment_status) &&
+     new Date(x.ends_at).getTime()>now)
+   .sort((a,b)=>new Date(b.ends_at)-new Date(a.ends_at))[0]?.ends_at || null;
+
+  return {
+   ...m,
+   nickname:profile?.nickname || '',
+   avatar:profile?.avatar || '',
+   _vipWomenUntil:activeUntil('male'),
+   _vipMenUntil:activeUntil('female')
+  };
+ });
+
+ const count=s=>members.filter(m=>m.status===s).length;
+ document.getElementById('allCount').textContent=members.length;
+ document.getElementById('pendingCount').textContent=count('pending');
+ document.getElementById('approvedCount').textContent=count('approved');
+ document.getElementById('rejectedCount').textContent=count('rejected');
+ document.getElementById('suspendedCount').textContent=count('suspended');
+
+ const select=document.getElementById('subscriptionMember');
+ select.innerHTML='<option value="">اختر العضو المقبول</option>';
+ members.filter(m=>m.status==='approved').forEach(m=>{
+  const o=document.createElement('option');
+  o.value=m.user_id;
+  o.textContent=(m.nickname ? m.nickname+' — ' : '')+
+   (m.phone||'بدون رقم')+' — '+(m.gender==='male'?'رجل':'امرأة');
+  select.appendChild(o);
+ });
+ renderMembers();
+}
+function renderMembers(){
+ const filter=document.getElementById('statusFilter').value;
+ const q=document.getElementById('memberSearch').value.trim();
+ const list=members.filter(m=>(filter==='all'||m.status===filter)&&
+  (!(q)||(m.phone||'').includes(q)||(m.nickname||'').includes(q)));
+ const box=document.getElementById('membersList');
+ if(!list.length){box.textContent='لا يوجد أعضاء مطابقون.';return}
+
+ const vipInfo = until => until
+  ? 'مفعّل حتى '+new Date(until).toLocaleDateString('ar-SY')
+  : 'غير مفعّل';
+
+ box.innerHTML=list.map(m=>{
+  const gender=m.gender==='male'?'رجل':'امرأة';
+  const status={pending:'بانتظار الموافقة',approved:'مقبول',rejected:'مرفوض',suspended:'موقوف'}[m.status]||m.status;
+  const womenActive=!!m._vipWomenUntil;
+  const menActive=!!m._vipMenUntil;
+
+  return `<div class="member">
+   <div style="display:flex;align-items:center;gap:10px">
+    ${m.avatar?`<span style="font-size:27px">${esc(m.avatar)}</span>`:''}
+    <div>
+     <strong>${esc(m.nickname||'بدون اسم مستعار')}</strong>
+     <div class="muted">${esc(m.phone||'بدون رقم')}</div>
+    </div>
+   </div>
+   <div class="muted">${gender} · الحالة: ${status} · تسجيل: ${new Date(m.created_at).toLocaleDateString('ar')}</div>
+   <div class="muted">VIP مشاهدة عروض النساء: ${vipInfo(m._vipWomenUntil)}</div>
+   <div class="muted">VIP مشاهدة عروض الرجال: ${vipInfo(m._vipMenUntil)}</div>
+   <div class="actions">
+    <button class="green" onclick="setStatus('${m.user_id}','approved')">قبول</button>
+    <button class="red" onclick="setStatus('${m.user_id}','rejected')">رفض</button>
+    <button class="black" onclick="setStatus('${m.user_id}','suspended')">إيقاف</button>
+    <button class="pink" onclick="setVip('${m.user_id}','vip_women_access',${!womenActive})">${womenActive?'إلغاء VIP النساء':'منح VIP النساء'}</button>
+    <button class="blue" onclick="setVip('${m.user_id}','vip_men_access',${!menActive})">${menActive?'إلغاء VIP الرجال':'منح VIP الرجال'}</button>
+   </div>
+  </div>`;
+ }).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function setStatus(id,status){
+ const {error}=await db.from('marriage_members').update({status}).eq('user_id',id);
+ if(error)return alert('تعذر تعديل الحالة: '+error.message);
+ await loadMembers();
+}
+async function setVip(id,column,value){
+ const audience = column==='vip_women_access' ? 'male' : 'female';
+
+ if(value){
+  const raw=prompt('كم مدة اشتراك VIP بالأيام؟');
+  if(raw===null)return;
+  const days=Number(raw);
+  if(!Number.isFinite(days)||days<=0){
+   alert('أدخل مدة صحيحة أكبر من صفر.');
+   return;
+  }
+
+  const start=new Date();
+  const end=new Date(start.getTime()+days*86400000);
+
+  const {error:subError}=await db.from('marriage_vip_subscriptions').insert({
+   user_id:id,
+   package_id:null,
+   audience,
+   starts_at:start.toISOString(),
+   ends_at:end.toISOString(),
+   payment_status:'paid',
+   active:true
+  });
+  if(subError)return alert('تعذر إنشاء اشتراك VIP: '+subError.message);
+
+  const {error}=await db.from('marriage_members')
+   .update({[column]:true}).eq('user_id',id);
+  if(error)return alert('تم تسجيل الاشتراك لكن تعذر تفعيل الصلاحية: '+error.message);
+
+  alert('تم تفعيل VIP لمدة '+days+' يوم. ينتهي بتاريخ '+end.toLocaleDateString('ar-SY'));
+ }else{
+  const {error:subError}=await db.from('marriage_vip_subscriptions')
+   .update({active:false})
+   .eq('user_id',id)
+   .eq('audience',audience)
+   .eq('active',true);
+  if(subError)return alert('تعذر إلغاء الاشتراك: '+subError.message);
+
+  const {error}=await db.from('marriage_members')
+   .update({[column]:false}).eq('user_id',id);
+  if(error)return alert('تعذر إلغاء صلاحية VIP: '+error.message);
+ }
+
+ await loadMembers();
+}
+async function loadPackages(){
+ const {data,error}=await db.from('marriage_vip_packages').select('*').order('created_at',{ascending:false});
+ if(error){document.getElementById('packagesList').textContent='تعذر تحميل الباقات: '+error.message;return}
+ packages=data||[];
+ const sel=document.getElementById('subscriptionPackage');
+ sel.innerHTML='<option value="">اختر الباقة</option>';
+ packages.filter(p=>p.active).forEach(p=>{
+  const o=document.createElement('option');o.value=p.id;
+  o.textContent=p.name+' — '+p.duration_days+' يوم — '+p.price+' '+(p.currency||'SYP');
+  sel.appendChild(o);
+ });
+ document.getElementById('packagesList').innerHTML=packages.map(p=>
+  `<div class="package">${esc(p.name)} · ${p.audience==='male'?'للرجال':'للنساء'} · ${p.duration_days} يوم · ${p.price} ${esc(p.currency||'SYP')} · ${p.active?'فعالة':'متوقفة'}
+  <button class="${p.active?'black':'green'}" onclick="togglePackage('${p.id}',${!p.active})">${p.active?'إيقاف الباقة':'تفعيل الباقة'}</button></div>`
+ ).join('')||'لا توجد باقات بعد.';
+}
+async function addPackage(){
+ const name=document.getElementById('packageName').value.trim();
+ const audience=document.getElementById('packageAudience').value;
+ const duration_days=Number(document.getElementById('packageDays').value);
+ const price=Number(document.getElementById('packagePrice').value);
+ if(!name||duration_days<1||price<0||!Number.isFinite(price))return alert('أدخل اسم الباقة والمدة والسعر بشكل صحيح.');
+ const {error}=await db.from('marriage_vip_packages').insert({name,audience,duration_days,price,currency:'SYP',active:true});
+ if(error)return alert('تعذر إضافة الباقة: '+error.message);
+ document.getElementById('packageName').value='';
+ document.getElementById('packagePrice').value='';
+ await loadPackages();
+}
+async function togglePackage(id,active){
+ const {error}=await db.from('marriage_vip_packages').update({active}).eq('id',id);
+ if(error)return alert('تعذر تعديل الباقة: '+error.message);
+ await loadPackages();
+}
+async function grantSubscription(){
+ const user_id=document.getElementById('subscriptionMember').value;
+ const package_id=document.getElementById('subscriptionPackage').value;
+ const payment_status=document.getElementById('paymentStatus').value;
+ const p=packages.find(x=>x.id===package_id);
+ const m=members.find(x=>x.user_id===user_id);
+ if(!user_id||!p||!m)return msg('subscriptionMsg','اختر عضواً وباقة أولاً.');
+ if((p.audience==='male'&&m.gender!=='male')||(p.audience==='female'&&m.gender!=='female'))
+  return msg('subscriptionMsg','هذه الباقة مخصصة للجنس الآخر.');
+ const start=new Date(),end=new Date(start.getTime()+p.duration_days*86400000);
+ const {error}=await db.from('marriage_vip_subscriptions').insert({
+  user_id,package_id,audience:p.audience,starts_at:start.toISOString(),
+  ends_at:end.toISOString(),payment_status,active:true
+ });
+ if(error)return msg('subscriptionMsg','تعذر تسجيل الاشتراك: '+error.message);
+ const flag=p.audience==='male'?'vip_women_access':'vip_men_access';
+ const {error:flagError}=await db.from('marriage_members').update({[flag]:true}).eq('user_id',user_id);
+ if(flagError)return msg('subscriptionMsg','تم تسجيل الاشتراك لكن تعذر تفعيل صلاحية العرض: '+flagError.message);
+ msg('subscriptionMsg','تم تسجيل الاشتراك وتفعيل صلاحية VIP.');
+}
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  const {data:claimed}=await db.rpc('marriage_claim_admin_invite');
+  const {data:admin}=await db.from('marriage_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
+  if(admin){
+   document.getElementById('login').classList.add('hidden');
+   document.getElementById('dashboard').classList.remove('hidden');
+   await loadAll();
+  }else await db.auth.signOut();
+ }
+})();
+</script>
+<script src="requests.js"></script><script src="settings.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  });
+}
+</script>
+
+</body>
+</html>
