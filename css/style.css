@@ -1222,3 +1222,59 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
 .auth-modal.gender-male .auth-gender-options .gender-choice input{accent-color:#367fbe}
 .auth-modal.gender-female .auth-gender-options .gender-choice:has(input:checked){border-color:#e29aba;background:#fff0f6;color:#a94678}
 .auth-modal.gender-female .auth-gender-options .gender-choice input{accent-color:#d15e92}
+
+
+/* Elegant signed-in member toolbar */
+.top-actions{position:relative;display:flex;align-items:center;gap:9px}
+.top-actions button[hidden],.member-account-menu[hidden]{display:none!important}
+.member-account-trigger{
+  min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:0 15px;border:1px solid #d8c49b;border-radius:14px;
+  background:linear-gradient(145deg,#fffdf8,#f4ead6);color:#344768;
+  box-shadow:0 5px 15px #172b5212,inset 0 1px 0 #fff;
+  font:inherit;font-size:12px;font-weight:900;cursor:pointer;
+  transition:transform .18s,box-shadow .18s,background .2s;
+}
+.member-account-trigger:hover{transform:translateY(-2px);box-shadow:0 9px 20px #172b5220}
+.member-account-trigger:active{transform:translateY(1px) scale(.97);box-shadow:0 2px 7px #172b5218}
+.member-trigger-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:9px;background:#efe5d1;color:#927444;font-size:17px}
+.member-trigger-chevron{font-size:15px;opacity:.65;transition:transform .2s}
+.member-account-trigger[aria-expanded="true"] .member-trigger-chevron{transform:rotate(180deg)}
+.member-account-trigger.gender-male{border-color:#9fc3e8;background:linear-gradient(145deg,#fafdff,#e7f2ff);color:#245b91}
+.member-account-trigger.gender-male .member-trigger-icon{background:#d9eaff;color:#347db8}
+.member-account-trigger.gender-female{border-color:#edb8ce;background:linear-gradient(145deg,#fffafd,#ffedf5);color:#a84978}
+.member-account-trigger.gender-female .member-trigger-icon{background:#f9dce9;color:#c45c8d}
+.member-account-menu{
+  position:absolute;z-index:80;top:calc(100% + 10px);left:0;width:min(285px,calc(100vw - 24px));
+  padding:11px;border:1px solid #e8dfd0;border-radius:20px;
+  background:linear-gradient(155deg,#fff 0%,#fffdf9 100%);
+  box-shadow:0 20px 55px #101e3730;animation:memberMenuIn .18s ease-out;
+}
+@keyframes memberMenuIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.member-menu-heading{display:flex;align-items:center;gap:10px;padding:8px 8px 13px;margin-bottom:6px;border-bottom:1px solid #eee9df;color:#273d60}
+.member-menu-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#233e68,#a58a58);color:#fff;font-size:22px}
+.member-menu-heading b{display:block;font-size:12px;font-weight:950}
+.member-menu-heading small{display:block;margin-top:3px;color:#9298a5;font-size:9px}
+.member-menu-item{width:100%;display:flex;align-items:center;gap:10px;padding:11px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:#42516b;text-align:right;font:inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .15s}
+.member-menu-item>span{width:29px;height:29px;display:grid;place-items:center;flex:none;border-radius:9px;background:#f2eee6;color:#957747;font-size:17px}
+.member-menu-item>b{flex:1;font-size:11px;font-weight:850}
+.member-menu-item>i{font-style:normal;color:#a6aaba;font-size:19px}
+.member-menu-item:hover{background:#faf7f0;border-color:#eee4d2}
+.member-menu-item:active{transform:scale(.98)}
+.member-menu-divider{height:1px;margin:6px 4px;background:#eee9df}
+.member-menu-logout{color:#a34d56}
+.member-menu-logout>span{background:#fff0f0;color:#bd5d65}
+.member-account-menu.gender-male{border-color:#bfd7ef;background:linear-gradient(155deg,#fff 0%,#f4f9ff 100%)}
+.member-account-menu.gender-male .member-menu-avatar{background:linear-gradient(145deg,#2465a8,#64a6dc)}
+.member-account-menu.gender-male .member-menu-item:hover{background:#edf6ff;border-color:#d8e9f8}
+.member-account-menu.gender-male .member-menu-item>span{background:#e5f1fd;color:#347db8}
+.member-account-menu.gender-female{border-color:#f0c5d7;background:linear-gradient(155deg,#fff 0%,#fff6fa 100%)}
+.member-account-menu.gender-female .member-menu-avatar{background:linear-gradient(145deg,#bd4f83,#e88bb2)}
+.member-account-menu.gender-female .member-menu-item:hover{background:#fff0f6;border-color:#f4d8e4}
+.member-account-menu.gender-female .member-menu-item>span{background:#fce7f0;color:#c45c8d}
+@media(max-width:700px){
+ .top-actions{gap:6px}
+ .member-account-trigger{min-height:38px;padding:0 10px;border-radius:12px;font-size:11px}
+ .member-account-menu{left:0;top:calc(100% + 8px)}
+}
+@media(prefers-reduced-motion:reduce){.member-account-menu{animation:none}.member-account-trigger,.member-menu-item{transition:none}}
