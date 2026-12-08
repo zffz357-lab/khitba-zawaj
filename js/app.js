@@ -369,6 +369,13 @@ function openModal(id) {
     authMessage('هذا الخيار متاح بعد التسجيل وموافقة الإدارة.');
     return;
   }
+  if (id === 'requestModal' && marriageMember) {
+    const gender = document.querySelector('#marriageRequestForm [name="gender"]');
+    if (gender) {
+      gender.value = marriageMember.gender === 'male' ? 'رجل' : 'امرأة';
+      gender.disabled = true;
+    }
+  }
   document.getElementById(id)?.classList.add('show');
 }
 function closeModal(id) {
@@ -735,37 +742,89 @@ function applyFilters() {
   document.getElementById('emptyMessage').hidden = visible > 0;
 }
 
-async function submitDemo(event,type) {
+async async function submitMarriageRequest(event) {
   event.preventDefault();
-  if (type !== 'request') return;
-  if (!marriageMember || marriageMember.status !== 'approved') {
+  if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
-    authMessage('يجب تفعيل عضويتك أولاً.');
+    authMessage('يجب تفعيل عضويتك أولاً قبل إرسال طلب الزواج.');
     return;
   }
 
   const form = event.target;
+  const messageBox = document.getElementById('marriageRequestMessage');
+  const button = form.querySelector('[type="submit"]');
   const values = Object.fromEntries(new FormData(form).entries());
-  const message = [
-    'مرحباً، أنا عضو في برنامج زواج بالحلال وأرغب بتثبيت طلب زواج',
-    'الجنس: '+values.gender,
-    'العمر: '+values.age,
-    'المهنة: '+values.job,
-    'المدينة: '+values.city,
-    'الطائفة: '+values.religion,
-    'الطائفة المطلوبة: '+values.preferred_religion,
-    'العمر المطلوب: '+(values.age_from||'غير محدد')+' إلى '+(values.age_to||'غير محدد'),
-    'نبذة: '+values.about,
-    'مواصفات الشريك: '+values.partner,
-    'طريقة التواصل: '+values.contact,
-    'نوع الطلب: '+values.request_type,
-    'رقم العضو المسجل: '+marriageMember.phone,
-    'يرجى التواصل معي لتأكيد تفاصيل النشر والرسوم.'
-  ].join('\n');
+  const age = Number(values.age);
+  const ageFrom = values.age_from ? Number(values.age_from) : null;
+  const ageTo = values.age_to ? Number(values.age_to) : null;
+  const selectedGender = values.gender === 'رجل' ? 'male' : values.gender === 'امرأة' ? 'female' : '';
 
-  window.open('https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(message),'_blank');
-  closeModal('requestModal');
-  form.reset();
+  const showMessage = (message, error=false) => {
+    messageBox.hidden = false;
+    messageBox.textContent = message;
+    messageBox.className = error ? 'notice profile-error' : 'notice profile-success';
+  };
+
+  if (selectedGender !== marriageMember.gender) {
+    showMessage('الجنس في الطلب يجب أن يطابق جنس حسابك المسجل.', true);
+    return;
+  }
+  if (!Number.isInteger(age) || age < 18 || age > 90) {
+    showMessage('العمر يجب أن يكون بين 18 و90 سنة.', true);
+    return;
+  }
+  if ((ageFrom !== null && (!Number.isInteger(ageFrom) || ageFrom < 18 || ageFrom > 90)) ||
+      (ageTo !== null && (!Number.isInteger(ageTo) || ageTo < 18 || ageTo > 90)) ||
+      (ageFrom !== null && ageTo !== null && ageTo < ageFrom)) {
+    showMessage('تحقق من مجال العمر المطلوب؛ يجب أن يكون منطقياً وبين 18 و90.', true);
+    return;
+  }
+  if (!values.job?.trim() || !values.city?.trim() ||
+      !values.about?.trim() || !values.partner?.trim()) {
+    showMessage('يرجى إكمال المهنة والمدينة والنبذة ومواصفات الشريك.', true);
+    return;
+  }
+
+  const payload = {
+    member_id: marriageUser.id,
+    gender: marriageMember.gender,
+    age,
+    job: values.job.trim(),
+    city: values.city.trim(),
+    religion: values.religion === 'أفضل عدم الإجابة' ? null : values.religion,
+    preferred_religion: values.preferred_religion || null,
+    age_from: ageFrom,
+    age_to: ageTo,
+    about: values.about.trim(),
+    partner: values.partner.trim(),
+    contact_method: values.contact || 'عن طريق إدارة التطبيق',
+    request_type: values.request_type === 'VIP' ? 'VIP' : 'عادي',
+    is_published: false,
+    banner_enabled: false,
+    banner_mode: 'none',
+    banner_priority: 0
+  };
+
+  button.disabled = true;
+  button.textContent = 'جارٍ حفظ الطلب...';
+  showMessage('جارٍ حفظ طلبك داخل التطبيق...');
+  try {
+    const {error} = await marriageDB.from('marriage_requests').insert(payload);
+    if (error) throw error;
+    form.reset();
+    showMessage('تم حفظ طلبك بنجاح. أصبح الآن بانتظار مراجعة الإدارة، ولن يظهر للآخرين قبل الموافقة.');
+    button.textContent = 'تم إرسال الطلب';
+    setTimeout(() => {
+      closeModal('requestModal');
+      messageBox.hidden = true;
+      button.disabled = false;
+      button.textContent = 'حفظ الطلب وإرساله للمراجعة';
+    }, 1800);
+  } catch (error) {
+    showMessage('تعذر حفظ الطلب: ' + (error.message || 'خطأ غير معروف'), true);
+    button.disabled = false;
+    button.textContent = 'حفظ الطلب وإرساله للمراجعة';
+  }
 }
 
 document.addEventListener('DOMContentLoaded',async()=>{
