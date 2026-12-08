@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "زواج بالحلال",
+  "short_name": "زواج",
+  "description": "منصة راقية للزواج الجاد بخصوصية واحترام",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8fb",
+  "theme_color": "#172b52",
+  "icons": [
+    {
+      "src": "./icons/app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
