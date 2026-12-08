@@ -25,8 +25,12 @@
     document.getElementById('mcaAccepted').textContent=rows.filter(x=>x.status==='accepted').length;
     document.getElementById('mcaClosed').textContent=rows.filter(x=>['declined','closed'].includes(x.status)).length;
     const ids=[...new Set(rows.flatMap(x=>[x.sender_id,x.recipient_id]))];
-    const {data:profiles}=ids.length?await db.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids):{data:[]};
+    const [{data:profiles},{data:members}]=await Promise.all([
+      ids.length?db.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids):Promise.resolve({data:[]}),
+      ids.length?db.from('marriage_members').select('user_id,phone').in('user_id',ids):Promise.resolve({data:[]})
+    ]);
     const names=Object.fromEntries((profiles||[]).map(x=>[x.user_id,x]));
+    const phones=Object.fromEntries((members||[]).map(x=>[x.user_id,x.phone]));
     box.innerHTML=rows.length?rows.map(x=>{
       const from=names[x.sender_id]?.nickname||'عضو';const to=names[x.recipient_id]?.nickname||'عضو';
       return '<article class="member"><strong>'+esc(from)+' ← '+esc(to)+'</strong><p class="muted">رقم الطلب: '+esc(x.request_id)+' · '+new Date(x.created_at).toLocaleString('ar')+'</p><p>'+esc(x.message)+'</p><p class="muted">الحالة: '+esc(x.status)+'</p><div class="actions">'+
