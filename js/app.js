@@ -414,6 +414,7 @@ async function loadFeed(category) {
   const cfg = categoryConfig(category);
   document.getElementById('sectionTitle').textContent = cfg.title;
   const box = document.getElementById('offerCards');
+  document.getElementById('emptyMessage').hidden = true;
   box.innerHTML = '<div class="notice">جارٍ تحميل الطلبات...</div>';
 
   const fields = [
@@ -446,13 +447,10 @@ async function loadFeed(category) {
   );
 
   if (!currentRequests.length) {
-    currentRequests = getMarriageDemoRequests(category);
-    box.innerHTML = currentRequests.map(renderMarriageDemoCard).join('');
-    document.getElementById('emptyMessage').hidden = true;
-    document.getElementById('resultCount').textContent =
-      currentRequests.length + ' بطاقات تجريبية';
+    box.innerHTML = '';
+    document.getElementById('emptyMessage').hidden = false;
+    document.getElementById('resultCount').textContent = '0 طلب';
     await renderBanners([],marriageMember.gender);
-    applyFilters();
     return;
   }
 
@@ -466,86 +464,6 @@ async function loadFeed(category) {
   applyFilters();
 }
 
-
-const marriageDemoLikes = Object.create(null);
-
-function getMarriageDemoRequests(category) {
-  const demos = [
-    {
-      id:'demo-man-free', gender:'male', request_type:'عادي', age:32,
-      city:'دمشق', job:'مهندس مدني', financial_level:'متوسط',
-      religion:'مسلم', preferred_religion:'لا مانع من التفاهم',
-      age_from:25, age_to:32,
-      about:'شاب جاد وهادئ، أقدّر الحياة الأسرية والاستقرار والاحترام المتبادل. أعمل وأعتمد على نفسي وأبحث عن ارتباط رسمي مبني على الصراحة.',
-      partner:'أبحث عن فتاة خلوقة وواعية، تقدّر الحياة الزوجية وتحب بناء أسرة مستقرة.',
-      contact_method:'عن طريق إدارة البرنامج'
-    },
-    {
-      id:'demo-man-vip', gender:'male', request_type:'VIP', age:35,
-      city:'حلب', job:'صاحب شركة', financial_level:'غني',
-      religion:'مسلم', preferred_religion:'يفضل التوافق',
-      age_from:24, age_to:31,
-      about:'شخص عملي وطموح، أبحث عن زواج جاد وتفاهم طويل الأمد. أحب الوضوح والاحترام وأقدّر الخصوصية.',
-      partner:'فتاة ناضجة وخلوقة، تهتم بالتفاهم والاستقرار وتكوين أسرة.',
-      contact_method:'عن طريق إدارة البرنامج'
-    },
-    {
-      id:'demo-woman-vip', gender:'female', request_type:'VIP', age:28,
-      city:'اللاذقية', job:'مدرّسة', financial_level:'متوسط',
-      religion:'مسلمة', preferred_religion:'التفاهم أهم من الاختلاف',
-      age_from:30, age_to:38,
-      about:'فتاة هادئة ومتعلمة، أحب القراءة والأجواء العائلية، وأبحث عن شريك حياة جاد يقدّر الاحترام والمودة.',
-      partner:'رجل صادق ومسؤول، واضح في نواياه، ومستعد لتأسيس أسرة قائمة على المودة والاحترام.',
-      contact_method:'عن طريق ولي الأمر'
-    }
-  ];
-
-  return demos.filter(r =>
-    category === 'women' ? r.gender === 'female' && r.request_type === 'VIP' :
-    category === 'men' ? r.gender === 'male' && r.request_type === 'VIP' :
-    r.gender === 'male' && r.request_type === 'عادي'
-  );
-}
-
-function renderMarriageDemoCard(r) {
-  const vip = r.request_type === 'VIP';
-  const theme = vip
-    ? (r.gender === 'female' ? 'women-vip' : 'men-vip')
-    : 'free-offer';
-  const avatar = r.gender === 'female' ? '👩🏻' : '👨🏻';
-  const count = marriageDemoLikes[r.id] || 0;
-
-  return `<article class="offer-card real-offer demo-offer ${theme}"
-    data-city="${escapeHTML(r.city)}" data-age="${r.age}"
-    data-job="${escapeHTML(r.job)}">
-    <div class="demo-ribbon">بطاقة تجريبية — ليست إعلاناً حقيقياً</div>
-    <div class="offer-top">
-      <div class="avatar">${avatar}</div>
-      <div class="offer-info">
-        <span class="offer-kind">${vip ? '✦ عرض VIP تجريبي' : 'طلب زواج تجريبي'}</span>
-        <h3>${r.gender === 'female' ? 'عضوة تجريبية' : 'عضو تجريبي'} · ${r.age} سنة</h3>
-        <p>${escapeHTML(r.city)} · ${escapeHTML(r.job)}</p>
-      </div>
-    </div>
-    <div class="offer-details offer-preview">
-      <p>${escapeHTML(r.about.slice(0,125))}…</p>
-    </div>
-    <div class="offer-footer">
-      <button class="details-button" onclick="openRequestDetails('${r.id}')">عرض التفاصيل كاملة ←</button>
-      <button class="like-button ${count ? 'liked' : ''}"
-        onclick="toggleMarriageDemoLike('${r.id}')">
-        ${count ? '♥' : '♡'} <span>${count}</span> إعجاب تجريبي
-      </button>
-    </div>
-  </article>`;
-}
-
-function toggleMarriageDemoLike(id) {
-  marriageDemoLikes[id] = marriageDemoLikes[id] ? 0 : 1;
-  document.getElementById('offerCards').innerHTML =
-    currentRequests.map(renderMarriageDemoCard).join('');
-  applyFilters();
-}
 
 async function renderRequestCard(r) {
   const [likesResult,likedResult] = await Promise.all([
