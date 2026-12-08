@@ -282,6 +282,20 @@
     await loadPackages();
 
     let packageBanners = [];
+    async function syncPublicBanner(banner) {
+      const {error} = await db.from('marriage_public_banners').upsert({
+        id:String(banner.id),title:banner.title,description:banner.description || '',
+        image_url:banner.image_url || null,audience:banner.audience || 'all',
+        color:banner.color || '#302044',mode:banner.mode || 'static',
+        starts_at:banner.starts_at || null,ends_at:banner.ends_at || null,
+        active:!!banner.active,updated_at:new Date().toISOString()
+      },{onConflict:'id'});
+      if (error) throw error;
+    }
+    async function removePublicBanner(id) {
+      const {error} = await db.from('marriage_public_banners').delete().eq('id',String(id));
+      if (error) throw error;
+    }
     const bannerLocal = value => {
       if (!value) return '';
       const d = new Date(value);
@@ -332,6 +346,7 @@
           packageBanners[i].active = !packageBanners[i].active;
           try {
             await saveSetting('package_banners',JSON.stringify(packageBanners));
+            await syncPublicBanner(packageBanners[i]);
             await loadPackageBanners();
             status('تم تحديث حالة البنر');
           } catch(e) { status(e.message,true); }
@@ -343,6 +358,7 @@
           packageBanners.splice(i,1);
           try {
             await saveSetting('package_banners',JSON.stringify(packageBanners));
+            await removePublicBanner(b.id);
             await loadPackageBanners();
             status('تم حذف البنر');
           } catch(e) { status(e.message,true); }
@@ -396,6 +412,7 @@
 
       try {
         await saveSetting('package_banners',JSON.stringify(packageBanners));
+        await syncPublicBanner(item);
         await loadPackageBanners();
         clearBannerForm();
         status('تم حفظ بنر الباقة');
