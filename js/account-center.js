@@ -1,0 +1,176 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const statusLabel = {pending:'بانتظار الرد',accepted:'تم قبول طلب التواصل',declined:'تم رفض طلب التواصل',closed:'مغلق من الإدارة'};
+  const style = document.createElement('style');
+  style.textContent = `
+    .ac-shell{width:min(100%,650px);max-height:92vh;overflow:auto;padding:22px;border:1px solid #e5dfd3;border-radius:24px;background:linear-gradient(150deg,#fff,#fbfaf7);box-shadow:0 24px 70px #172b5230}
+    .ac-title{margin:0 0 5px;color:#243b60;font-size:21px}.ac-sub{margin:0 0 16px;color:#7e8795;font-size:11px;line-height:1.8}
+    .ac-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .ac-stat{padding:12px 7px;border:1px solid #e8e4dc;border-radius:14px;background:#fff;text-align:center}
+    .ac-stat b{display:block;color:#294c79;font-size:22px}.ac-stat span{color:#858b97;font-size:10px}
+    .ac-request{padding:14px;margin:10px 0;border:1px solid #e7e5e0;border-radius:16px;background:#fff}
+    .ac-request-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .ac-request h3{margin:0;color:#263c5e;font-size:14px}.ac-request p{margin:5px 0;color:#7d8490;font-size:11px;line-height:1.7}
+    .ac-pill{flex:none;padding:6px 9px;border-radius:20px;background:#f1eee8;color:#6e6658;font-size:9px;font-weight:900}
+    .ac-pill.published{background:#e8f5ed;color:#26714a}.ac-pill.pending{background:#fff3dc;color:#8b6723}.ac-pill.archived{background:#f0eff2;color:#696875}
+    .ac-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+    .ac-btn{border:0;border-radius:10px;padding:9px 12px;background:#254b78;color:#fff;font:inherit;font-size:10px;font-weight:900;cursor:pointer}
+    .ac-btn.light{background:#edf3fa;color:#315b88}.ac-btn.good{background:#e8f5ed;color:#26714a}.ac-btn.bad{background:#fff0f0;color:#a3434b}
+    .ac-empty{padding:20px;text-align:center;border-radius:14px;background:#f7f6f3;color:#7c8290;font-size:12px}
+    .ac-contact-msg{padding:10px;margin:9px 0;border-radius:12px;background:#f7f7f5;color:#46536a;font-size:12px;line-height:1.8;white-space:pre-wrap}
+    .ac-tabs{display:flex;gap:7px;margin:10px 0 15px}.ac-tabs button{flex:1;padding:10px;border:1px solid #e4e6eb;border-radius:11px;background:#fff;color:#5e6879;font:inherit;font-size:11px;font-weight:900}
+    .ac-tabs button.active{border-color:#9bb8d7;background:#edf5ff;color:#285d91}
+    .ac-field{display:block;margin:10px 0;color:#46536a;font-size:11px;font-weight:900}.ac-field textarea{width:100%;margin-top:6px;padding:12px;border:1px solid #dfe4eb;border-radius:12px;font:inherit;font-size:12px;resize:vertical}
+    .ac-notice{margin:10px 0;padding:10px;border-radius:11px;background:#f6f1e7;color:#79643c;font-size:10px;line-height:1.8}
+    .ac-close{float:left;border:0;background:#f0f1f3;border-radius:50%;width:30px;height:30px;color:#687386;font-size:20px}
+    .ac-menu-badge{margin-right:auto;min-width:20px;padding:3px 6px;border-radius:20px;background:#dcecff;color:#245b91;font-size:9px;text-align:center}
+    .gender-female .ac-stat b{color:#b24f7d}.gender-female .ac-tabs button.active{border-color:#e6b4ca;background:#fff0f6;color:#a94776}
+    @media(max-width:520px){.ac-shell{padding:16px;border-radius:20px}.ac-stats{gap:5px}.ac-stat{padding:10px 4px}.ac-stat b{font-size:19px}}
+  `;
+  document.head.appendChild(style);
+
+  function ensureModal(id,title,subtitle){
+    let modal=$(id);
+    if(modal)return modal;
+    modal=document.createElement('div');modal.id=id;modal.className='modal-backdrop';
+    modal.innerHTML='<section class="modal ac-shell"><button class="ac-close" type="button" aria-label="إغلاق">×</button><h2 class="ac-title">'+title+'</h2><p class="ac-sub">'+subtitle+'</p><div class="ac-body"></div></section>';
+    modal.querySelector('.ac-close').onclick=()=>modal.classList.remove('show');
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+    document.body.appendChild(modal);return modal;
+  }
+  function showMessage(box,text,isError=false){box.textContent=text;box.style.color=isError?'#a3434b':'#26714a';}
+  async function loadProfileNames(ids){
+    const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return {};
+    const {data,error}=await marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',unique);
+    if(error)throw error;
+    return Object.fromEntries((data||[]).map(x=>[x.user_id,x]));
+  }
+
+  async function openAccountCenter(){
+    if(!marriageUser||!marriageMember||marriageMember.status!=='approved')return;
+    const modal=ensureModal('marriageAccountCenterModal','طلباتي','تابع حالة طلباتك وأرقام التفاعل على كل طلب منشور.');
+    modal.classList.add('show');
+    const box=modal.querySelector('.ac-body');box.innerHTML='<div class="ac-empty">جارٍ تحميل طلباتك وإحصائياتها...</div>';
+    const {data,error}=await marriageDB.from('marriage_requests')
+      .select('id,age,city,job,request_type,is_published,created_at,archived_at')
+      .eq('member_id',marriageUser.id).order('created_at',{ascending:false});
+    if(error){box.textContent='تعذر تحميل طلباتك: '+error.message;return}
+    if(!data?.length){box.innerHTML='<div class="ac-empty">ما عندك طلبات حتى الآن. فيك تضيف طلب زواج جديد من القائمة.</div>';return}
+    const stats=await Promise.all(data.map(async r=>{
+      const {data:s,error:e}=await marriageDB.rpc('marriage_request_owner_stats',{p_request_id:r.id});
+      if(e)throw e;return Array.isArray(s)?s[0]:s;
+    }).map(p=>p.catch(error=>({error}))));
+    let likes=0,views=0,contacts=0;
+    const cards=data.map((r,i)=>{
+      const s=stats[i]||{};if(!s.error){likes+=Number(s.likes_count||0);views+=Number(s.views_count||0);contacts+=Number(s.contact_requests_count||0)}
+      const status=r.archived_at?'مؤرشف':r.is_published?'منشور ومعتمد':'بانتظار مراجعة الإدارة';
+      const cls=r.archived_at?'archived':r.is_published?'published':'pending';
+      return '<article class="ac-request"><div class="ac-request-head"><div><h3>'+esc(r.request_type)+' · '+esc(r.age)+' سنة</h3><p>'+esc(r.city)+' · '+esc(r.job)+'</p></div><span class="ac-pill '+cls+'">'+status+'</span></div>'+
+        '<div class="ac-stats"><div class="ac-stat"><b>'+(s.error?'—':Number(s.views_count||0))+'</b><span>مشاهدة</span></div><div class="ac-stat"><b>'+(s.error?'—':Number(s.likes_count||0))+'</b><span>إعجاب</span></div><div class="ac-stat"><b>'+(s.error?'—':Number(s.contact_requests_count||0))+'</b><span>طلبات تواصل</span></div></div>'+
+        (s.error?'<p style="color:#a3434b">تعذر تحميل الإحصائيات: '+esc(s.error.message)+'</p>':'')+
+        '<p>تاريخ الإرسال: '+new Date(r.created_at).toLocaleDateString('ar')+'</p></article>';
+    }).join('');
+    box.innerHTML='<div class="ac-stats"><div class="ac-stat"><b>'+data.length+'</b><span>كل الطلبات</span></div><div class="ac-stat"><b>'+likes+'</b><span>الإعجابات</span></div><div class="ac-stat"><b>'+views+'</b><span>المشاهدات</span></div></div>'+cards+
+      '<div class="ac-notice">نُظهر لك الأعداد فقط، ولا نكشف أسماء أو أرقام الأشخاص الذين شاهدوا طلبك أو أعجبوا به. طلبات التواصل الواردة تجدها في قسم «طلبات التواصل».</div>';
+    modal.querySelector('.ac-shell').classList.toggle('gender-female',marriageMember.gender==='female');
+  }
+
+  async function openContactCenter(){
+    if(!marriageUser||!marriageMember||marriageMember.status!=='approved')return;
+    const modal=ensureModal('marriageContactCenterModal','طلبات التواصل','الطلبات الواردة والصادرة المرتبطة بإعلاناتك.');
+    modal.classList.add('show');
+    const box=modal.querySelector('.ac-body');box.innerHTML='<div class="ac-empty">جارٍ تحميل طلبات التواصل...</div>';
+    const {data,error}=await marriageDB.from('marriage_contact_requests').select('*')
+      .or('recipient_id.eq.'+marriageUser.id+',sender_id.eq.'+marriageUser.id).order('created_at',{ascending:false});
+    if(error){box.textContent='تعذر تحميل طلبات التواصل: '+error.message;return}
+    if(!data?.length){box.innerHTML='<div class="ac-empty">لا توجد طلبات تواصل حتى الآن.</div>';return}
+    let tab='incoming';
+    const render=async()=>{
+      const rows=data.filter(x=>tab==='incoming'?x.recipient_id===marriageUser.id:x.sender_id===marriageUser.id);
+      let names={};try{names=await loadProfileNames(rows.flatMap(x=>[x.sender_id,x.recipient_id]))}catch(_){}
+      box.innerHTML='<div class="ac-tabs"><button type="button" data-tab="incoming" class="'+(tab==='incoming'?'active':'')+'">الواردة ('+data.filter(x=>x.recipient_id===marriageUser.id).length+')</button><button type="button" data-tab="sent" class="'+(tab==='sent'?'active':'')+'">المرسلة ('+data.filter(x=>x.sender_id===marriageUser.id).length+')</button></div>'+
+        (rows.length?rows.map(x=>{
+          const other=tab==='incoming'?x.sender_id:x.recipient_id;
+          const name=names[other]?.nickname||'عضو مسجل';
+          const status=statusLabel[x.status]||x.status;
+          return '<article class="ac-request"><div class="ac-request-head"><h3>'+esc(name)+'</h3><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(status)+'</span></div>'+
+            '<div class="ac-contact-msg">'+esc(x.message)+'</div><p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
+            (tab==='incoming'&&x.status==='pending'?'<div class="ac-actions"><button class="ac-btn good" data-answer="accepted" data-id="'+x.id+'">قبول طلب التواصل</button><button class="ac-btn bad" data-answer="declined" data-id="'+x.id+'">رفض</button></div>':'')+
+            (x.status==='accepted'?'<div class="ac-notice">تم قبول طلب التواصل. ستتابع الإدارة ترتيب التواصل بين الطرفين حفاظاً على الخصوصية.</div>':'')+
+            '</article>';
+        }).join(''):'<div class="ac-empty">لا توجد طلبات في هذا القسم.</div>');
+      box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+      box.querySelectorAll('[data-answer]').forEach(b=>b.onclick=async()=>{
+        b.disabled=true;
+        const {data:ok,error}=await marriageDB.rpc('marriage_respond_contact_request',{p_contact_request_id:b.dataset.id,p_status:b.dataset.answer});
+        if(error||!ok){alert('تعذر تحديث طلب التواصل: '+(error?.message||'لم يعد الطلب بانتظار الرد'));b.disabled=false;return}
+        const row=data.find(x=>x.id===b.dataset.id);if(row)row.status=b.dataset.answer;
+        render();
+      });
+    };
+    await render();
+  }
+
+  function ensureSendModal(){
+    const modal=ensureModal('marriageSendContactModal','طلب التواصل','اكتب رسالة قصيرة ومحترمة لصاحب الطلب. لن يظهر رقمك أو اسمك الحقيقي.');
+    const box=modal.querySelector('.ac-body');
+    if(!box.dataset.ready){
+      box.dataset.ready='1';
+      box.innerHTML='<form id="marriageSendContactForm"><label class="ac-field">رسالتك<textarea name="message" minlength="5" maxlength="600" rows="4" required placeholder="مرحباً، أرغب بالتواصل معك بخصوص طلب الزواج..."></textarea></label><p class="ac-notice" id="marriageSendContactStatus">بعد إرسال الطلب، يظهر لصاحب الإعلان ضمن طلبات التواصل الواردة.</p><button class="ac-btn" type="submit">إرسال طلب التواصل</button></form>';
+      box.querySelector('form').onsubmit=async e=>{
+        e.preventDefault();const form=e.currentTarget;const btn=form.querySelector('button');const message=form.elements.message.value.trim();
+        if(!window._marriageContactTarget||!message)return;
+        btn.disabled=true;btn.textContent='جارٍ الإرسال...';
+        const {error}=await marriageDB.from('marriage_contact_requests').insert({
+          request_id:window._marriageContactTarget.id,
+          sender_id:marriageUser.id,
+          recipient_id:window._marriageContactTarget.member_id,
+          message
+        });
+        if(error){
+          showMessage($('marriageSendContactStatus'),error.code==='23505'?'سبق وأرسلت طلب تواصل لهذا الإعلان.':'تعذر إرسال الطلب: '+error.message,true);
+          btn.disabled=false;btn.textContent='إرسال طلب التواصل';return;
+        }
+        showMessage($('marriageSendContactStatus'),'تم إرسال طلب التواصل بنجاح. سيظهر لصاحب الإعلان في حسابه.');
+        form.reset();btn.textContent='تم الإرسال';
+        setTimeout(()=>{modal.classList.remove('show');btn.disabled=false;btn.textContent='إرسال طلب التواصل'},900);
+      };
+    }
+    return modal;
+  }
+
+  const originalOpenDetails=window.openRequestDetails;
+  if(typeof originalOpenDetails==='function'){
+    window.openRequestDetails=function(id){
+      originalOpenDetails(id);
+      const request=(currentRequests||[]).find(x=>String(x.id)===String(id));
+      const modal=$('requestDetailsModal');const card=modal?.querySelector('.request-details-modal');
+      if(!request||!card||!marriageUser||request.member_id===marriageUser.id)return;
+      if(!card.querySelector('[data-contact-owner]')){
+        const close=card.querySelector('.primary-btn');
+        const btn=document.createElement('button');btn.type='button';btn.className='primary-btn full';btn.dataset.contactOwner='1';btn.style.marginBottom='9px';btn.textContent='✉ طلب التواصل مع صاحب الطلب';
+        btn.onclick=()=>{window._marriageContactTarget=request;const send=ensureSendModal();send.querySelector('textarea').value='';send.classList.add('show')};
+        close?.before(btn);
+      }
+    };
+  }
+
+  const originalMyRequests=window.openMyRequests;
+  window.openMyRequests=openAccountCenter;
+  const originalUpdate=window.updateLoginButton;
+  if(typeof originalUpdate==='function'){
+    window.updateLoginButton=function(){
+      originalUpdate();
+      const menu=$('marriageAccountMenu');if(!menu||menu.querySelector('[data-action="contacts"]'))return;
+      const item=document.createElement('button');item.type='button';item.className='member-menu-item';item.dataset.action='contacts';
+      item.innerHTML='<span>✉</span><b>طلبات التواصل</b><i>›</i>';
+      const logout=menu.querySelector('[data-action="logout"]');menu.insertBefore(item,logout?.previousElementSibling||null);
+      item.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeMarriageAccountMenu();openContactCenter()});
+    };
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(typeof window.updateLoginButton==='function')window.updateLoginButton();
+    const modal=$('marriageAccountCenterModal');if(modal)modal.querySelector('.ac-shell')?.classList.toggle('gender-female',marriageMember?.gender==='female');
+  });
+})();
