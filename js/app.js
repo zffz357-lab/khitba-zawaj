@@ -7,9 +7,14 @@ let marriageUser = null;
 let marriageMember = null;
 let currentCategory = 'free';
 let currentRequests = [];
-let authMode = 'register';
+let authMode = 'login';
+let marriagePhoneInput = null;
 
 function normalizePhone(phone) {
+  if (marriagePhoneInput && typeof marriagePhoneInput.getNumber === 'function') {
+    const international = marriagePhoneInput.getNumber();
+    if (international) return international.replace(/\D/g, '');
+  }
   const arabic = '٠١٢٣٤٥٦٧٨٩';
   const persian = '۰۱۲۳۴۵۶۷۸۹';
   let raw = String(phone || '').trim()
@@ -118,7 +123,7 @@ async function submitAuth(event) {
   const phone = normalizePhone(document.getElementById('phone').value);
   const password = document.getElementById('password').value;
   if (!isValidInternationalPhone(phone))
-    return authMessage('أدخل رقم هاتف صحيحاً مع رمز الدولة، مثل +963 أو +31. ويمكنك كتابة الرقم السوري بصيغة 09xxxxxxxx.', true);
+    return authMessage('اختر رمز بلدك واكتب رقم الهاتف بشكل صحيح، بدون الصفر الأول.', true);
   if (password.length < 6)
     return authMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.', true);
 
@@ -910,6 +915,16 @@ document.addEventListener('DOMContentLoaded',async()=>{
   document.getElementById('marriageProfileForm')
     ?.addEventListener('submit',saveMarriageProfile);
   setAuthMode('login');
+  const phoneField = document.getElementById('phone');
+  if (window.intlTelInput && phoneField) {
+    marriagePhoneInput = window.intlTelInput(phoneField, {
+      initialCountry: 'sy', separateDialCode: true, nationalMode: true,
+      autoPlaceholder: 'polite', formatOnDisplay: true,
+      preferredCountries: ['sy','nl','sa','ae','tr','de','se','us','gb'],
+      countrySearch: true,
+      loadUtils: () => import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js')
+    });
+  }
   document.getElementById('toggleAuthPassword')?.addEventListener('click',() => {
     const field = document.getElementById('password');
     const toggle = document.getElementById('toggleAuthPassword');
