@@ -52,6 +52,7 @@ function authMessage(message, error = false) {
     document.querySelector('#loginModal > form').appendChild(box);
   }
   box.textContent = message;
+  box.hidden = false;
   box.style.display = 'block';
   box.style.border = error ? '1px solid #d9534f' : '1px solid #2c9b70';
 }
