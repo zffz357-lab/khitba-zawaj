@@ -111,7 +111,7 @@
   }
 
   function ensureSendModal(){
-    const modal=ensureModal('marriageSendContactModal','طلب التواصل','اكتب رسالة قصيرة ومحترمة لصاحب الطلب. لن يظهر رقمك أو اسمك الحقيقي.');
+    const modal=ensureModal('marriageSendContactModal','طلب التواصل','اكتب رسالة قصيرة واختر إن كنت تريد إخفاء هويتك أو كشف اسمك ورمزك الشخصي.');
     const box=modal.querySelector('.ac-body');
     if(!box.dataset.ready){
       box.dataset.ready='1';
