@@ -33,7 +33,7 @@
     const phones=Object.fromEntries((members||[]).map(x=>[x.user_id,x.phone]));
     box.innerHTML=rows.length?rows.map(x=>{
       const from=names[x.sender_id]?.nickname||'عضو';const to=names[x.recipient_id]?.nickname||'عضو';
-      return '<article class="member"><strong>'+esc(from)+' ← '+esc(to)+'</strong><p class="muted">رقم الطلب: '+esc(x.request_id)+' · '+new Date(x.created_at).toLocaleString('ar')+'</p><p>'+esc(x.message)+'</p><p class="muted">الحالة: '+esc(x.status)+'</p><div class="actions">'+
+      return '<article class="member"><strong>'+esc(from)+' ← '+esc(to)+'</strong><p class="muted">صاحب الإعلان: '+esc(phones[x.recipient_id]||'—')+' · صاحب الرسالة: '+esc(phones[x.sender_id]||'—')+'</p><p class="muted">رقم الإعلان: '+esc(x.request_id)+' · '+new Date(x.created_at).toLocaleString('ar')+'</p><p>'+esc(x.message)+'</p><p class="muted">الحالة: '+esc(x.status)+'</p><div class="actions">'+
         (x.status!=='accepted'?'<button class="green" data-state="accepted" data-id="'+x.id+'">اعتماد التواصل</button>':'')+
         (x.status!=='declined'?'<button class="red" data-state="declined" data-id="'+x.id+'">رفض الطلب</button>':'')+
         (x.status!=='closed'?'<button class="black" data-state="closed" data-id="'+x.id+'">إغلاق</button>':'')+
