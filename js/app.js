@@ -48,6 +48,13 @@ function phoneEmail(phone) {
   return 'u' + alias + '@example.com';
 }
 
+function setAuthGenderTheme(gender) {
+  const card = document.querySelector('#loginModal .auth-modal');
+  if (!card) return;
+  card.classList.remove('gender-male','gender-female');
+  if (gender === 'male' || gender === 'female') card.classList.add('gender-' + gender);
+}
+
 function authMessage(message, error = false) {
   let box = document.getElementById('marriageAuthMessage');
   if (!box) {
@@ -120,12 +127,7 @@ async function submitAuth(event) {
   event.preventDefault();
   if (!marriageDB) return authMessage('تعذر الاتصال بقاعدة البيانات. حاول مجدداً.', true);
 
-  const phone = normalizePhone(document.getElementById('phone').value);
   const password = document.getElementById('password').value;
-  if (!isValidInternationalPhone(phone))
-    return authMessage('اختر رمز بلدك واكتب رقم الهاتف بشكل صحيح، بدون الصفر الأول.', true);
-  if (password.length < 6)
-    return authMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.', true);
 
   const submit = document.getElementById('authSubmitButton');
   submit.disabled = true;
@@ -133,6 +135,15 @@ async function submitAuth(event) {
   submit.textContent = authMode === 'register' ? 'جارٍ إنشاء حسابك...' : 'جارٍ تسجيل الدخول...';
 
   try {
+    // Wait until intl-tel-input has loaded its numbering utilities before
+    // extracting E.164. Otherwise the country dial code can be omitted.
+    if (marriagePhoneInput?.promise) await marriagePhoneInput.promise;
+    const phone = normalizePhone(document.getElementById('phone').value);
+    if (!isValidInternationalPhone(phone))
+      throw new Error('اختر رمز بلدك واكتب رقم الهاتف بشكل صحيح، بدون الصفر الأول.');
+    if (password.length < 6)
+      throw new Error('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+
     if (authMode === 'register') {
       const gender = document.querySelector('input[name="gender"]:checked')?.value;
       const adult = document.querySelector('#loginModal input[type="checkbox"]').checked;
@@ -168,9 +179,12 @@ async function submitAuth(event) {
         throw new Error('تعذر ربط هذا الجهاز بالحساب. تواصل مع الإدارة قبل إعادة المحاولة.');
       }
 
+      // Preserve the original Syrian local-phone format in the member row.
+      // The legacy restore trigger matches imported accounts by 09xxxxxxxx.
+      const phoneToStore = isSyrianPhone(phone) ? legacySyrianPhone(phone) : phone;
       const {error:memberError} = await marriageDB.from('marriage_members').insert({
         user_id:data.user.id,
-        phone,
+        phone:phoneToStore,
         gender,
         status:'pending'
       });
@@ -186,6 +200,7 @@ async function submitAuth(event) {
       if (memberReadError) throw memberReadError;
       marriageUser = data.user;
       marriageMember = member;
+      setAuthGenderTheme(member.gender);
       updateLoginButton();
       authMessage('تم إنشاء حسابك بنجاح. طلب العضوية الآن بانتظار موافقة الإدارة.');
       return;
@@ -196,7 +211,7 @@ async function submitAuth(event) {
     });
     if (error) {
       if (/invalid login credentials/i.test(error.message || ''))
-        throw new Error('الرقم أو كلمة المرور غير صحيحين. تأكد من رمز الدولة وكلمة المرور.');
+        throw new Error('لم يتم العثور على حساب بهذا الرقم أو أن كلمة المرور غير صحيحة. إذا كانت هذه أول مرة، اختر «حساب جديد» وأنشئ حسابك بالرقم نفسه.');
       throw error;
     }
 
@@ -915,6 +930,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
   document.getElementById('marriageProfileForm')
     ?.addEventListener('submit',saveMarriageProfile);
   setAuthMode('login');
+  form.querySelectorAll('input[name="gender"]').forEach(radio => {
+    radio.addEventListener('change', () => setAuthGenderTheme(radio.value));
+  });
   const phoneField = document.getElementById('phone');
   if (window.intlTelInput && phoneField) {
     marriagePhoneInput = window.intlTelInput(phoneField, {
@@ -940,6 +958,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
       .select('phone,gender,status')
       .eq('user_id',marriageUser.id).maybeSingle();
     marriageMember = member;
+    setAuthGenderTheme(member?.gender);
     updateLoginButton();
     if (member?.status === 'approved') {
       await loadMarriageProfile();

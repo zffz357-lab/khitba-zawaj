@@ -1187,3 +1187,38 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
 .auth-submit{width:100%;min-height:40px;margin:0;border:0;border-radius:11px;background:linear-gradient(105deg,#253f6b,#71598f);box-shadow:0 6px 15px #263e6828;color:#fff;font:inherit;font-size:11px;font-weight:900}
 .auth-submit:disabled{opacity:.65}.auth-footnote{margin-top:7px;text-align:center;color:#a19aa9;font-size:8px}.auth-footnote span{padding:0 4px;color:#c3a36a}
 @media(max-width:520px){.auth-backdrop{padding:8px}.auth-modal{width:min(100%,350px);max-height:92vh;padding:15px 16px 12px;border-radius:19px}}
+
+
+/* Member gender colour identity: persistent after sign-in */
+.auth-modal.gender-male{
+  border-color:#9bbce5;
+  background:linear-gradient(145deg,#fff 0%,#f7fbff 62%,#eaf3ff 100%);
+  box-shadow:0 18px 55px #183e6b45;
+}
+.auth-modal.gender-male .auth-mark,
+.auth-modal.gender-male .auth-tabs button.active,
+.auth-modal.gender-male .auth-submit{
+  background:linear-gradient(110deg,#2465a8,#3d91cf);
+}
+.auth-modal.gender-male .auth-heading h2{color:#245d96}
+.auth-modal.gender-male .auth-privacy-note{border-color:#cfe2f7;background:#f1f7ff}
+.auth-modal.gender-male .auth-privacy-note>span{color:#438ac5}
+.auth-modal.gender-male .auth-tabs{border-color:#d6e5f5;background:#edf5ff}
+.auth-modal.gender-female{
+  border-color:#efb6ce;
+  background:linear-gradient(145deg,#fff 0%,#fff9fc 62%,#fff0f6 100%);
+  box-shadow:0 18px 55px #8c315545;
+}
+.auth-modal.gender-female .auth-mark,
+.auth-modal.gender-female .auth-tabs button.active,
+.auth-modal.gender-female .auth-submit{
+  background:linear-gradient(110deg,#c44f86,#e77ca8);
+}
+.auth-modal.gender-female .auth-heading h2{color:#ad4779}
+.auth-modal.gender-female .auth-privacy-note{border-color:#f3d2e0;background:#fff5f9}
+.auth-modal.gender-female .auth-privacy-note>span{color:#d36b9a}
+.auth-modal.gender-female .auth-tabs{border-color:#f2d4e1;background:#fff0f6}
+.auth-modal.gender-male .auth-gender-options .gender-choice:has(input:checked){border-color:#78a9dc;background:#edf6ff;color:#285f98}
+.auth-modal.gender-male .auth-gender-options .gender-choice input{accent-color:#367fbe}
+.auth-modal.gender-female .auth-gender-options .gender-choice:has(input:checked){border-color:#e29aba;background:#fff0f6;color:#a94678}
+.auth-modal.gender-female .auth-gender-options .gender-choice input{accent-color:#d15e92}
