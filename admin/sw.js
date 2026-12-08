@@ -1,5 +1,5 @@
-const CACHE = "khitba-admin-pwa-v2";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/app.svg", "./contact-requests.js?v=20261208-1"];
+const CACHE = "khitba-admin-pwa-v3";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/app.svg", "./contact-requests.js?v=20261208-2"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
