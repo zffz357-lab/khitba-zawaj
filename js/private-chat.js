@@ -45,6 +45,8 @@
   function setList(el,html){el.querySelector('.pc-list').innerHTML=html}
   async function openPrivateChats(){
     if(!marriageUser||!marriageMember||marriageMember.status!=='approved')return;
+    if(activeChannel){marriageDB.removeChannel(activeChannel);activeChannel=null}
+    activeConversation=null;
     const el=modal('privateChatModal');el.classList.add('show');
     const head=el.querySelector('.pc-head');
     head.querySelector('h2').textContent='محادثاتي الخاصة';
@@ -67,7 +69,7 @@
     head.querySelector('small').textContent='محادثة خاصة · الرسائل تخضع لمراجعة الإدارة عند الحاجة';
     head.querySelector('.pc-avatar').textContent=avatar||'♡';
     const list=el.querySelector('.pc-list');
-    list.innerHTML='<div class="pc-messages"><div class="pc-empty">جارٍ تحميل الرسائل...</div></div><div class="pc-note">احرص على الاحترام وعدم مشاركة معلومات حساسة أو مالية. يمكنك الإبلاغ للإدارة عند وجود إساءة.</div><form class="pc-composer"><textarea maxlength="2000" rows="1" placeholder="اكتب رسالتك..." required></textarea><button class="pc-send" type="submit">إرسال</button></form><div style="padding:0 10px 8px;background:#fff"><button type="button" class="pc-back">‹ العودة إلى محادثاتي</button></div>';
+    list.innerHTML='<div class="pc-messages"><div class="pc-empty">جارٍ تحميل الرسائل...</div></div><div class="pc-note" id="pcIdentityNotice">احرص على الاحترام وعدم مشاركة معلومات حساسة أو مالية. يمكنك الإبلاغ للإدارة عند وجود إساءة.</div><form class="pc-composer"><textarea maxlength="2000" rows="1" placeholder="اكتب رسالتك..." required></textarea><button class="pc-send" type="submit">إرسال</button></form><div style="padding:0 10px 8px;background:#fff"><button type="button" class="pc-back">‹ العودة إلى محادثاتي</button></div>';
     const messagesBox=list.querySelector('.pc-messages');
     async function loadMessages(){
       const {data,error}=await marriageDB.rpc('marriage_my_chat_messages',{p_contact_request_id:id});
@@ -77,6 +79,24 @@
       messagesBox.scrollTop=messagesBox.scrollHeight;
     }
     await loadMessages();
+    const {data:myContacts}=await marriageDB.rpc('marriage_my_contact_requests');
+    const myContact=(myContacts||[]).find(x=>x.id===id);
+    const identityNotice=list.querySelector('#pcIdentityNotice');
+    if(myContact&&!myContact.is_incoming&&!myContact.identity_revealed){
+      identityNotice.innerHTML='هويتك مخفية حالياً عن الطرف الآخر. <button type="button" class="pc-open" id="pcRevealIdentity">كشف هويتي</button>';
+      identityNotice.querySelector('#pcRevealIdentity').onclick=async()=>{
+        if(!confirm('بعد كشف هويتك سيظهر اسمك ورمزك الشخصي للطرف الآخر، ولا يمكن إخفاؤهما مجدداً. هل تريد المتابعة؟'))return;
+        const {data:ok,error}=await marriageDB.rpc('marriage_reveal_my_contact_identity',{p_contact_request_id:id});
+        if(error||!ok){alert('تعذر كشف الهوية: '+(error?.message||'لم يتم التحديث'));return}
+        await marriageDB.from('marriage_chat_messages').insert({contact_request_id:id,sender_id:marriageUser.id,body:'تم كشف هويتي لك. يسعدني متابعة الحديث معك.'});
+        identityNotice.textContent='تم كشف هويتك للطرف الآخر.';
+        await loadMessages();
+      };
+    }else if(myContact?.identity_revealed&& !myContact.is_incoming){
+      identityNotice.textContent='هويتك مكشوفة للطرف الآخر.';
+    }else if(myContact?.is_incoming&&!myContact.identity_revealed){
+      identityNotice.textContent='الطرف الآخر يتواصل معك دون كشف هويته. احترم خصوصيته.';
+    }
     activeChannel=marriageDB.channel('private-chat-'+id)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_chat_messages',filter:'contact_request_id=eq.'+id,select:['id','contact_request_id','body','created_at']},()=>loadMessages())
       .subscribe();
