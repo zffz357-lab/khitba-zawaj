@@ -1099,3 +1099,17 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
  .real-offer{padding:15px!important}
  .real-offer .avatar{width:58px;height:58px;border-radius:18px}
 }
+
+
+/* Member request status list */
+.my-requests-list{display:grid;gap:10px;margin:16px 0;max-height:55vh;overflow:auto}
+.my-request-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e8e4ed;border-radius:15px;background:#fbfafc}
+.my-request-item b{font-size:13px;color:#243452}
+.my-request-item p{margin:3px 0;color:#778096;font-size:11px}
+.my-request-item small{font-size:10px;color:#9298a5}
+.my-request-status{flex:none;padding:6px 9px;border-radius:18px;font-size:10px;font-weight:900}
+.my-request-status.pending{background:#fff3d8;color:#8d6721}
+.my-request-status.published{background:#e2f5e9;color:#28734e}
+.my-request-status.archived{background:#eeeef1;color:#696d78}
+.my-request-empty{padding:18px;text-align:center;border-radius:14px;background:#f8f6fa;color:#777;font-size:12px}
+@media(max-width:520px){.my-request-item{align-items:flex-start;flex-direction:column}.my-request-status{align-self:flex-start}}
