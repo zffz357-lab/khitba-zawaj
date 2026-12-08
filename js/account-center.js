@@ -78,38 +78,36 @@
 
   async function openContactCenter(){
     if(!marriageUser||!marriageMember||marriageMember.status!=='approved')return;
-    const modal=ensureModal('marriageContactCenterModal','طلبات التواصل','الطلبات الواردة والصادرة المرتبطة بإعلاناتك.');
+    const modal=ensureModal('marriageContactCenterModal','طلبات التواصل','الطلبات الواردة والصادرة. هوية المرسل المجهول تبقى مخفية عن الطرف الآخر.');
     modal.classList.add('show');
     const box=modal.querySelector('.ac-body');box.innerHTML='<div class="ac-empty">جارٍ تحميل طلبات التواصل...</div>';
-    const {data,error}=await marriageDB.from('marriage_contact_requests').select('*')
-      .or('recipient_id.eq.'+marriageUser.id+',sender_id.eq.'+marriageUser.id).order('created_at',{ascending:false});
+    const {data,error}=await marriageDB.rpc('marriage_my_contact_requests');
     if(error){box.textContent='تعذر تحميل طلبات التواصل: '+error.message;return}
-    if(!data?.length){box.innerHTML='<div class="ac-empty">لا توجد طلبات تواصل حتى الآن.</div>';return}
+    const rows=data||[];
+    if(!rows.length){box.innerHTML='<div class="ac-empty">لا توجد طلبات تواصل حتى الآن.</div>';return}
     let tab='incoming';
-    const render=async()=>{
-      const rows=data.filter(x=>tab==='incoming'?x.recipient_id===marriageUser.id:x.sender_id===marriageUser.id);
-      let names={};try{names=await loadProfileNames(rows.flatMap(x=>[x.sender_id,x.recipient_id]))}catch(_){}
-      box.innerHTML='<div class="ac-tabs"><button type="button" data-tab="incoming" class="'+(tab==='incoming'?'active':'')+'">الواردة ('+data.filter(x=>x.recipient_id===marriageUser.id).length+')</button><button type="button" data-tab="sent" class="'+(tab==='sent'?'active':'')+'">المرسلة ('+data.filter(x=>x.sender_id===marriageUser.id).length+')</button></div>'+
-        (rows.length?rows.map(x=>{
-          const other=tab==='incoming'?x.sender_id:x.recipient_id;
-          const name=names[other]?.nickname||'عضو مسجل';
-          const status=statusLabel[x.status]||x.status;
-          return '<article class="ac-request"><div class="ac-request-head"><h3>'+esc(name)+'</h3><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(status)+'</span></div>'+
-            '<div class="ac-contact-msg">'+esc(x.message)+'</div><p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
-            (tab==='incoming'&&x.status==='pending'?'<div class="ac-actions"><button class="ac-btn good" data-answer="accepted" data-id="'+x.id+'">قبول طلب التواصل</button><button class="ac-btn bad" data-answer="declined" data-id="'+x.id+'">رفض</button></div>':'')+
-            (x.status==='accepted'?'<div class="ac-notice">تم قبول طلب التواصل. ستتابع الإدارة ترتيب التواصل بين الطرفين حفاظاً على الخصوصية.</div>':'')+
-            '</article>';
-        }).join(''):'<div class="ac-empty">لا توجد طلبات في هذا القسم.</div>');
+    const render=()=>{
+      const list=rows.filter(x=>tab==='incoming'?x.is_incoming:!x.is_incoming);
+      box.innerHTML='<div class="ac-tabs"><button type="button" data-tab="incoming" class="'+(tab==='incoming'?'active':'')+'">الواردة ('+rows.filter(x=>x.is_incoming).length+')</button><button type="button" data-tab="sent" class="'+(tab==='sent'?'active':'')+'">المرسلة ('+rows.filter(x=>!x.is_incoming).length+')</button></div>'+
+      (list.length?list.map(x=>{
+        const state=statusLabel[x.status]||x.status;
+        return '<article class="ac-request"><div class="ac-request-head"><div style="display:flex;align-items:center;gap:9px"><span style="font-size:23px">'+esc(x.other_avatar||'👤')+'</span><h3>'+esc(x.other_label||'عضو مسجل')+'</h3></div><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(state)+'</span></div>'+
+          '<div class="ac-contact-msg">'+esc(x.message)+'</div><p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
+          (x.status==='pending'&&x.is_incoming?'<div class="ac-actions"><button class="ac-btn good" data-answer="accepted" data-id="'+x.id+'">قبول وفتح المحادثة</button><button class="ac-btn bad" data-answer="declined" data-id="'+x.id+'">رفض</button></div>':'')+
+          (x.status==='accepted'?'<div class="ac-actions"><button class="ac-btn" data-chat="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'">فتح المحادثة الخاصة</button></div>':'')+
+          '</article>';
+      }).join(''):'<div class="ac-empty">لا توجد طلبات في هذا القسم.</div>');
       box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
       box.querySelectorAll('[data-answer]').forEach(b=>b.onclick=async()=>{
         b.disabled=true;
         const {data:ok,error}=await marriageDB.rpc('marriage_respond_contact_request',{p_contact_request_id:b.dataset.id,p_status:b.dataset.answer});
         if(error||!ok){alert('تعذر تحديث طلب التواصل: '+(error?.message||'لم يعد الطلب بانتظار الرد'));b.disabled=false;return}
-        const row=data.find(x=>x.id===b.dataset.id);if(row)row.status=b.dataset.answer;
+        const row=rows.find(x=>x.id===b.dataset.id);if(row)row.status=b.dataset.answer;
         render();
       });
+      box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>window.dispatchEvent(new CustomEvent('marriage:open-chat',{detail:{id:b.dataset.chat,title:b.dataset.title}})));
     };
-    await render();
+    render();
   }
 
   function ensureSendModal(){
@@ -117,7 +115,7 @@
     const box=modal.querySelector('.ac-body');
     if(!box.dataset.ready){
       box.dataset.ready='1';
-      box.innerHTML='<form id="marriageSendContactForm"><label class="ac-field">رسالتك<textarea name="message" minlength="5" maxlength="600" rows="4" required placeholder="مرحباً، أرغب بالتواصل معك بخصوص طلب الزواج..."></textarea></label><p class="ac-notice" id="marriageSendContactStatus">بعد إرسال الطلب، يظهر لصاحب الإعلان ضمن طلبات التواصل الواردة.</p><button class="ac-btn" type="submit">إرسال طلب التواصل</button></form>';
+      box.innerHTML='<form id="marriageSendContactForm"><label class="ac-field">رسالتك<textarea name="message" minlength="5" maxlength="600" rows="4" required placeholder="مرحباً، أرغب بالتواصل معك بخصوص طلب الزواج..."></textarea></label><label class="ac-field" style="display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #e6e2da;border-radius:12px;background:#fff"><input type="checkbox" name="identity_revealed"> أسمح بكشف اسمي ورمزي الشخصي لصاحب الإعلان</label><p class="ac-notice">إذا تركت الخيار دون تحديد، سيظهر للطرف الآخر: «عضوة لا ترغب بالكشف عن هويتها». ويمكنك اختيار كشف هويتك قبل الإرسال.</p><p class="ac-notice" id="marriageSendContactStatus">بعد قبول طلب التواصل، تفتح المحادثة الخاصة بينكما.</p><button class="ac-btn" type="submit">إرسال طلب التواصل</button></form>';
       box.querySelector('form').onsubmit=async e=>{
         e.preventDefault();const form=e.currentTarget;const btn=form.querySelector('button');const message=form.elements.message.value.trim();
         if(!window._marriageContactTarget||!message)return;
@@ -126,7 +124,8 @@
           request_id:window._marriageContactTarget.id,
           sender_id:marriageUser.id,
           recipient_id:window._marriageContactTarget.member_id,
-          message
+          message,
+          identity_revealed:form.elements.identity_revealed.checked
         });
         if(error){
           showMessage($('marriageSendContactStatus'),error.code==='23505'?'سبق وأرسلت طلب تواصل لهذا الإعلان.':'تعذر إرسال الطلب: '+error.message,true);
