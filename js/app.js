@@ -266,6 +266,7 @@ async function submitAuth(event) {
 
     marriageUser = data.user;
     marriageMember = member;
+    setAuthGenderTheme(member.gender);
     updateLoginButton();
 
     if (member.status !== 'approved') {
@@ -1046,6 +1047,12 @@ document.addEventListener('DOMContentLoaded',async()=>{
       .select('phone,gender,status')
       .eq('user_id',marriageUser.id).maybeSingle();
     marriageMember = member;
+    if (!member) {
+      // Clear stale sessions belonging to Auth-only duplicate accounts.
+      await marriageDB.auth.signOut();
+      marriageUser = null;
+      marriageMember = null;
+    }
     setAuthGenderTheme(member?.gender);
     updateLoginButton();
     if (member?.status === 'approved') {
