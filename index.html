@@ -122,15 +122,60 @@
 </main>
 <footer><b>زواج بالحلال</b><small>By 5EDMA · نسعى لتجربة جادة ومحترمة</small></footer>
 
-<div class="modal-backdrop" id="loginModal"><form class="modal">
-<button type="button" class="close" onclick="closeModal('loginModal')">×</button><div class="modal-symbol">💍</div><h2>إنشاء حساب / تسجيل الدخول</h2><p>حساب خاص بقسم الزواج فقط.</p>
-<label>رقم الهاتف</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" minlength="10" pattern="09[0-9]{8}" autocomplete="tel" required placeholder="09xxxxxxxx">
-<label>كلمة المرور</label><input id="password" type="password" minlength="6" required placeholder="كلمة المرور — 6 أحرف على الأقل">
-<label>الجنس</label><div class="gender-options"><label><input type="radio" name="gender" value="male" required> ♂ ذكر</label><label><input type="radio" name="gender" value="female" required> ♀ أنثى</label></div>
-<label class="check-line"><input type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر وأن بياناتي صحيحة.</label>
-<div class="notice">التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.</div>
-<button class="primary-btn full" type="submit">متابعة</button></form></div>
+<div class="modal-backdrop auth-backdrop" id="loginModal">
+  <form class="modal auth-modal" id="marriageAuthForm" autocomplete="on">
+    <button type="button" class="close" onclick="closeModal('loginModal')" aria-label="إغلاق">×</button>
+    <div class="auth-brand">
+      <div class="auth-brand-mark">♡</div>
+      <span>زواج بالحلال</span>
+      <small>مساحة خاصة للتعارف الجاد والمحترم</small>
+    </div>
+    <div class="auth-heading">
+      <span class="auth-kicker">WELCOME TO ZAWAJ</span>
+      <h2 id="authHeading">أهلاً بعودتك</h2>
+      <p id="authSubheading">سجّل دخولك وتابع رحلتك بكل خصوصية</p>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="نوع الدخول">
+      <button type="button" id="authLoginTab" class="active" onclick="setAuthMode('login')">تسجيل الدخول</button>
+      <button type="button" id="authRegisterTab" onclick="setAuthMode('register')">إنشاء حساب</button>
+    </div>
+    <div class="auth-fields">
+      <label for="phone">رقم الهاتف</label>
+      <div class="auth-input-wrap">
+        <span class="auth-input-icon">☎</span>
+        <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="24"
+          autocomplete="tel" required placeholder="+963 9xx xxx xxx">
+      </div>
+      <small class="auth-field-hint">اكتب رقمك مع رمز الدولة، أو الرقم السوري المحلي مثل 09xxxxxxxx</small>
 
+      <label for="password">كلمة المرور</label>
+      <div class="auth-input-wrap auth-password-wrap">
+        <span class="auth-input-icon">⌑</span>
+        <input id="password" name="password" type="password" minlength="6"
+          autocomplete="current-password" required placeholder="كلمة المرور">
+        <button type="button" id="toggleAuthPassword" class="auth-password-toggle">إظهار</button>
+      </div>
+    </div>
+
+    <div class="auth-register-only">
+      <div class="auth-section-label">إعداد الحساب</div>
+      <label class="auth-group-label">اختر الجنس</label>
+      <div class="gender-options auth-gender-options">
+        <label class="gender-choice"><input type="radio" name="gender" value="male" required><span>ذكر</span></label>
+        <label class="gender-choice"><input type="radio" name="gender" value="female" required><span>أنثى</span></label>
+      </div>
+      <label class="check-line auth-age-check"><input type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر وأن بياناتي صحيحة.</label>
+    </div>
+
+    <div class="auth-privacy-note">
+      <span>✦</span>
+      <p>لا نطلب رمز تحقق ولا بريداً إلكترونياً. رقمك خاص ولا يظهر للأعضاء، وتُراجع العضوية من الإدارة.</p>
+    </div>
+    <div id="marriageAuthMessage" class="notice auth-message" hidden></div>
+    <button class="primary-btn full auth-submit" type="submit" id="authSubmitButton">دخول إلى حسابي</button>
+    <div class="auth-footnote">خصوصيتك أولويتنا <span>·</span> By 5EDMA</div>
+  </form>
+</div>
 
 <div class="modal-backdrop" id="marriageProfileModal">
   <form class="modal marriage-profile-modal" id="marriageProfileForm">
