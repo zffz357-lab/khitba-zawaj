@@ -237,6 +237,19 @@ function updateLoginButton() {
   }
   if (profileBtn) profileBtn.hidden =
     !marriageUser || !marriageMember || marriageMember.status !== 'approved';
+
+  let requestsBtn = document.getElementById('marriageRequestsBtn');
+  if (!requestsBtn && btn) {
+    requestsBtn = document.createElement('button');
+    requestsBtn.type = 'button';
+    requestsBtn.id = 'marriageRequestsBtn';
+    requestsBtn.className = 'ghost-btn';
+    requestsBtn.textContent = 'طلباتي';
+    requestsBtn.addEventListener('click', openMyRequests);
+    btn.after(requestsBtn);
+  }
+  if (requestsBtn) requestsBtn.hidden =
+    !marriageUser || !marriageMember || marriageMember.status !== 'approved';
 }
 
 
@@ -742,7 +755,39 @@ function applyFilters() {
   document.getElementById('emptyMessage').hidden = visible > 0;
 }
 
-async async function submitMarriageRequest(event) {
+async async function openMyRequests() {
+  if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
+    openModal('loginModal');
+    return;
+  }
+  const modal = document.getElementById('marriageRequestsModal');
+  const box = document.getElementById('marriageMyRequestsList');
+  modal.classList.add('show');
+  box.textContent = 'جارٍ تحميل طلباتك...';
+  const {data,error} = await marriageDB.from('marriage_requests')
+    .select('id,age,city,job,request_type,is_published,created_at,archived_at')
+    .eq('member_id',marriageUser.id)
+    .order('created_at',{ascending:false});
+  if (error) {
+    box.textContent = 'تعذر تحميل طلباتك: ' + error.message;
+    return;
+  }
+  if (!data || !data.length) {
+    box.innerHTML = '<div class="my-request-empty">لم ترسل أي طلب بعد. يمكنك تقديم طلب جديد من زر «إضافة طلب».</div>';
+    return;
+  }
+  box.innerHTML = data.map(r => {
+    const status = r.archived_at ? 'مؤرشف' : r.is_published ? 'تمت الموافقة والنشر' : 'بانتظار مراجعة الإدارة';
+    const cls = r.archived_at ? 'archived' : r.is_published ? 'published' : 'pending';
+    return '<article class="my-request-item">' +
+      '<div><b>' + escapeHTML(r.request_type || 'طلب عادي') + ' · ' + escapeHTML(r.age) + ' سنة</b>' +
+      '<p>' + escapeHTML(r.city || '') + ' · ' + escapeHTML(r.job || '') + '</p>' +
+      '<small>تاريخ الإرسال: ' + new Date(r.created_at).toLocaleDateString('ar') + '</small></div>' +
+      '<span class="my-request-status ' + cls + '">' + status + '</span></article>';
+  }).join('');
+}
+
+async function submitMarriageRequest(event) {
   event.preventDefault();
   if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
