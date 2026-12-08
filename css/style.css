@@ -1044,3 +1044,58 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
 }
 .managed-banner-description{font-size:12px;line-height:1.7;max-width:90%;color:#fff;opacity:.9}
 .managed-banner-moving{animation:bannerGlow 3s ease-in-out infinite alternate}
+
+
+/* Premium member cards */
+.real-offer{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-radius:24px!important;padding:19px!important;
+  box-shadow:0 12px 30px #15233a0d, inset 0 1px 0 #ffffffc9;
+}
+.real-offer:before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;z-index:-1;
+  background:linear-gradient(90deg,var(--gold),#fff0,var(--gold));
+}
+.real-offer:after{
+  content:"";position:absolute;width:145px;height:145px;border-radius:50%;
+  left:-68px;bottom:-88px;border:1px solid currentColor;opacity:.08;z-index:-1;
+}
+.real-offer.free-offer:before{background:linear-gradient(90deg,#9b83ba,#eee7f6,#9b83ba)}
+.real-offer.women-vip:before{background:linear-gradient(90deg,#b65e86,#f4c9d9,#b65e86)}
+.real-offer.men-vip:before{background:linear-gradient(90deg,#416fae,#d5e5fb,#416fae)}
+.real-offer.women-vip{box-shadow:0 14px 32px #b65e8612,inset 0 1px 0 #fff}
+.real-offer.men-vip{box-shadow:0 14px 32px #315f9c14,inset 0 1px 0 #fff}
+.real-offer .avatar{
+  width:68px;height:68px;border-radius:22px;position:relative;
+  border:3px solid #ffffffc9;box-shadow:0 5px 16px #172b5214;
+}
+.real-offer.women-vip .avatar{border-color:#f0c5d6;box-shadow:0 0 0 4px #f7e5ed}
+.real-offer.men-vip .avatar{border-color:#c3d8f4;box-shadow:0 0 0 4px #e5effb}
+.real-offer .offer-kind{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:#ffffffa8}
+.real-offer .offer-info h3{font-size:17px;font-weight:900;letter-spacing:-.2px}
+.real-offer .offer-details{border:1px solid #ffffffb8;box-shadow:inset 0 1px 0 #fff}
+.real-offer .details-button{border:0;border-radius:12px;padding:9px 13px;background:#172b52;color:#fff;font-weight:800}
+.real-offer.women-vip .details-button{background:#984d70}
+.real-offer.men-vip .details-button{background:#244f83}
+.real-offer .like-button{min-width:76px;font-weight:800}
+.vip-intro-strip{
+  max-width:1100px;margin:36px auto 28px;padding:19px 22px;
+  display:flex;align-items:center;gap:16px;border:1px solid #e8dfcd;
+  border-radius:22px;background:linear-gradient(110deg,#fff,#fbf7ee);
+  box-shadow:0 12px 30px #172b520a;
+}
+.vip-intro-mark{width:48px;height:48px;display:grid;place-items:center;flex:none;
+  border-radius:16px;background:#f0e5cc;color:#92713b;font-size:26px}
+.vip-intro-copy{flex:1;min-width:0}
+.vip-intro-copy>span{font-size:10px;color:#987b47;font-weight:900}
+.vip-intro-copy h2{margin:2px 0;font-size:18px;color:#172b52}
+.vip-intro-copy p{margin:0;color:#7a8495;font-size:11px}
+.vip-intro-strip button{border:0;border-radius:12px;padding:11px 15px;background:#172b52;color:#fff;font:inherit;font-size:12px;font-weight:800;white-space:nowrap}
+@media(max-width:700px){
+ .vip-intro-strip{margin:25px 10px;padding:15px;gap:10px;flex-wrap:wrap}
+ .vip-intro-mark{width:40px;height:40px}
+ .vip-intro-copy{flex:1 1 calc(100% - 55px)}
+ .vip-intro-strip button{width:100%}
+ .real-offer{padding:15px!important}
+ .real-offer .avatar{width:58px;height:58px;border-radius:18px}
+}
