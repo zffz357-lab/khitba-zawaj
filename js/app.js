@@ -41,11 +41,11 @@ function legacySyrianPhone(phone) {
 }
 
 function phoneEmail(phone) {
-  // Keep the original synthetic email alias for Syrian members so old accounts
-  // continue to sign in with the same password after entering +963 or 09.
+  // Generate a private, syntactically valid alias; never expose it in the UI.
+  // The legacy member restore still matches the phone field (09xxxxxxxx).
   const digits = normalizePhone(phone);
   const alias = isSyrianPhone(digits) ? legacySyrianPhone(digits) : digits;
-  return 'u' + alias + '@example.com';
+  return 'u' + alias + '@khitba-zawaj.app';
 }
 
 function setAuthGenderTheme(gender) {
