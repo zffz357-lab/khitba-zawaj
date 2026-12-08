@@ -34,22 +34,20 @@
     const stage = document.querySelector('.vip-banner-stage');
     if (!stage || !window.supabase) return;
     const db = window.supabase.createClient(SUPABASE_URL, KEY);
-    const {data,error} = await db.from('marriage_admin_settings')
-      .select('setting_value').eq('setting_key','package_banners').maybeSingle();
+    const {data,error} = await db.from('marriage_public_banners')
+      .select('id,title,description,image_url,audience,color,mode,starts_at,ends_at,active,updated_at')
+      .order('updated_at',{ascending:false});
     if (error) {
       console.warn('تعذر تحميل بنرات VIP:', error.message);
       return;
     }
-    let banners = [];
-    try { banners = data?.setting_value ? JSON.parse(data.setting_value) : []; }
-    catch (_) { banners = []; }
-    if (!Array.isArray(banners)) banners = [];
+    const banners = Array.isArray(data) ? data : [];
     const now = Date.now();
     banners = banners.filter(b => b && b.active === true &&
       (!b.starts_at || new Date(b.starts_at).getTime() <= now) &&
       (!b.ends_at || new Date(b.ends_at).getTime() > now));
-    const maleAudience = banners.find(b => b.audience === 'male' || b.audience === 'all');
-    const femaleAudience = banners.find(b => b.audience === 'female' || b.audience === 'all');
+    const maleAudience = banners.find(b => b.audience === 'male') || banners.find(b => b.audience === 'all');
+    const femaleAudience = banners.find(b => b.audience === 'female') || banners.find(b => b.audience === 'all');
     render(stage.querySelector('.women-banner-slot'), maleAudience,
       '✿ عروض VIP النسائية', 'عروض نسائية مميزة', 'women');
     render(stage.querySelector('.men-banner-slot'), femaleAudience,
