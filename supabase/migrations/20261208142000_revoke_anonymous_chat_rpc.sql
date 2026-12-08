@@ -1,0 +1,10 @@
+revoke execute on function public.marriage_my_contact_requests() from anon, public;
+revoke execute on function public.marriage_admin_contact_requests() from anon, public;
+revoke execute on function public.marriage_my_chat_messages(uuid) from anon, public;
+revoke execute on function public.marriage_admin_chat_messages(uuid) from anon, public;
+revoke execute on function public.marriage_admin_set_contact_status(uuid,text) from anon, public;
+grant execute on function public.marriage_my_contact_requests() to authenticated;
+grant execute on function public.marriage_admin_contact_requests() to authenticated;
+grant execute on function public.marriage_my_chat_messages(uuid) to authenticated;
+grant execute on function public.marriage_admin_chat_messages(uuid) to authenticated;
+grant execute on function public.marriage_admin_set_contact_status(uuid,text) to authenticated;
