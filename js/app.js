@@ -12,15 +12,35 @@ let authMode = 'register';
 function normalizePhone(phone) {
   const arabic = '٠١٢٣٤٥٦٧٨٩';
   const persian = '۰۱۲۳۴۵۶۷۸۹';
-  return String(phone || '')
+  let raw = String(phone || '').trim()
     .replace(/[٠-٩]/g, d => String(arabic.indexOf(d)))
     .replace(/[۰-۹]/g, d => String(persian.indexOf(d)))
-    .replace(/\D/g, '');
+    .replace(/[\s().-]/g, '');
+
+  let digits = raw.replace(/\D/g, '');
+  if (raw.startsWith('00')) digits = digits.slice(2);
+  if (/^09\d{8}$/.test(digits)) digits = '963' + digits.slice(1);
+  return digits;
+}
+
+function isValidInternationalPhone(phone) {
+  return /^[1-9]\d{7,14}$/.test(phone);
+}
+
+function isSyrianPhone(phone) {
+  return /^9639\d{8}$/.test(phone);
+}
+
+function legacySyrianPhone(phone) {
+  return isSyrianPhone(phone) ? '0' + phone.slice(3) : phone;
 }
 
 function phoneEmail(phone) {
+  // Keep the original synthetic email alias for Syrian members so old accounts
+  // continue to sign in with the same password after entering +963 or 09.
   const digits = normalizePhone(phone);
-  return 'u' + digits + '@example.com';
+  const alias = isSyrianPhone(digits) ? legacySyrianPhone(digits) : digits;
+  return 'u' + alias + '@example.com';
 }
 
 function authMessage(message, error = false) {
@@ -42,40 +62,34 @@ function setAuthMode(mode) {
   const submit = form.querySelector('[type="submit"]');
   const radios = form.querySelectorAll('input[name="gender"]');
   const ageCheck = form.querySelector('input[type="checkbox"]');
+  const registerOnly = form.querySelector('.auth-register-only');
+  const loginTab = document.getElementById('authLoginTab');
+  const registerTab = document.getElementById('authRegisterTab');
 
-  submit.textContent = mode === 'register' ? 'إنشاء الحساب' : 'دخول إلى حسابي';
+  const registering = mode === 'register';
+  submit.textContent = registering ? 'إنشاء حساب جديد' : 'دخول إلى حسابي';
+  document.getElementById('authHeading').textContent = registering ? 'ابدأ رحلتك معنا' : 'أهلاً بعودتك';
+  document.getElementById('authSubheading').textContent = registering
+    ? 'خطوات بسيطة لإنشاء حسابك الخاص'
+    : 'سجّل دخولك وتابع رحلتك بكل خصوصية';
+  document.getElementById('password').autocomplete = registering ? 'new-password' : 'current-password';
+  registerOnly.hidden = !registering;
   radios.forEach(x => {
-    x.required = mode === 'register';
-    x.disabled = mode !== 'register';
+    x.required = registering;
+    x.disabled = !registering;
   });
-  ageCheck.required = mode === 'register';
-  ageCheck.disabled = mode !== 'register';
+  ageCheck.required = registering;
+  ageCheck.disabled = !registering;
+  loginTab.classList.toggle('active', !registering);
+  registerTab.classList.toggle('active', registering);
+  loginTab.setAttribute('aria-selected', String(!registering));
+  registerTab.setAttribute('aria-selected', String(registering));
 
-  const genderTitle = form.querySelector('.gender-options')?.previousElementSibling;
-  if (genderTitle) genderTitle.hidden = mode !== 'register';
-  const genderOptions = form.querySelector('.gender-options');
-  if (genderOptions) genderOptions.hidden = mode !== 'register';
-  const ageLine = ageCheck.closest('.check-line');
-  if (ageLine) ageLine.hidden = mode !== 'register';
-
-  let toggle = document.getElementById('authModeToggle');
-  if (!toggle) {
-    toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.id = 'authModeToggle';
-    toggle.className = 'ghost-btn';
-    submit.after(toggle);
-    toggle.addEventListener('click', () =>
-      setAuthMode(authMode === 'register' ? 'login' : 'register'));
+  const message = document.getElementById('marriageAuthMessage');
+  if (message) {
+    message.hidden = true;
+    message.textContent = '';
   }
-  toggle.textContent = mode === 'register'
-    ? 'لدي حساب سابق — تسجيل الدخول'
-    : 'إنشاء حساب جديد';
-
-  const notice = form.querySelector('.notice');
-  if (notice) notice.textContent = mode === 'register'
-    ? 'التسجيل برقم الهاتف وكلمة المرور دون رسائل تحقق. التفعيل بعد موافقة الإدارة.'
-    : 'أدخل رقم الهاتف وكلمة المرور اللذين سجلت بهما.';
 }
 
 function marriageDeviceId() {
@@ -98,17 +112,19 @@ function marriageDeviceId() {
 
 async function submitAuth(event) {
   event.preventDefault();
-  if (!marriageDB) return authMessage('تعذر الاتصال بقاعدة البيانات.', true);
+  if (!marriageDB) return authMessage('تعذر الاتصال بقاعدة البيانات. حاول مجدداً.', true);
 
   const phone = normalizePhone(document.getElementById('phone').value);
   const password = document.getElementById('password').value;
-  if (!/^09\d{8}$/.test(phone))
-    return authMessage('رقم الهاتف يجب أن يتكون من 10 أرقام ويبدأ بـ 09.', true);
+  if (!isValidInternationalPhone(phone))
+    return authMessage('أدخل رقم هاتف صحيحاً مع رمز الدولة، مثل +963 أو +31. ويمكنك كتابة الرقم السوري بصيغة 09xxxxxxxx.', true);
   if (password.length < 6)
     return authMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.', true);
 
-  const submit = document.querySelector('#loginModal [type="submit"]');
+  const submit = document.getElementById('authSubmitButton');
   submit.disabled = true;
+  const originalText = submit.textContent;
+  submit.textContent = authMode === 'register' ? 'جارٍ إنشاء حسابك...' : 'جارٍ تسجيل الدخول...';
 
   try {
     if (authMode === 'register') {
@@ -118,23 +134,28 @@ async function submitAuth(event) {
         throw new Error('حدد الجنس وأكد أن عمرك 18 عاماً أو أكثر.');
 
       const deviceId = marriageDeviceId();
-      const {data:available, error:availabilityError} = await marriageDB
-        .rpc('marriage_legacy_device_available', {p_device_id:deviceId,p_phone:phone});
-
+      const {data:available,error:availabilityError} = await marriageDB
+        .rpc('marriage_legacy_device_available', {
+          p_device_id:deviceId,
+          p_phone:phone
+        });
       if (availabilityError) throw availabilityError;
       if (available !== true)
         throw new Error('هذا الجهاز سبق أن سُجّل منه حساب. لا يمكن إنشاء حساب إضافي.');
 
       const {data,error} = await marriageDB.auth.signUp({
-        email: phoneEmail(phone), password
+        email:phoneEmail(phone),password
       });
-      if (error) throw error;
+      if (error) {
+        if (/already registered|already exists|duplicate/i.test(error.message || ''))
+          throw new Error('هذا الرقم مسجل بالفعل. انتقل إلى «تسجيل الدخول».');
+        throw error;
+      }
       if (!data.session)
-        throw new Error('يجب تعطيل Confirm email من إعدادات Supabase Auth أولاً.');
+        throw new Error('تعذر إنشاء جلسة الدخول. إعدادات تأكيد البريد في النظام تحتاج مراجعة الإدارة.');
 
-      const {data:deviceClaimed, error:deviceClaimError} = await marriageDB
-        .rpc('marriage_claim_device', {p_device_id:deviceId});
-
+      const {data:deviceClaimed,error:deviceClaimError} = await marriageDB
+        .rpc('marriage_claim_device',{p_device_id:deviceId});
       if (deviceClaimError) throw deviceClaimError;
       if (deviceClaimed !== true) {
         await marriageDB.auth.signOut();
@@ -142,36 +163,40 @@ async function submitAuth(event) {
       }
 
       const {error:memberError} = await marriageDB.from('marriage_members').insert({
-        user_id:data.user.id, phone, gender, status:'pending'
+        user_id:data.user.id,
+        phone,
+        gender,
+        status:'pending'
       });
-      if (memberError) throw memberError;
+      if (memberError) {
+        if (memberError.code === '23505')
+          throw new Error('هذا الرقم مسجل بالفعل. جرّب تسجيل الدخول بدلاً من إنشاء حساب جديد.');
+        throw memberError;
+      }
 
-      const {data:restoredMember,error:restoredMemberError} = await marriageDB
+      const {data:member,error:memberReadError} = await marriageDB
         .from('marriage_members').select('phone,gender,status')
         .eq('user_id',data.user.id).single();
-      if (restoredMemberError) throw restoredMemberError;
+      if (memberReadError) throw memberReadError;
       marriageUser = data.user;
-      marriageMember = restoredMember;
+      marriageMember = member;
       updateLoginButton();
-      if (restoredMember.status === 'approved') {
-        authMessage('تم استعادة عضويتك السابقة بنجاح. أهلاً بعودتك.');
-        await loadMarriageProfile();
-        await loadFeed(currentCategory);
-      } else {
-        authMessage('تم إنشاء الحساب. حسابك بانتظار موافقة الإدارة.');
-      }
+      authMessage('تم إنشاء حسابك بنجاح. طلب العضوية الآن بانتظار موافقة الإدارة.');
       return;
     }
 
     const {data,error} = await marriageDB.auth.signInWithPassword({
-      email:phoneEmail(phone), password
+      email:phoneEmail(phone),password
     });
-    if (error) throw error;
+    if (error) {
+      if (/invalid login credentials/i.test(error.message || ''))
+        throw new Error('الرقم أو كلمة المرور غير صحيحين. تأكد من رمز الدولة وكلمة المرور.');
+      throw error;
+    }
 
-    // ربط الجهاز بالحساب عند أول دخول؛ لا نمنع دخول الحساب القديم إذا كان الجهاز مربوطاً بحساب آخر.
     const {error:deviceClaimError} = await marriageDB
-      .rpc('marriage_claim_device', {p_device_id:marriageDeviceId()});
-    if (deviceClaimError) console.warn('تعذر تسجيل ربط الجهاز:', deviceClaimError.message);
+      .rpc('marriage_claim_device',{p_device_id:marriageDeviceId()});
+    if (deviceClaimError) console.warn('تعذر تسجيل ربط الجهاز:',deviceClaimError.message);
 
     const {data:member,error:memberError} = await marriageDB
       .from('marriage_members').select('phone,gender,status')
@@ -192,18 +217,18 @@ async function submitAuth(event) {
         rejected:'لم تتم الموافقة على عضويتك. تواصل مع الإدارة.',
         suspended:'حسابك موقوف حالياً. تواصل مع الإدارة.'
       };
-      authMessage(messages[member.status] || 'الحساب غير مفعل.', true);
+      authMessage(messages[member.status] || 'الحساب غير مفعل.',true);
       return;
     }
 
-    authMessage('أهلاً بك، تم تسجيل الدخول.');
-    updateLoginButton();
+    authMessage('أهلاً بك، تم تسجيل الدخول بنجاح.');
     await loadFeed(currentCategory);
-    setTimeout(() => closeModal('loginModal'), 900);
+    setTimeout(() => closeModal('loginModal'),900);
   } catch (e) {
-    authMessage(e.message || 'حدث خطأ أثناء التسجيل.', true);
+    authMessage(e.message || 'حدث خطأ أثناء التسجيل.',true);
   } finally {
     submit.disabled = false;
+    submit.textContent = originalText;
   }
 }
 
@@ -884,6 +909,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
   document.getElementById('marriageProfileForm')
     ?.addEventListener('submit',saveMarriageProfile);
   setAuthMode('login');
+  document.getElementById('toggleAuthPassword')?.addEventListener('click',() => {
+    const field = document.getElementById('password');
+    const toggle = document.getElementById('toggleAuthPassword');
+    const showing = field.type === 'text';
+    field.type = showing ? 'password' : 'text';
+    toggle.textContent = showing ? 'إظهار' : 'إخفاء';
+  });
 
   const {data} = await marriageDB.auth.getSession();
   if (data.session) {
