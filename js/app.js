@@ -254,48 +254,92 @@ async function submitAuth(event) {
 }
 
 function updateLoginButton() {
-  const btn = document.querySelector('.login-btn');
-  if (btn) btn.textContent = marriageMember
-    ? (marriageMember.status === 'approved' ? 'حسابي' : 'حالة العضوية')
-    : 'دخول / حساب جديد';
+  const loginBtn = document.querySelector('.login-btn');
+  const addRequestBtn = document.querySelector('.top-actions > .ghost-btn');
+  const approved = !!(marriageUser && marriageMember && marriageMember.status === 'approved');
+  const signedIn = !!marriageUser;
 
-  let logout = document.getElementById('marriageLogoutBtn');
-  if (!logout && btn) {
-    logout = document.createElement('button');
-    logout.type = 'button';
-    logout.id = 'marriageLogoutBtn';
-    logout.className = 'ghost-btn';
-    logout.textContent = 'تسجيل الخروج';
-    logout.addEventListener('click', logoutMarriageAccount);
-    btn.after(logout);
+  // A signed-in member must never be sent back to the login form by the
+  // former login button. Replace it with a dedicated account menu.
+  if (loginBtn) {
+    loginBtn.hidden = signedIn;
+    loginBtn.textContent = 'دخول / حساب جديد';
   }
-  if (logout) logout.hidden = !marriageUser;
+  if (addRequestBtn) addRequestBtn.hidden = !approved;
 
-  let profileBtn = document.getElementById('marriageProfileBtn');
-  if (!profileBtn && btn) {
-    profileBtn = document.createElement('button');
-    profileBtn.type = 'button';
-    profileBtn.id = 'marriageProfileBtn';
-    profileBtn.className = 'ghost-btn';
-    profileBtn.textContent = 'إعدادات حسابي';
-    profileBtn.addEventListener('click', openMarriageProfile);
-    btn.after(profileBtn);
+  let accountBtn = document.getElementById('marriageAccountMenuBtn');
+  if (!accountBtn && loginBtn) {
+    accountBtn = document.createElement('button');
+    accountBtn.type = 'button';
+    accountBtn.id = 'marriageAccountMenuBtn';
+    accountBtn.className = 'member-account-trigger';
+    accountBtn.setAttribute('aria-haspopup','true');
+    accountBtn.setAttribute('aria-expanded','false');
+    accountBtn.innerHTML = '<span class="member-trigger-icon">♙</span><span class="member-trigger-label">حسابي</span><span class="member-trigger-chevron">⌄</span>';
+    loginBtn.after(accountBtn);
+    accountBtn.addEventListener('click', toggleMarriageAccountMenu);
   }
-  if (profileBtn) profileBtn.hidden =
-    !marriageUser || !marriageMember || marriageMember.status !== 'approved';
+  if (accountBtn) {
+    accountBtn.hidden = !signedIn;
+    const label = accountBtn.querySelector('.member-trigger-label');
+    if (label) label.textContent = approved ? 'حسابي' : 'حالة العضوية';
+    accountBtn.classList.toggle('gender-male', marriageMember?.gender === 'male');
+    accountBtn.classList.toggle('gender-female', marriageMember?.gender === 'female');
+  }
 
-  let requestsBtn = document.getElementById('marriageRequestsBtn');
-  if (!requestsBtn && btn) {
-    requestsBtn = document.createElement('button');
-    requestsBtn.type = 'button';
-    requestsBtn.id = 'marriageRequestsBtn';
-    requestsBtn.className = 'ghost-btn';
-    requestsBtn.textContent = 'طلباتي';
-    requestsBtn.addEventListener('click', openMyRequests);
-    btn.after(requestsBtn);
+  let menu = document.getElementById('marriageAccountMenu');
+  if (!menu && accountBtn) {
+    menu = document.createElement('div');
+    menu.id = 'marriageAccountMenu';
+    menu.className = 'member-account-menu';
+    menu.innerHTML = `
+      <div class="member-menu-heading"><span class="member-menu-avatar">♡</span><span><b>مساحتك الخاصة</b><small class="member-menu-caption">إدارة حسابك بسهولة</small></span></div>
+      <button type="button" class="member-menu-item" data-action="profile"><span>♙</span><b>إعدادات الحساب</b><i>›</i></button>
+      <button type="button" class="member-menu-item" data-action="requests"><span>▤</span><b>طلباتي</b><i>›</i></button>
+      <button type="button" class="member-menu-item" data-action="new-request"><span>＋</span><b>إضافة طلب زواج</b><i>›</i></button>
+      <div class="member-menu-divider"></div>
+      <button type="button" class="member-menu-item member-menu-logout" data-action="logout"><span>⇥</span><b>تسجيل الخروج</b><i>›</i></button>
+    `;
+    accountBtn.after(menu);
+    menu.addEventListener('click', event => {
+      const item = event.target.closest('[data-action]');
+      if (!item) return;
+      closeMarriageAccountMenu();
+      const action = item.dataset.action;
+      if (action === 'profile') openMarriageProfile();
+      if (action === 'requests') openMyRequests();
+      if (action === 'new-request') openModal('requestModal');
+      if (action === 'logout') logoutMarriageAccount();
+    });
   }
-  if (requestsBtn) requestsBtn.hidden =
-    !marriageUser || !marriageMember || marriageMember.status !== 'approved';
+  if (menu) {
+    menu.hidden = !signedIn;
+    menu.classList.toggle('gender-male', marriageMember?.gender === 'male');
+    menu.classList.toggle('gender-female', marriageMember?.gender === 'female');
+    menu.querySelector('[data-action="profile"]').hidden = !approved;
+    menu.querySelector('[data-action="requests"]').hidden = !approved;
+    menu.querySelector('[data-action="new-request"]').hidden = !approved;
+    const caption = menu.querySelector('.member-menu-caption');
+    if (caption) caption.textContent = approved
+      ? 'إدارة حسابك وطلباتك'
+      : (marriageMember?.status === 'pending' ? 'عضويتك بانتظار موافقة الإدارة' : 'راجع حالة عضويتك');
+  }
+}
+
+function toggleMarriageAccountMenu() {
+  const menu = document.getElementById('marriageAccountMenu');
+  const button = document.getElementById('marriageAccountMenuBtn');
+  if (!menu || !button) return;
+  const opening = menu.hidden;
+  menu.hidden = !opening;
+  button.setAttribute('aria-expanded', String(opening));
+}
+
+function closeMarriageAccountMenu() {
+  const menu = document.getElementById('marriageAccountMenu');
+  const button = document.getElementById('marriageAccountMenuBtn');
+  if (menu) menu.hidden = true;
+  if (button) button.setAttribute('aria-expanded','false');
 }
 
 
@@ -319,8 +363,12 @@ async function loadMarriageProfile() {
 }
 
 async function openMarriageProfile() {
-  if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
+  if (!marriageUser) {
     openModal('loginModal');
+    return;
+  }
+  if (!marriageMember || marriageMember.status !== 'approved') {
+    authMessage('إعدادات الملف الشخصي متاحة بعد موافقة الإدارة.');
     return;
   }
   await loadMarriageProfile();
@@ -802,8 +850,12 @@ function applyFilters() {
 }
 
 async function openMyRequests() {
-  if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
+  if (!marriageUser) {
     openModal('loginModal');
+    return;
+  }
+  if (!marriageMember || marriageMember.status !== 'approved') {
+    authMessage('طلباتك ستظهر بعد موافقة الإدارة على العضوية.');
     return;
   }
   const modal = document.getElementById('marriageRequestsModal');
