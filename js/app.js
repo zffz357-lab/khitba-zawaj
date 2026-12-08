@@ -206,35 +206,63 @@ async function submitAuth(event) {
       return;
     }
 
+    const currentEmail = phoneEmail(phone);
+    const oldEmail = currentEmail.replace('@khitba-zawaj.app','@example.com');
     let {data,error} = await marriageDB.auth.signInWithPassword({
-      email:phoneEmail(phone),password
+      email:currentEmail,password
     });
-    if (/invalid login credentials/i.test(error?.message || '')) {
-      const oldEmail = phoneEmail(phone).replace('@khitba-zawaj.app','@example.com');
-      if (oldEmail !== phoneEmail(phone)) {
-        const oldLogin = await marriageDB.auth.signInWithPassword({email:oldEmail,password});
-        data = oldLogin.data;
-        error = oldLogin.error;
+
+    // A previous signup attempt may have created an Auth-only account under
+    // the new alias while the real member profile remains linked to the old
+    // @example.com account. If the new account has no member row, switch to
+    // the legacy account instead of stranding the member on an empty profile.
+    let member = null;
+    if (!error) {
+      const lookup = await marriageDB.from('marriage_members')
+        .select('phone,gender,status').eq('user_id',data.user.id).maybeSingle();
+      if (lookup.error) throw lookup.error;
+      member = lookup.data;
+      if (!member && oldEmail !== currentEmail) {
+        await marriageDB.auth.signOut();
+        const legacyLogin = await marriageDB.auth.signInWithPassword({
+          email:oldEmail,password
+        });
+        data = legacyLogin.data;
+        error = legacyLogin.error;
+        if (!error) {
+          const legacyMember = await marriageDB.from('marriage_members')
+            .select('phone,gender,status').eq('user_id',data.user.id).maybeSingle();
+          if (legacyMember.error) throw legacyMember.error;
+          member = legacyMember.data;
+        }
+      }
+    } else if (/invalid login credentials/i.test(error.message || '') && oldEmail !== currentEmail) {
+      const legacyLogin = await marriageDB.auth.signInWithPassword({
+        email:oldEmail,password
+      });
+      data = legacyLogin.data;
+      error = legacyLogin.error;
+      if (!error) {
+        const legacyMember = await marriageDB.from('marriage_members')
+          .select('phone,gender,status').eq('user_id',data.user.id).maybeSingle();
+        if (legacyMember.error) throw legacyMember.error;
+        member = legacyMember.data;
       }
     }
+
     if (error) {
       if (/invalid login credentials/i.test(error.message || ''))
         throw new Error('لم يتم العثور على حساب بهذا الرقم أو أن كلمة المرور غير صحيحة. إذا كانت هذه أول مرة، اختر «حساب جديد» وأنشئ حسابك بالرقم نفسه.');
       throw error;
     }
+    if (!member) {
+      await marriageDB.auth.signOut();
+      throw new Error('لم نعثر على ملف عضوية مرتبط بهذا الحساب. لم نحذف أي بيانات؛ تواصل مع الإدارة لاستعادة الربط.');
+    }
 
     const {error:deviceClaimError} = await marriageDB
       .rpc('marriage_claim_device',{p_device_id:marriageDeviceId()});
     if (deviceClaimError) console.warn('تعذر تسجيل ربط الجهاز:',deviceClaimError.message);
-
-    const {data:member,error:memberError} = await marriageDB
-      .from('marriage_members').select('phone,gender,status')
-      .eq('user_id',data.user.id).maybeSingle();
-    if (memberError) throw memberError;
-    if (!member) {
-      await marriageDB.auth.signOut();
-      throw new Error('ملف العضوية غير موجود. تواصل مع الإدارة.');
-    }
 
     marriageUser = data.user;
     marriageMember = member;
