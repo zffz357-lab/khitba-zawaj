@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const URL = 'https://wjqconzpvuzmnmzsyebw.supabase.co';
+  const SUPABASE_URL = 'https://wjqconzpvuzmnmzsyebw.supabase.co';
   const KEY = 'sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF';
   const safe = value => String(value || '').replace(/[&<>"']/g, c =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,7 +33,7 @@
   async function load() {
     const stage = document.querySelector('.vip-banner-stage');
     if (!stage || !window.supabase) return;
-    const db = window.supabase.createClient(URL, KEY);
+    const db = window.supabase.createClient(SUPABASE_URL, KEY);
     const {data,error} = await db.from('marriage_admin_settings')
       .select('setting_value').eq('setting_key','package_banners').maybeSingle();
     if (error) {
