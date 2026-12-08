@@ -206,9 +206,17 @@ async function submitAuth(event) {
       return;
     }
 
-    const {data,error} = await marriageDB.auth.signInWithPassword({
+    let {data,error} = await marriageDB.auth.signInWithPassword({
       email:phoneEmail(phone),password
     });
+    if (/invalid login credentials/i.test(error?.message || '')) {
+      const oldEmail = phoneEmail(phone).replace('@khitba-zawaj.app','@example.com');
+      if (oldEmail !== phoneEmail(phone)) {
+        const oldLogin = await marriageDB.auth.signInWithPassword({email:oldEmail,password});
+        data = oldLogin.data;
+        error = oldLogin.error;
+      }
+    }
     if (error) {
       if (/invalid login credentials/i.test(error.message || ''))
         throw new Error('لم يتم العثور على حساب بهذا الرقم أو أن كلمة المرور غير صحيحة. إذا كانت هذه أول مرة، اختر «حساب جديد» وأنشئ حسابك بالرقم نفسه.');
