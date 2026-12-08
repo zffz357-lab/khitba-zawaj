@@ -373,7 +373,7 @@ function openModal(id) {
     const gender = document.querySelector('#marriageRequestForm [name="gender"]');
     if (gender) {
       gender.value = marriageMember.gender === 'male' ? 'رجل' : 'امرأة';
-      gender.disabled = true;
+      gender.disabled = false;
     }
   }
   document.getElementById(id)?.classList.add('show');
