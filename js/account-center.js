@@ -149,7 +149,7 @@
       if(!card.querySelector('[data-contact-owner]')){
         const close=card.querySelector('.primary-btn');
         const btn=document.createElement('button');btn.type='button';btn.className='primary-btn full';btn.dataset.contactOwner='1';btn.style.marginBottom='9px';btn.textContent='✉ طلب التواصل مع صاحب الطلب';
-        btn.onclick=()=>{window._marriageContactTarget=request;const send=ensureSendModal();send.querySelector('textarea').value='';send.classList.add('show')};
+        btn.onclick=()=>{window._marriageContactTarget=request;const send=ensureSendModal();send.querySelector('textarea').value='';send.querySelector('[name="identity_revealed"]').checked=false;send.classList.add('show')};
         close?.before(btn);
       }
     };
