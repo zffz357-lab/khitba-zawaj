@@ -1022,3 +1022,25 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
  .real-offer{border-radius:21px!important;padding:17px!important}
 }
 @media(prefers-reduced-motion:reduce){.vip-banner-slot,.real-offer{transition:none}}
+
+
+/* Managed homepage VIP banners */
+.vip-banner-slot.has-managed-banner{
+  background:linear-gradient(125deg,var(--managed-banner-color,#302044),#111827);
+  color:#fff;border:1px solid #ffffff30;min-height:220px;
+}
+.vip-banner-slot.has-managed-banner .vip-banner-topline>span{
+  background:#ffffff20;color:#fff;
+}
+.vip-banner-slot.has-managed-banner .vip-banner-bottom{
+  border-color:#ffffff45;color:#fff;
+}
+.managed-banner-image{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.34;
+}
+.vip-banner-slot.has-managed-banner:after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(105deg,var(--managed-banner-color,#302044)dd,var(--managed-banner-color,#302044)88,transparent);
+}
+.managed-banner-description{font-size:12px;line-height:1.7;max-width:90%;color:#fff;opacity:.9}
+.managed-banner-moving{animation:bannerGlow 3s ease-in-out infinite alternate}

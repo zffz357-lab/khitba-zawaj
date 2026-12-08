@@ -143,6 +143,7 @@
           <div><label>نهاية الظهور</label><input id="msBannerEnd" type="datetime-local"></div>
         </div>
         <label><input id="msBannerActive" type="checkbox" checked style="width:auto"> تفعيل البنر</label>
+        <label>رابط صورة البنر (اختياري)</label><input id="msBannerImage" type="url" placeholder="https://example.com/banner.jpg">
         <label>نص الإعلان</label><textarea id="msBannerText" rows="3" placeholder="اكتب تفاصيل العرض ومزايا الباقة"></textarea>
         <button class="ms-save" id="msSaveBanner">حفظ البنر</button>
         <button class="ms-red" id="msClearBanner" type="button">تفريغ الحقول</button>
@@ -316,6 +317,7 @@
           root.querySelector('#msBannerId').value=b.id || '';
           root.querySelector('#msBannerTitle').value=b.title || '';
           root.querySelector('#msBannerText').value=b.description || '';
+          root.querySelector('#msBannerImage').value=b.image_url || '';
           root.querySelector('#msBannerAudience').value=b.audience || 'all';
           root.querySelector('#msBannerColor').value=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#302044';
           root.querySelector('#msBannerMode').value=b.mode || 'static';
@@ -355,7 +357,7 @@
     }
 
     function clearBannerForm() {
-      ['msBannerId','msBannerTitle','msBannerText','msBannerStart','msBannerEnd']
+      ['msBannerId','msBannerTitle','msBannerText','msBannerImage','msBannerStart','msBannerEnd']
         .forEach(id=>root.querySelector('#'+id).value='');
       root.querySelector('#msBannerAudience').value='all';
       root.querySelector('#msBannerColor').value='#302044';
@@ -379,6 +381,7 @@
 
       const item={
         id,title,description,
+        image_url:root.querySelector('#msBannerImage').value.trim(),
         audience:root.querySelector('#msBannerAudience').value,
         color:root.querySelector('#msBannerColor').value,
         mode:root.querySelector('#msBannerMode').value,
