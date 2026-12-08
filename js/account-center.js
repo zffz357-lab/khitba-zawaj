@@ -144,7 +144,7 @@
   if(typeof originalOpenDetails==='function'){
     window.openRequestDetails=function(id){
       originalOpenDetails(id);
-      const request=(window.currentRequests||[]).find(x=>String(x.id)===String(id));
+      const request=(currentRequests||[]).find(x=>String(x.id)===String(id));
       const modal=$('requestDetailsModal');const card=modal?.querySelector('.request-details-modal');
       if(!request||!card||!marriageUser||request.member_id===marriageUser.id)return;
       if(!card.querySelector('[data-contact-owner]')){
