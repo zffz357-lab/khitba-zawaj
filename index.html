@@ -148,7 +148,7 @@
   </form>
 </div>
 
-<div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitDemo(event,'request')">
+<div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitMarriageRequest(event)">
 <button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol">♡</div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
 <div class="form-grid">
 <label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
@@ -161,11 +161,11 @@
 <label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
 <label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
 <label>طريقة التواصل<select name="contact"><option>عن طريق إدارة التطبيق</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
-<div class="notice form-notice">بمجرد إرسال الطلب إلى الإدارة عبر واتساب، ستتواصل معك الإدارة لتدبير أمور دفع أجور نشر الطلب. يرجى إرسال الطلب وانتظار تواصل الإدارة معك.</div>
+<div class="notice form-notice">يُحفظ طلبك داخل التطبيق أولاً، ثم تراجعه الإدارة وتتواصل معك بشأن النشر والرسوم عند الحاجة.</div>
 </div>
 <label>نوع الطلب<select name="request_type" required><option value="عادي">طلب عادي</option><option value="VIP">طلب VIP</option></select></label>
-<div class="notice">سيتم إرسال بياناتك إلى إدارة التطبيق عبر واتساب. لا يُنشر طلبك إلا بعد مراجعته وموافقتك والتحقق من الدفع عند الحاجة.</div>
-<button class="primary-btn full" type="submit">إرسال الطلب عبر واتساب</button></form></div>
+<div class="notice">سيُحفظ الطلب بسرية في حسابك، ولن يظهر للأعضاء قبل مراجعة الإدارة والموافقة عليه.</div>
+<div id="marriageRequestMessage" class="notice" hidden></div><button class="primary-btn full" type="submit">حفظ الطلب وإرساله للمراجعة</button></form></div>
 
 <div class="modal-backdrop" id="vipModal"><div class="modal"><button class="close" onclick="closeModal('vipModal')">×</button><div class="modal-symbol">♛</div><h2>عروض VIP</h2><p id="vipText">مشاهدة العروض تتطلب حساباً مناسباً واشتراكاً فعالاً.</p><div class="notice">بعد طلب الاشتراك، تتواصل معك الإدارة لترتيب الدفع وتفعيل الباقة. الأسعار والمدد تحددها الإدارة.</div><button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
