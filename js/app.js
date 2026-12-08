@@ -755,7 +755,7 @@ function applyFilters() {
   document.getElementById('emptyMessage').hidden = visible > 0;
 }
 
-async async function openMyRequests() {
+async function openMyRequests() {
   if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
     return;
