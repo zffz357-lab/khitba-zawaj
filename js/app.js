@@ -329,7 +329,7 @@ function updateLoginButton() {
     menu = document.createElement('div');
     menu.id = 'marriageAccountMenu';
     menu.className = 'member-account-menu';
-    menu.setAttribute('popover','manual');
+    
     menu.innerHTML = `
       <div class="member-menu-heading"><span class="member-menu-avatar">♡</span><span><b>مساحتك الخاصة</b><small class="member-menu-caption">إدارة حسابك بسهولة</small></span></div>
       <button type="button" class="member-menu-item" data-action="profile"><span>♙</span><b>إعدادات الحساب</b><i>›</i></button>
@@ -368,69 +368,46 @@ function updateLoginButton() {
 function positionMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
   const button = document.getElementById('marriageAccountMenuBtn');
-  if (!menu || !button || menu.hidden) return;
+  if (!menu || !button || menu.hidden || menu.dataset.menuOpen !== '1') return;
   const rect = button.getBoundingClientRect();
   const width = menu.offsetWidth || Math.min(285, window.innerWidth - 24);
   const height = menu.offsetHeight || 240;
-  // Anchor the panel to the trigger's left edge, so it opens from the left side.
-  const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+  const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
   const top = Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - height - 12));
+  menu.style.position = 'fixed';
+  menu.style.right = 'auto';
+  menu.style.bottom = 'auto';
   menu.style.left = left + 'px';
   menu.style.top = top + 'px';
+  menu.style.zIndex = '2147483647';
+}
+
+function openMarriageAccountMenu() {
+  const menu = document.getElementById('marriageAccountMenu');
+  const button = document.getElementById('marriageAccountMenuBtn');
+  if (!menu || !button || !marriageUser) return;
+  if (menu.parentElement !== document.body) document.body.appendChild(menu);
+  menu.hidden = false;
+  menu.style.display = 'block';
+  menu.dataset.menuOpen = '1';
+  button.setAttribute('aria-expanded','true');
+  positionMarriageAccountMenu();
 }
 
 function toggleMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
-  const button = document.getElementById('marriageAccountMenuBtn');
-  if (!menu || !button) return;
-
-  // hidden is also used for initial account visibility; it is not a reliable
-  // indicator of whether a manual popover is currently open.
-  const popoverOpen = typeof menu.matches === 'function' && menu.matches(':popover-open');
-  const opening = !popoverOpen && menu.dataset.menuOpen !== '1';
-
-  if (opening) {
-    if (menu.parentElement !== document.body) document.body.appendChild(menu);
-    menu.hidden = false;
-    menu.style.display = 'block';
-    try {
-      if (typeof menu.showPopover === 'function' && menu.hasAttribute('popover')) {
-        menu.showPopover();
-      } else {
-        menu.style.position = 'fixed';
-        menu.style.zIndex = '2147483647';
-      }
-    } catch (error) {
-      // Older Android webviews may expose popover APIs without supporting them.
-      try { menu.removeAttribute('popover'); } catch (_) {}
-      menu.style.position = 'fixed';
-      menu.style.zIndex = '2147483647';
-      menu.style.display = 'block';
-    }
-    menu.dataset.menuOpen = '1';
-    positionMarriageAccountMenu();
-  } else {
-    if (popoverOpen && typeof menu.hidePopover === 'function') {
-      try { menu.hidePopover(); } catch (_) {}
-    }
-    menu.dataset.menuOpen = '0';
-    menu.hidden = true;
-    menu.style.display = '';
-  }
-  button.setAttribute('aria-expanded', String(opening));
+  if (!menu) return;
+  if (menu.dataset.menuOpen === '1' && !menu.hidden) closeMarriageAccountMenu();
+  else openMarriageAccountMenu();
 }
 
 function closeMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
   const button = document.getElementById('marriageAccountMenuBtn');
   if (menu) {
-    if (typeof menu.matches === 'function' && menu.matches(':popover-open') &&
-        typeof menu.hidePopover === 'function') {
-      try { menu.hidePopover(); } catch (_) {}
-    }
     menu.dataset.menuOpen = '0';
     menu.hidden = true;
-    menu.style.display = '';
+    menu.style.display = 'none';
   }
   if (button) button.setAttribute('aria-expanded','false');
 }
@@ -1192,6 +1169,23 @@ document.addEventListener('DOMContentLoaded',async()=>{
   if(window.__marriageUniversalBackInstalled)return;
   window.__marriageUniversalBackInstalled=true;
   let lastActiveModal=null;
+  let floatingBack=null;
+  function ensureFloatingBack(){
+    if(floatingBack && floatingBack.isConnected)return floatingBack;
+    floatingBack=document.createElement('button');
+    floatingBack.type='button';
+    floatingBack.className='marriage-floating-back';
+    floatingBack.setAttribute('aria-label','رجوع خطوة واحدة');
+    floatingBack.innerHTML='<span aria-hidden="true">↩</span> رجوع';
+    floatingBack.hidden=true;
+    floatingBack.addEventListener('click',()=>{
+      const visible=visibleModals();
+      const active=visible[visible.length-1]||lastActiveModal;
+      if(active)goBack(active);
+    });
+    document.body.appendChild(floatingBack);
+    return floatingBack;
+  }
   function visibleModals(){return Array.from(document.querySelectorAll('.modal-backdrop.show'))}
   function closeCurrentModal(backdrop){
     if(!backdrop)return;
@@ -1230,6 +1224,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
     document.querySelectorAll('.modal-backdrop').forEach(addButton);
     const visible=visibleModals();
     const newest=visible[visible.length-1]||null;
+    const floating=ensureFloatingBack();
+    floating.hidden=!newest;
+    floating.dataset.activeModal=newest?.id||'';
     if(newest && newest!==lastActiveModal){
       const previous=lastActiveModal && lastActiveModal.classList.contains('show')?lastActiveModal:null;
       if(previous && previous!==newest){
@@ -1247,6 +1244,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
     }else if(!newest){lastActiveModal=null}
   }
   const observer=new MutationObserver(scan);
-  function start(){scan();observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
+  function start(){ensureFloatingBack();scan();observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
