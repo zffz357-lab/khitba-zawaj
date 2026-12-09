@@ -1406,3 +1406,27 @@ body.category-view-active #categoryWorkspace .offer-details p{font-size:11px}
  body.category-view-active #categoryWorkspace .marriage-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}
  body.category-view-active #categoryWorkspace .marriage-filter-reset{width:100%}
 }
+
+
+/* Final refinements: floating back, left-anchored account panel, isolated sections */
+.marriage-universal-back{
+  position:fixed!important;
+  top:auto!important;right:18px!important;bottom:18px!important;left:auto!important;
+  z-index:2147483000!important;float:none!important;
+  min-width:82px;height:36px;margin:0!important;padding:6px 13px!important;
+  border:1px solid #d5b36f!important;border-radius:12px!important;
+  background:linear-gradient(135deg,#fff0c9,#d8b46b)!important;
+  color:#503b1c!important;font-size:12px!important;font-weight:900!important;
+  box-shadow:0 5px 18px #172b5230!important;
+}
+.pc-head .marriage-universal-back{
+  position:fixed!important;top:auto!important;right:18px!important;bottom:18px!important;left:auto!important;
+  z-index:2147483000!important;float:none!important;flex:none!important;
+}
+#marriageAccountMenu.member-account-menu[popover]{
+  position:fixed!important;inset:auto!important;margin:0!important;
+  z-index:2147483647!important;
+}
+#marriageAccountMenu.member-account-menu:popover-open{display:block!important}
+.member-menu-heading{direction:ltr;text-align:left;justify-content:flex-start}
+.member-menu-heading>span:last-child{direction:ltr;text-align:left}
