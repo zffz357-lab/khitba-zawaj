@@ -596,6 +596,7 @@ async function loadFeed(category) {
     (!r.starts_at || new Date(r.starts_at).getTime() <= now) &&
     (!r.ends_at || new Date(r.ends_at).getTime() > now)
   );
+  refreshMarriageFilters();
 
   if (!currentRequests.length) {
     box.innerHTML = '';
@@ -867,23 +868,49 @@ function escapeHTML(value) {
   }[c]));
 }
 
+function refreshMarriageFilters() {
+  const select = document.getElementById('cityFilter');
+  if (!select) return;
+  const previous = select.value;
+  const cities = [...new Set(currentRequests
+    .map(request => String(request.city || '').trim())
+    .filter(Boolean))].sort((a,b) => a.localeCompare(b,'ar'));
+  select.innerHTML = '<option value="">كل المحافظات</option>' +
+    cities.map(city => '<option value="' + escapeHTML(city) + '">' +
+      escapeHTML(city) + '</option>').join('');
+  if (cities.includes(previous)) select.value = previous;
+}
+
+function resetMarriageFilters() {
+  const city = document.getElementById('cityFilter');
+  const age = document.getElementById('ageFilter');
+  const job = document.getElementById('jobFilter');
+  if (city) city.value = '';
+  if (age) age.value = '';
+  if (job) job.value = '';
+  applyFilters();
+}
+
 function applyFilters() {
   const city = document.getElementById('cityFilter')?.value || '';
   const age = document.getElementById('ageFilter')?.value || '';
-  const job = (document.getElementById('jobFilter')?.value || '').trim().toLowerCase();
+  const job = (document.getElementById('jobFilter')?.value || '').trim().toLocaleLowerCase('ar');
   const range = age ? age.split('-').map(Number) : [0,999];
   let visible = 0;
 
   document.querySelectorAll('#offerCards .offer-card').forEach(card => {
     const a = Number(card.dataset.age);
+    const cardJob = (card.dataset.job || '').toLocaleLowerCase('ar');
     const ok = (!city || card.dataset.city === city) &&
       a >= range[0] && a <= range[1] &&
-      (!job || card.dataset.job.toLowerCase().includes(job));
+      (!job || cardJob.includes(job));
     card.hidden = !ok;
     if (ok) visible++;
   });
-  document.getElementById('resultCount').textContent = visible+' طلب';
-  document.getElementById('emptyMessage').hidden = visible > 0;
+  const count = document.getElementById('resultCount');
+  const empty = document.getElementById('emptyMessage');
+  if (count) count.textContent = visible+' طلب';
+  if (empty) empty.hidden = visible > 0;
 }
 
 async function openMyRequests() {
