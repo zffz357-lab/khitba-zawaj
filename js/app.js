@@ -1144,7 +1144,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   function closeCurrentModal(backdrop){
     if(!backdrop)return;
     if(backdrop.id==='privateChatModal'){
-      const close=backdrop.querySelector('.pc-head button');
+      const close=backdrop.querySelector('.pc-head button[aria-label="إغلاق"]');
       if(close){close.click();return}
     }
     const close=backdrop.querySelector('.ac-close, .close');
