@@ -210,7 +210,7 @@
       const item=document.createElement('button');item.type='button';item.className='member-menu-item';item.dataset.action='contacts';
       item.innerHTML='<span>✉</span><b>طلبات التواصل</b><i>›</i>';
       const logout=menu.querySelector('[data-action="logout"]');menu.insertBefore(item,logout?.previousElementSibling||null);
-      item.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeMarriageAccountMenu();openContactCenter()});
+      item.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.__marriageBackToMenuPending=true;closeMarriageAccountMenu();openContactCenter()});
     };
   }
   document.addEventListener('DOMContentLoaded',()=>{
