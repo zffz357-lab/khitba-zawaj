@@ -1120,13 +1120,22 @@ async function submitMarriageRequest(event) {
   }
 }
 
+async function waitForMarriageSupabase(timeout = 12000) {
+  const started = Date.now();
+  while (!window.supabase && Date.now() - started < timeout) {
+    await new Promise(resolve => setTimeout(resolve, 120));
+  }
+  return window.supabase || null;
+}
+
 document.addEventListener('DOMContentLoaded',async()=>{
-  if (!window.supabase) {
-    authMessage('مكتبة الاتصال غير محمّلة. تحقق من الإنترنت.');
+  const supabaseLibrary = await waitForMarriageSupabase();
+  if (!supabaseLibrary) {
+    authMessage('تعذر تحميل مكتبة الاتصال حالياً. يمكنك تصفح الموقع، وحاول تسجيل الدخول بعد التأكد من الإنترنت.');
     return;
   }
 
-  marriageDB = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  marriageDB = supabaseLibrary.createClient(SUPABASE_URL,SUPABASE_KEY);
   const form = document.querySelector('#loginModal > form');
   form.addEventListener('submit',submitAuth);
   document.getElementById('marriageProfileForm')
