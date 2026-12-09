@@ -1327,3 +1327,15 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
   overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;
 }
+
+
+/* Use the browser top layer so the account menu always sits above the hero and dialogs */
+#marriageAccountMenu.member-account-menu[popover]{
+  position:fixed!important;
+  inset:auto!important;
+  margin:0!important;
+  z-index:2147483647!important;
+}
+#marriageAccountMenu.member-account-menu:popover-open{
+  display:block!important;
+}
