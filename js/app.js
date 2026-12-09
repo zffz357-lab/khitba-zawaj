@@ -329,6 +329,7 @@ function updateLoginButton() {
     menu = document.createElement('div');
     menu.id = 'marriageAccountMenu';
     menu.className = 'member-account-menu';
+    menu.setAttribute('popover','manual');
     menu.innerHTML = `
       <div class="member-menu-heading"><span class="member-menu-avatar">♡</span><span><b>مساحتك الخاصة</b><small class="member-menu-caption">إدارة حسابك بسهولة</small></span></div>
       <button type="button" class="member-menu-item" data-action="profile"><span>♙</span><b>إعدادات الحساب</b><i>›</i></button>
@@ -384,8 +385,10 @@ function toggleMarriageAccountMenu() {
   if (opening) {
     if (menu.parentElement !== document.body) document.body.appendChild(menu);
     menu.hidden = false;
+    if (typeof menu.showPopover === 'function') menu.showPopover();
     positionMarriageAccountMenu();
   } else {
+    if (typeof menu.hidePopover === 'function' && menu.matches(':popover-open')) menu.hidePopover();
     menu.hidden = true;
   }
   button.setAttribute('aria-expanded', String(opening));
@@ -394,7 +397,10 @@ function toggleMarriageAccountMenu() {
 function closeMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
   const button = document.getElementById('marriageAccountMenuBtn');
-  if (menu) menu.hidden = true;
+  if (menu) {
+    if (typeof menu.hidePopover === 'function' && menu.matches(':popover-open')) menu.hidePopover();
+    menu.hidden = true;
+  }
   if (button) button.setAttribute('aria-expanded','false');
 }
 
