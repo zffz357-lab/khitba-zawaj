@@ -1313,3 +1313,17 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
   .marriage-filters .marriage-job-filter{grid-column:1/-1}
   .marriage-filter-reset{grid-column:1/-1;width:100%}
 }
+
+
+/* Account menu is rendered at document level to escape header/section stacking contexts */
+#marriageAccountMenu.member-account-menu{
+  position:fixed!important;
+  z-index:2147483000!important;
+  top:12px;
+  left:12px;
+  max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
