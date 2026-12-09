@@ -337,7 +337,7 @@ function updateLoginButton() {
       <div class="member-menu-divider"></div>
       <button type="button" class="member-menu-item member-menu-logout" data-action="logout"><span>⇥</span><b>تسجيل الخروج</b><i>›</i></button>
     `;
-    accountBtn.after(menu);
+    document.body.appendChild(menu);
     menu.addEventListener('click', event => {
       const item = event.target.closest('[data-action]');
       if (!item) return;
@@ -363,12 +363,31 @@ function updateLoginButton() {
   }
 }
 
+function positionMarriageAccountMenu() {
+  const menu = document.getElementById('marriageAccountMenu');
+  const button = document.getElementById('marriageAccountMenuBtn');
+  if (!menu || !button || menu.hidden) return;
+  const rect = button.getBoundingClientRect();
+  const width = menu.offsetWidth || Math.min(285, window.innerWidth - 24);
+  const height = menu.offsetHeight || 240;
+  const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+  const top = Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - height - 12));
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
+}
+
 function toggleMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
   const button = document.getElementById('marriageAccountMenuBtn');
   if (!menu || !button) return;
   const opening = menu.hidden;
-  menu.hidden = !opening;
+  if (opening) {
+    if (menu.parentElement !== document.body) document.body.appendChild(menu);
+    menu.hidden = false;
+    positionMarriageAccountMenu();
+  } else {
+    menu.hidden = true;
+  }
   button.setAttribute('aria-expanded', String(opening));
 }
 
@@ -377,6 +396,12 @@ function closeMarriageAccountMenu() {
   const button = document.getElementById('marriageAccountMenuBtn');
   if (menu) menu.hidden = true;
   if (button) button.setAttribute('aria-expanded','false');
+}
+
+if (!window._marriageMenuPositionEventsBound) {
+  window._marriageMenuPositionEventsBound = true;
+  window.addEventListener('resize', positionMarriageAccountMenu);
+  window.addEventListener('scroll', positionMarriageAccountMenu, true);
 }
 
 
