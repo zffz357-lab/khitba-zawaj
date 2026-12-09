@@ -1457,3 +1457,22 @@ body.category-view-active #categoryWorkspace .offer-details p{font-size:11px}
 body.marriage-member-signed-in main > .hero{display:none!important}
 #marriageAccountMenu.member-account-menu[hidden]{display:none!important}
 #marriageAccountMenu.member-account-menu:not([hidden]){display:block!important}
+
+
+/* Account and home layout: keep member controls at the top on every viewport */
+main > .hero[hidden],
+body.marriage-member-signed-in main > .hero {
+  display:none!important;
+}
+#marriageAccountMenu.member-account-menu {
+  position:fixed!important;
+  top:84px!important;
+  left:12px!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:min(285px,calc(100vw - 24px))!important;
+  max-height:calc(100dvh - 100px)!important;
+  overflow-y:auto!important;
+  z-index:2147483647!important;
+}
+#marriageAccountMenu.member-account-menu[hidden] {display:none!important}
