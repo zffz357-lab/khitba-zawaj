@@ -32,7 +32,12 @@
   }
   async function load() {
     const stage = document.querySelector('.vip-banner-stage');
-    if (!stage || !window.supabase) return;
+    if (!stage) return;
+    const started = Date.now();
+    while (!window.supabase && Date.now() - started < 12000) {
+      await new Promise(resolve => setTimeout(resolve, 120));
+    }
+    if (!window.supabase) return;
     const db = window.supabase.createClient(SUPABASE_URL, KEY);
     const {data,error} = await db.from('marriage_public_banners')
       .select('id,title,description,image_url,audience,color,mode,starts_at,ends_at,active,updated_at')
