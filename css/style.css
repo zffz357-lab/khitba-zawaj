@@ -1367,3 +1367,11 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
   color:#503b1c;border:1px solid #d5b36f;
 }
 .ac-shell>.marriage-universal-back{margin-top:-5px}
+
+
+/* Keep the back control visible while popup content scrolls */
+.modal-backdrop.show .modal:not(.pc-shell){
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
