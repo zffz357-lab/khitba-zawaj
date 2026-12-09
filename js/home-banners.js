@@ -41,7 +41,7 @@
       console.warn('تعذر تحميل بنرات VIP:', error.message);
       return;
     }
-    const banners = Array.isArray(data) ? data : [];
+    let banners = Array.isArray(data) ? data : [];
     const now = Date.now();
     banners = banners.filter(b => b && b.active === true &&
       (!b.starts_at || new Date(b.starts_at).getTime() <= now) &&
