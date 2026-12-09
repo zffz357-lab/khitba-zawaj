@@ -342,6 +342,7 @@ function updateLoginButton() {
     menu.addEventListener('click', event => {
       const item = event.target.closest('[data-action]');
       if (!item) return;
+      window.__marriageBackToMenuPending = true;
       closeMarriageAccountMenu();
       const action = item.dataset.action;
       if (action === 'profile') openMarriageProfile();
@@ -1132,3 +1133,68 @@ document.addEventListener('DOMContentLoaded',async()=>{
     });
   });
 });
+
+
+/* Universal back control for every marriage popup */
+(function(){
+  if(window.__marriageUniversalBackInstalled)return;
+  window.__marriageUniversalBackInstalled=true;
+  let lastActiveModal=null;
+  function visibleModals(){return Array.from(document.querySelectorAll('.modal-backdrop.show'))}
+  function closeCurrentModal(backdrop){
+    if(!backdrop)return;
+    if(backdrop.id==='privateChatModal'){
+      const close=backdrop.querySelector('.pc-head button');
+      if(close){close.click();return}
+    }
+    const close=backdrop.querySelector('.ac-close, .close');
+    if(close){close.click();return}
+    backdrop.classList.remove('show');
+  }
+  function goBack(backdrop){
+    const targetId=backdrop.dataset.marriageBackTarget;
+    const target=targetId?document.getElementById(targetId):null;
+    const toMenu=backdrop.dataset.marriageBackToMenu==='1';
+    closeCurrentModal(backdrop);
+    if(target && target!==backdrop){target.classList.add('show');lastActiveModal=target;return}
+    if(toMenu && typeof window.toggleMarriageAccountMenu==='function'){
+      window.toggleMarriageAccountMenu();lastActiveModal=null;return
+    }
+    lastActiveModal=null;
+  }
+  function addButton(backdrop){
+    const card=backdrop.querySelector('.modal');
+    if(!card || card.querySelector('.marriage-universal-back'))return;
+    const button=document.createElement('button');
+    button.type='button';button.className='marriage-universal-back';
+    button.setAttribute('aria-label','رجوع خطوة واحدة');
+    button.innerHTML='<span aria-hidden="true">↩</span> رجوع';
+    button.addEventListener('click',()=>goBack(backdrop));
+    const header=card.querySelector('.pc-head');
+    if(header)header.insertBefore(button,header.firstChild);
+    else card.insertBefore(button,card.firstChild);
+  }
+  function scan(){
+    document.querySelectorAll('.modal-backdrop').forEach(addButton);
+    const visible=visibleModals();
+    const newest=visible[visible.length-1]||null;
+    if(newest && newest!==lastActiveModal){
+      const previous=lastActiveModal && lastActiveModal.classList.contains('show')?lastActiveModal:null;
+      if(previous && previous!==newest){
+        newest.dataset.marriageBackTarget=previous.id;
+        delete newest.dataset.marriageBackToMenu;
+      }else if(window.__marriageBackToMenuPending){
+        newest.dataset.marriageBackToMenu='1';
+        delete newest.dataset.marriageBackTarget;
+        window.__marriageBackToMenuPending=false;
+      }else{
+        delete newest.dataset.marriageBackTarget;
+        delete newest.dataset.marriageBackToMenu;
+      }
+      lastActiveModal=newest;
+    }else if(!newest){lastActiveModal=null}
+  }
+  const observer=new MutationObserver(scan);
+  function start(){scan();observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
