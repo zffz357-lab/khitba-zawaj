@@ -9,7 +9,29 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261209-15">
+<script>
+(function(){
+  if(!('serviceWorker' in navigator) || !('caches' in window)) return;
+  const url = new URL(location.href);
+  if(url.searchParams.get('_cache_reset') === '1'){
+    url.searchParams.delete('_cache_reset');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    return;
+  }
+  Promise.resolve()
+    .then(() => navigator.serviceWorker.getRegistrations())
+    .then(registrations => Promise.all(registrations.map(registration => registration.unregister())))
+    .then(() => caches.keys())
+    .then(keys => Promise.all(keys.map(key => caches.delete(key))))
+    .then(() => {
+      const fresh = new URL(location.href);
+      fresh.searchParams.set('_cache_reset', '1');
+      location.replace(fresh.toString());
+    })
+    .catch(error => console.warn('Cache refresh:', error));
+})();
+</script>
+<link rel="stylesheet" href="css/style.css?v=20261209-16">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -229,10 +251,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
-<script src="js/home-banners.js"></script>
-<script src="js/app.js?v=20261209-11"></script>
-<script src="js/account-center.js?v=20261209-4"></script>
-<script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261209-9").catch(error=>console.warn("PWA:",error)));</script>
+<script src="js/home-banners.js?v=20261209-2"></script>
+<script src="js/app.js?v=20261209-12"></script>
+<script src="js/account-center.js?v=20261209-5"></script>
+<script src="js/private-chat.js?v=20261209-3"></script>
+
 
 </body></html>
