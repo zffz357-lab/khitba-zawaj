@@ -1451,3 +1451,9 @@ body.category-view-active #categoryWorkspace .offer-details p{font-size:11px}
 }
 .marriage-floating-back[hidden]{display:none!important}
 .marriage-floating-back:active{transform:translateY(1px)}
+
+
+/* Signed-in members go directly to the service sections */
+body.marriage-member-signed-in main > .hero{display:none!important}
+#marriageAccountMenu.member-account-menu[hidden]{display:none!important}
+#marriageAccountMenu.member-account-menu:not([hidden]){display:block!important}
