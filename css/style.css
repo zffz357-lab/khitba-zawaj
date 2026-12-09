@@ -7,7 +7,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
 button{font:inherit;cursor:pointer}
-.topbar{height:76px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100% - 1120px)/2),5%);box-shadow:0 3px 20px #182b5010}
+.topbar{height:76px;position:relative;z-index:1000;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(calc((100% - 1120px)/2),5%);box-shadow:0 3px 20px #182b5010}
 .brand{display:flex;align-items:center;gap:10px;color:var(--navy);text-decoration:none}
 .brand-icon{font-size:30px}
 .brand b{display:block;font-size:19px}
@@ -1225,7 +1225,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
 
 
 /* Elegant signed-in member toolbar */
-.top-actions{position:relative;display:flex;align-items:center;gap:9px}
+.top-actions{position:relative;z-index:1001;display:flex;align-items:center;gap:9px}
 .top-actions button[hidden],.member-account-menu[hidden]{display:none!important}
 .member-account-trigger{
   min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -1245,7 +1245,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
 .member-account-trigger.gender-female{border-color:#edb8ce;background:linear-gradient(145deg,#fffafd,#ffedf5);color:#a84978}
 .member-account-trigger.gender-female .member-trigger-icon{background:#f9dce9;color:#c45c8d}
 .member-account-menu{
-  position:absolute;z-index:80;top:calc(100% + 10px);left:0;width:min(285px,calc(100vw - 24px));
+  position:absolute;z-index:1100;top:calc(100% + 10px);left:0;width:min(285px,calc(100vw - 24px));
   padding:11px;border:1px solid #e8dfd0;border-radius:20px;
   background:linear-gradient(155deg,#fff 0%,#fffdf9 100%);
   box-shadow:0 20px 55px #101e3730;animation:memberMenuIn .18s ease-out;
