@@ -112,6 +112,28 @@
 <section class="section list-section" id="listSection">
 <div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">طلبات الزواج العادية</h2></div><span class="count" id="resultCount">0 طلب</span></div>
 
+<div class="marriage-filters" aria-label="تصفية طلبات الزواج">
+  <label>المحافظة
+    <select id="cityFilter" onchange="applyFilters()">
+      <option value="">كل المحافظات</option>
+    </select>
+  </label>
+  <label>العمر
+    <select id="ageFilter" onchange="applyFilters()">
+      <option value="">كل الأعمار</option>
+      <option value="18-25">18–25 سنة</option>
+      <option value="26-35">26–35 سنة</option>
+      <option value="36-45">36–45 سنة</option>
+      <option value="46-60">46–60 سنة</option>
+      <option value="61-90">61–90 سنة</option>
+    </select>
+  </label>
+  <label class="marriage-job-filter">المهنة
+    <input id="jobFilter" type="search" placeholder="ابحث حسب المهنة..." oninput="applyFilters()">
+  </label>
+  <button type="button" class="marriage-filter-reset" onclick="resetMarriageFilters()">مسح التصفية</button>
+</div>
+
 <div class="cards" id="offerCards"></div>
 <p class="empty-message" id="emptyMessage">لا توجد طلبات منشورة حالياً في هذا القسم.</p>
 </section>
@@ -199,7 +221,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js"></script>
-<script src="js/app.js?v=20261208-5"></script>
+<script src="js/app.js?v=20261209-1"></script>
 <script src="js/account-center.js?v=20261208-6"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
 <script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261208-7").catch(error=>console.warn("PWA:",error)));</script>
