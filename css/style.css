@@ -1339,3 +1339,10 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
 #marriageAccountMenu.member-account-menu:popover-open{
   display:block!important;
 }
+
+
+/* Small gold one-step back button in request details */
+.details-back-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:88px;margin:14px auto 0;padding:7px 16px;border:1px solid #d5b36f;border-radius:10px;background:linear-gradient(135deg,#f8e8bd,#d7b36b);color:#4b3718;font:inherit;font-size:12px;font-weight:800;box-shadow:0 3px 9px #8d6a2922;cursor:pointer}
+.details-back-btn span{font-size:15px;line-height:1}
+.details-back-btn:active{transform:translateY(1px);box-shadow:0 1px 4px #8d6a2922}
+.request-details-modal>.details-back-btn{display:flex}
