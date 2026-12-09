@@ -1346,3 +1346,24 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
 .details-back-btn span{font-size:15px;line-height:1}
 .details-back-btn:active{transform:translateY(1px);box-shadow:0 1px 4px #8d6a2922}
 .request-details-modal>.details-back-btn{display:flex}
+
+
+/* Consistent small gold back button in every popup */
+.marriage-universal-back{
+  position:sticky;top:7px;z-index:40;float:right;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-width:76px;height:29px;margin:0 0 8px 8px;padding:4px 11px;
+  border:1px solid #d5b36f;border-radius:9px;
+  background:linear-gradient(135deg,#fff0c9,#d8b46b);
+  color:#503b1c;font:inherit;font-size:11px;font-weight:900;
+  line-height:1;box-shadow:0 2px 8px #8d6a2925;cursor:pointer;
+}
+.marriage-universal-back span{font-size:14px;line-height:1}
+.marriage-universal-back:active{transform:translateY(1px)}
+.pc-head .marriage-universal-back{
+  position:relative;top:auto;float:none;flex:0 0 auto;
+  margin:0;padding:5px 9px;height:29px;
+  background:linear-gradient(135deg,#fff0c9,#d8b46b);
+  color:#503b1c;border:1px solid #d5b36f;
+}
+.ac-shell>.marriage-universal-back{margin-top:-5px}
