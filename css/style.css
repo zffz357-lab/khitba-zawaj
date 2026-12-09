@@ -1430,3 +1430,24 @@ body.category-view-active #categoryWorkspace .offer-details p{font-size:11px}
 #marriageAccountMenu.member-account-menu:popover-open{display:block!important}
 .member-menu-heading{direction:ltr;text-align:left;justify-content:flex-start}
 .member-menu-heading>span:last-child{direction:ltr;text-align:left}
+
+
+/* Stable account menu: ordinary fixed panel, aligned to expand left from its trigger */
+#marriageAccountMenu.member-account-menu{
+  position:fixed!important;inset:auto!important;right:auto!important;bottom:auto!important;
+  z-index:2147483647!important;
+}
+#marriageAccountMenu.member-account-menu[popover],
+#marriageAccountMenu.member-account-menu:popover-open{display:block!important}
+#marriageAccountMenu .member-menu-heading{direction:ltr!important;text-align:left!important;justify-content:flex-start!important}
+
+/* Additional viewport-level back button; original in-modal button remains */
+.marriage-floating-back{
+  position:fixed!important;right:18px!important;bottom:18px!important;left:auto!important;top:auto!important;
+  z-index:2147483647!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:88px;height:42px;padding:7px 14px;border:1px solid #d5b36f;border-radius:14px;
+  background:linear-gradient(135deg,#fff0c9,#d8b46b);color:#503b1c;font:inherit;font-size:13px;
+  font-weight:900;box-shadow:0 6px 22px #172b5240;cursor:pointer;
+}
+.marriage-floating-back[hidden]{display:none!important}
+.marriage-floating-back:active{transform:translateY(1px)}
