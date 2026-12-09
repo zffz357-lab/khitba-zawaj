@@ -297,7 +297,11 @@ function updateLoginButton() {
   const signedIn = !!marriageUser;
   document.body.classList.toggle('marriage-member-signed-in', signedIn);
   const hero = document.querySelector('main > .hero');
-  if (hero) hero.hidden = signedIn;
+  if (hero) {
+    hero.hidden = signedIn;
+    if (signedIn) hero.style.setProperty('display','none','important');
+    else hero.style.removeProperty('display');
+  }
   if (!signedIn) closeMarriageAccountMenu();
 
   // A signed-in member must never be sent back to the login form by the
@@ -373,17 +377,16 @@ function positionMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
   const button = document.getElementById('marriageAccountMenuBtn');
   if (!menu || !button || menu.hidden || menu.dataset.menuOpen !== '1') return;
-  const rect = button.getBoundingClientRect();
-  const width = menu.offsetWidth || Math.min(285, window.innerWidth - 24);
-  const height = menu.offsetHeight || 240;
-  const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
-  const top = Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - height - 12));
-  menu.style.position = 'fixed';
-  menu.style.right = 'auto';
-  menu.style.bottom = 'auto';
-  menu.style.left = left + 'px';
-  menu.style.top = top + 'px';
-  menu.style.zIndex = '2147483647';
+  // Keep the account panel attached to the top navigation area, never to
+  // the scrolling category/feed content.
+  menu.style.setProperty('position','fixed','important');
+  menu.style.setProperty('left','12px','important');
+  menu.style.setProperty('right','auto','important');
+  menu.style.setProperty('top','84px','important');
+  menu.style.setProperty('bottom','auto','important');
+  menu.style.setProperty('max-height','calc(100dvh - 100px)','important');
+  menu.style.setProperty('overflow-y','auto','important');
+  menu.style.setProperty('z-index','2147483647','important');
 }
 
 function openMarriageAccountMenu() {
