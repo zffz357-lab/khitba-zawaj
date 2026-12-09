@@ -372,7 +372,8 @@ function positionMarriageAccountMenu() {
   const rect = button.getBoundingClientRect();
   const width = menu.offsetWidth || Math.min(285, window.innerWidth - 24);
   const height = menu.offsetHeight || 240;
-  const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+  // Anchor the panel to the trigger's left edge, so it opens from the left side.
+  const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
   const top = Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - height - 12));
   menu.style.left = left + 'px';
   menu.style.top = top + 'px';
@@ -382,15 +383,39 @@ function toggleMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
   const button = document.getElementById('marriageAccountMenuBtn');
   if (!menu || !button) return;
-  const opening = menu.hidden;
+
+  // hidden is also used for initial account visibility; it is not a reliable
+  // indicator of whether a manual popover is currently open.
+  const popoverOpen = typeof menu.matches === 'function' && menu.matches(':popover-open');
+  const opening = !popoverOpen && menu.dataset.menuOpen !== '1';
+
   if (opening) {
     if (menu.parentElement !== document.body) document.body.appendChild(menu);
     menu.hidden = false;
-    if (typeof menu.showPopover === 'function') menu.showPopover();
+    menu.style.display = 'block';
+    try {
+      if (typeof menu.showPopover === 'function' && menu.hasAttribute('popover')) {
+        menu.showPopover();
+      } else {
+        menu.style.position = 'fixed';
+        menu.style.zIndex = '2147483647';
+      }
+    } catch (error) {
+      // Older Android webviews may expose popover APIs without supporting them.
+      try { menu.removeAttribute('popover'); } catch (_) {}
+      menu.style.position = 'fixed';
+      menu.style.zIndex = '2147483647';
+      menu.style.display = 'block';
+    }
+    menu.dataset.menuOpen = '1';
     positionMarriageAccountMenu();
   } else {
-    if (typeof menu.hidePopover === 'function' && menu.matches(':popover-open')) menu.hidePopover();
+    if (popoverOpen && typeof menu.hidePopover === 'function') {
+      try { menu.hidePopover(); } catch (_) {}
+    }
+    menu.dataset.menuOpen = '0';
     menu.hidden = true;
+    menu.style.display = '';
   }
   button.setAttribute('aria-expanded', String(opening));
 }
@@ -399,8 +424,13 @@ function closeMarriageAccountMenu() {
   const menu = document.getElementById('marriageAccountMenu');
   const button = document.getElementById('marriageAccountMenuBtn');
   if (menu) {
-    if (typeof menu.hidePopover === 'function' && menu.matches(':popover-open')) menu.hidePopover();
+    if (typeof menu.matches === 'function' && menu.matches(':popover-open') &&
+        typeof menu.hidePopover === 'function') {
+      try { menu.hidePopover(); } catch (_) {}
+    }
+    menu.dataset.menuOpen = '0';
     menu.hidden = true;
+    menu.style.display = '';
   }
   if (button) button.setAttribute('aria-expanded','false');
 }
@@ -587,11 +617,6 @@ function selectCategory(category) {
   const cfg=categoryConfig(category);
   const title=document.getElementById('workspaceTitle');
   if(title)title.textContent=cfg.title;
-  workspace.querySelectorAll('[data-category]').forEach(button=>{
-    const active=button.dataset.category===category;
-    button.classList.toggle('active',active);
-    button.setAttribute('aria-pressed',String(active));
-  });
   loadFeed(category);
   window.scrollTo({top:0,behavior:'smooth'});
 }
