@@ -360,7 +360,11 @@ function updateLoginButton() {
     });
   }
   if (menu) {
-    menu.hidden = !signedIn;
+    // Never open the account panel as a side effect of restoring a session.
+    // It is shown only by an explicit tap on the account button.
+    menu.hidden = true;
+    menu.dataset.menuOpen = '0';
+    menu.style.display = 'none';
     menu.classList.toggle('gender-male', marriageMember?.gender === 'male');
     menu.classList.toggle('gender-female', marriageMember?.gender === 'female');
     menu.querySelector('[data-action="profile"]').hidden = !approved;
@@ -1202,7 +1206,11 @@ document.addEventListener('DOMContentLoaded',async()=>{
     floatingBack.addEventListener('click',()=>{
       const visible=visibleModals();
       const active=visible[visible.length-1]||lastActiveModal;
-      if(active)goBack(active);
+      if(active){goBack(active);return;}
+      const workspace=document.getElementById('categoryWorkspace');
+      if(workspace && !workspace.hidden && typeof window.closeCategoryWorkspace==='function'){
+        window.closeCategoryWorkspace();
+      }
     });
     document.body.appendChild(floatingBack);
     return floatingBack;
@@ -1246,8 +1254,11 @@ document.addEventListener('DOMContentLoaded',async()=>{
     const visible=visibleModals();
     const newest=visible[visible.length-1]||null;
     const floating=ensureFloatingBack();
-    floating.hidden=!newest;
+    const workspace=document.getElementById('categoryWorkspace');
+    const workspaceActive=!!(workspace && !workspace.hidden);
+    floating.hidden=!(newest || workspaceActive);
     floating.dataset.activeModal=newest?.id||'';
+    floating.dataset.activeWorkspace=workspaceActive?'1':'0';
     if(newest && newest!==lastActiveModal){
       const previous=lastActiveModal && lastActiveModal.classList.contains('show')?lastActiveModal:null;
       if(previous && previous!==newest){
@@ -1265,6 +1276,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
     }else if(!newest){lastActiveModal=null}
   }
   const observer=new MutationObserver(scan);
-  function start(){ensureFloatingBack();scan();observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})}
+  function start(){ensureFloatingBack();scan();observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
