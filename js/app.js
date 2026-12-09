@@ -558,15 +558,42 @@ function closeModal(id) {
   document.getElementById(id)?.classList.remove('show');
 }
 
+function ensureCategoryWorkspace() {
+  const workspace=document.getElementById('categoryWorkspace');
+  const host=document.getElementById('categoryFeedHost');
+  const list=document.getElementById('listSection');
+  if(workspace && host && list && list.parentElement!==host) host.appendChild(list);
+  return workspace;
+}
+
+function closeCategoryWorkspace() {
+  const workspace=document.getElementById('categoryWorkspace');
+  if(workspace)workspace.hidden=true;
+  document.body.classList.remove('category-view-active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
 function selectCategory(category) {
   if (!marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
     authMessage('سجّل في قسم الزواج وانتظر موافقة الإدارة لتصفح الطلبات.');
     return;
   }
-  currentCategory = category;
+  const workspace=ensureCategoryWorkspace();
+  if(!workspace)return;
+  currentCategory=category;
+  workspace.hidden=false;
+  document.body.classList.add('category-view-active');
+  const cfg=categoryConfig(category);
+  const title=document.getElementById('workspaceTitle');
+  if(title)title.textContent=cfg.title;
+  workspace.querySelectorAll('[data-category]').forEach(button=>{
+    const active=button.dataset.category===category;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+  });
   loadFeed(category);
-  document.getElementById('listSection').scrollIntoView({behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function categoryConfig(category) {
@@ -816,7 +843,7 @@ async function renderBanners(requests,viewerGender) {
     wrap.id='featuredBanners';
     wrap.className='featured-banners';
     const section=document.getElementById('listSection');
-    section.insertBefore(wrap,section.querySelector('.filters'));
+    section.insertBefore(wrap,section.querySelector('.marriage-filters') || section.firstChild);
   }
 
   const now=Date.now();
