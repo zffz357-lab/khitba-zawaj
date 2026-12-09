@@ -249,12 +249,14 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+<!-- Load local application code first so the interface remains responsive if a CDN is slow. -->
 <script src="js/home-banners.js?v=20261209-2"></script>
 <script src="js/app.js?v=20261209-12"></script>
 <script src="js/account-center.js?v=20261209-5"></script>
 <script src="js/private-chat.js?v=20261209-3"></script>
+<!-- Third-party libraries download without blocking HTML parsing. -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
 
 </body></html>
