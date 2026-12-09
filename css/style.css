@@ -1457,6 +1457,7 @@ body.category-view-active #categoryWorkspace .offer-details p{font-size:11px}
 body.marriage-member-signed-in main > .hero{display:none!important}
 #marriageAccountMenu.member-account-menu[hidden]{display:none!important}
 #marriageAccountMenu.member-account-menu:not([hidden]){display:block!important}
+#marriageAccountMenu.member-account-menu[hidden]{display:none!important}
 
 
 /* Account and home layout: keep member controls at the top on every viewport */
