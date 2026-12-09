@@ -144,14 +144,59 @@
     window.openRequestDetails=function(id){
       originalOpenDetails(id);
       const request=(currentRequests||[]).find(x=>String(x.id)===String(id));
-      const modal=$('requestDetailsModal');const card=modal?.querySelector('.request-details-modal');
-      if(!request||!card||!marriageUser||request.member_id===marriageUser.id)return;
-      if(!card.querySelector('[data-contact-owner]')){
-        const close=card.querySelector('.primary-btn');
-        const btn=document.createElement('button');btn.type='button';btn.className='primary-btn full';btn.dataset.contactOwner='1';btn.style.marginBottom='9px';btn.textContent='✉ طلب التواصل مع صاحب الطلب';
-        btn.onclick=()=>{window._marriageContactTarget=request;const send=ensureSendModal();send.querySelector('textarea').value='';send.querySelector('[name="identity_revealed"]').checked=false;send.classList.add('show')};
-        close?.before(btn);
-      }
+      const modal=$('requestDetailsModal');
+      const card=modal?.querySelector('.request-details-modal');
+      if(!card)return;
+      card.querySelector('[data-contact-owner]')?.remove();
+      if(!request||!marriageUser||!marriageMember||
+         marriageMember.status!=='approved'||request.member_id===marriageUser.id)return;
+
+      const close=card.querySelector('.primary-btn');
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='primary-btn full';
+      btn.dataset.contactOwner='1';
+      btn.style.marginBottom='9px';
+      btn.disabled=true;
+      btn.textContent='جارٍ التحقق من صلاحية التواصل...';
+      close?.before(btn);
+
+      marriageDB.rpc('marriage_can_contact_request',{
+        p_request_id:request.id,
+        p_recipient_id:request.member_id
+      }).then(({data:allowed,error})=>{
+        if(!btn.isConnected)return;
+        if(error){
+          btn.textContent='تعذر التحقق من صلاحية التواصل';
+          btn.disabled=true;
+          return;
+        }
+        if(allowed===true){
+          btn.disabled=false;
+          btn.textContent='✉ طلب التواصل مع صاحب الطلب';
+          btn.onclick=()=>{
+            window._marriageContactTarget=request;
+            const send=ensureSendModal();
+            send.querySelector('textarea').value='';
+            send.querySelector('[name="identity_revealed"]').checked=false;
+            send.classList.add('show');
+          };
+          return;
+        }
+        if(marriageMember.gender==='male'&&request.gender==='female'){
+          btn.disabled=false;
+          btn.textContent='⭐ فعّل VIP للتواصل مع صاحبات الطلبات';
+          btn.onclick=()=>window.openModal?.('vipModal');
+        }else{
+          btn.textContent='التواصل غير متاح لهذا الطلب';
+          btn.disabled=true;
+        }
+      }).catch(()=>{
+        if(btn.isConnected){
+          btn.textContent='تعذر التحقق من صلاحية التواصل';
+          btn.disabled=true;
+        }
+      });
     };
   }
 
