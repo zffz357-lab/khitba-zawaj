@@ -295,6 +295,10 @@ function updateLoginButton() {
   const addRequestBtn = document.querySelector('.top-actions > .ghost-btn');
   const approved = !!(marriageUser && marriageMember && marriageMember.status === 'approved');
   const signedIn = !!marriageUser;
+  document.body.classList.toggle('marriage-member-signed-in', signedIn);
+  const hero = document.querySelector('main > .hero');
+  if (hero) hero.hidden = signedIn;
+  if (!signedIn) closeMarriageAccountMenu();
 
   // A signed-in member must never be sent back to the login form by the
   // former login button. Replace it with a dedicated account menu.
@@ -410,6 +414,17 @@ function closeMarriageAccountMenu() {
     menu.style.display = 'none';
   }
   if (button) button.setAttribute('aria-expanded','false');
+}
+
+if (!window._marriageMenuOutsideClickBound) {
+  window._marriageMenuOutsideClickBound = true;
+  document.addEventListener('click', event => {
+    const menu = document.getElementById('marriageAccountMenu');
+    const button = document.getElementById('marriageAccountMenuBtn');
+    if (!menu || menu.hidden) return;
+    if (menu.contains(event.target) || button?.contains(event.target)) return;
+    closeMarriageAccountMenu();
+  });
 }
 
 if (!window._marriageMenuPositionEventsBound) {
@@ -534,6 +549,7 @@ async function logoutMarriageAccount() {
 }
 
 function openModal(id) {
+  closeMarriageAccountMenu();
   if (id === 'loginModal') {
     setAuthMode('login');
     if (marriageMember) {
@@ -574,6 +590,7 @@ function ensureCategoryWorkspace() {
 }
 
 function closeCategoryWorkspace() {
+  closeMarriageAccountMenu();
   const workspace=document.getElementById('categoryWorkspace');
   if(workspace)workspace.hidden=true;
   document.body.classList.remove('category-view-active');
@@ -581,6 +598,7 @@ function closeCategoryWorkspace() {
 }
 
 function selectCategory(category) {
+  closeMarriageAccountMenu();
   if (!marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
     authMessage('سجّل في قسم الزواج وانتظر موافقة الإدارة لتصفح الطلبات.');
