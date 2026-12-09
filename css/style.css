@@ -1278,3 +1278,38 @@ body{background:radial-gradient(ellipse at 50% -15%,#fff 0,#f8f6f1 58%,#f3f0e9 1
  .member-account-menu{left:0;top:calc(100% + 8px)}
 }
 @media(prefers-reduced-motion:reduce){.member-account-menu{animation:none}.member-account-trigger,.member-menu-item{transition:none}}
+
+
+/* Marriage request filters */
+.marriage-filters{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)) auto;
+  gap:10px;
+  align-items:end;
+  margin:18px 0 20px;
+  padding:14px;
+  border:1px solid #e8e2ed;
+  border-radius:17px;
+  background:linear-gradient(135deg,#fff,#faf7fc);
+  box-shadow:0 7px 22px #38244b0a;
+}
+.marriage-filters label{display:flex;flex-direction:column;gap:7px;color:#594866;font-size:12px;font-weight:800}
+.marriage-filters select,.marriage-filters input{
+  width:100%;min-width:0;height:43px;padding:0 12px;
+  border:1px solid #ded5e5;border-radius:11px;background:#fff;
+  color:#342b3b;font:inherit;font-size:13px;outline:none;
+}
+.marriage-filters select:focus,.marriage-filters input:focus{
+  border-color:#9673a8;box-shadow:0 0 0 3px #9673a81a;
+}
+.marriage-filter-reset{
+  height:43px;padding:0 15px;border:1px solid #e4dbe9;border-radius:11px;
+  background:#f4eef8;color:#65427d;font:inherit;font-size:12px;font-weight:900;
+  cursor:pointer;white-space:nowrap;
+}
+.marriage-filter-reset:active{transform:translateY(1px)}
+@media(max-width:680px){
+  .marriage-filters{grid-template-columns:1fr 1fr;gap:9px;padding:11px}
+  .marriage-filters .marriage-job-filter{grid-column:1/-1}
+  .marriage-filter-reset{grid-column:1/-1;width:100%}
+}
