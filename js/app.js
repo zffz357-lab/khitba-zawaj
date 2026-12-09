@@ -789,7 +789,7 @@ function openRequestDetails(id) {
         🔒 الاسم الحقيقي ورقم الهاتف غير معروضين حفاظاً على الخصوصية.
         ${r.contact_method ? `<p>طريقة التواصل المحددة: ${escapeHTML(r.contact_method)}</p>` : ''}
       </div>
-      <button type="button" class="primary-btn full" onclick="closeModal('requestDetailsModal')">إغلاق التفاصيل</button>
+      <button type="button" class="details-back-btn" onclick="closeModal('requestDetailsModal')" aria-label="رجوع إلى قائمة الطلبات"><span aria-hidden="true">↩</span> رجوع</button>
     </article>
   `;
 
