@@ -349,7 +349,7 @@
        (ageTo!==null&&(!Number.isInteger(ageTo)||ageTo<18||ageTo>90))||
        (ageFrom!==null&&ageTo!==null&&ageTo<ageFrom))
       return el('raMessage').textContent='تحقق من مجال العمر المطلوب؛ يجب أن يكون بين 18 و90 وبترتيب صحيح.';
-    const digits=(contactMethod==='عن طريق إدارة التطبيق'?privatePhone:publicPhone).replace(/\\D/g,'');
+    const digits=(contactMethod==='عن طريق إدارة التطبيق'?privatePhone:publicPhone).replace(/\D/g,'');
     if(digits.length<7||digits.length>15)
       return el('raMessage').textContent=contactMethod==='عن طريق إدارة التطبيق'
         ?'أدخل رقم الاتصال السري للإدارة بشكل صحيح.'
