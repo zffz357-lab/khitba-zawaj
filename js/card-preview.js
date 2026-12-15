@@ -1,32 +1,56 @@
 (() => {
   const params=new URLSearchParams(location.search);
   if(params.get('preview')!=='cards')return;
-  const rows=[
-    {id:1,name:'سامي',gender:'رجل',age:29,city:'اللاذقية',job:'مهندس مدني',type:'عادي',religion:'سني',range:'24 إلى 30',about:'أبحث عن زواج جاد قائم على الاحترام والتفاهم، وأقدّر الاستقرار الأسري والحوار الهادئ.',partner:'أفضل شريكة صريحة وهادئة وتقدّر الحياة العائلية.'},
-    {id:2,name:'ليان',gender:'امرأة',age:26,city:'دمشق',job:'معلمة',type:'VIP',religion:'أفضل عدم الإجابة',range:'27 إلى 35',about:'أحب القراءة والعمل التطوعي، وأسعى لتكوين أسرة يسودها الود والاحترام.',partner:'شريك مسؤول ومتفاهم ويقدّر الحوار والخصوصية.'},
-    {id:3,name:'عمر',gender:'رجل',age:34,city:'طرطوس',job:'طبيب',type:'VIP',religion:'علوي',range:'25 إلى 33',about:'شخص عملي وهادئ، أوازن بين عملي ووقتي مع العائلة وأقدّر الصراحة.',partner:'إنسانة ناضجة وطيبة وتبحث عن الاستقرار.'},
-    {id:4,name:'نور',gender:'امرأة',age:28,city:'حلب',job:'صيدلانية',type:'عادي',religion:'سني',range:'29 إلى 36',about:'أحب البساطة والوضوح وأؤمن أن التفاهم أساس نجاح الزواج.',partner:'شخص صادق وحنون ولديه هدف واضح في الحياة.'},
-    {id:5,name:'يزن',gender:'رجل',age:31,city:'حمص',job:'صاحب عمل',type:'عادي',religion:'مسيحي',range:'25 إلى 32',about:'أحب السفر والطبيعة، وأبحث عن علاقة جادة مبنية على الثقة.',partner:'شريكة متفهمة ومحبة للحياة الأسرية.'},
-    {id:6,name:'مريم',gender:'امرأة',age:24,city:'حماة',job:'محاسبة',type:'VIP',religion:'سني',range:'26 إلى 34',about:'أهتم بالتعلم وتطوير الذات وأقدّر الاحترام المتبادل.',partner:'شريك خلوق وجاد ومستقر في حياته.'},
-    {id:7,name:'كريم',gender:'رجل',age:37,city:'دمشق',job:'مدير مشاريع',type:'VIP',religion:'درزي',range:'29 إلى 38',about:'أقدّر العائلة والالتزام، وأبحث عن شريكة تشاركني بناء مستقبل هادئ.',partner:'إنسانة متزنة وصريحة وتحب التعاون.'},
-    {id:8,name:'رنا',gender:'امرأة',age:30,city:'اللاذقية',job:'مصممة',type:'عادي',religion:'أفضل عدم الإجابة',range:'30 إلى 38',about:'أحب الفن والهدوء وأبحث عن زواج يقوم على الصداقة والاحترام.',partner:'شخص داعم ومتفاهم ويقدّر الاستقلالية.'},
-    {id:9,name:'مازن',gender:'رجل',age:27,city:'إدلب',job:'مدرس',type:'عادي',religion:'سني',range:'22 إلى 29',about:'أحب القراءة والرياضة، وأبحث عن الاستقرار وتكوين أسرة.',partner:'شريكة متفهمة وتحب الحياة البسيطة.'},
-    {id:10,name:'جود',gender:'امرأة',age:32,city:'بانياس',job:'مهندسة',type:'VIP',religion:'مسيحي',range:'31 إلى 40',about:'أؤمن بالشراكة والاحترام وأحب التطوع والأنشطة الثقافية.',partner:'شريك صادق وناضج ويقدّر الحوار.'}
+  const portraits=[
+    'https://randomuser.me/api/portraits/men/32.jpg','https://randomuser.me/api/portraits/women/44.jpg',
+    'https://randomuser.me/api/portraits/men/46.jpg','https://randomuser.me/api/portraits/women/68.jpg',
+    'https://randomuser.me/api/portraits/men/75.jpg','https://randomuser.me/api/portraits/women/21.jpg',
+    'https://randomuser.me/api/portraits/men/12.jpg','https://randomuser.me/api/portraits/women/12.jpg',
+    'https://randomuser.me/api/portraits/men/51.jpg','https://randomuser.me/api/portraits/women/53.jpg'
+  ];
+  const vip=[
+    {id:1,name:'ليان',gender:'امرأة',age:27,city:'دمشق',job:'صيدلانية',photo:1,hobbies:['القراءة','السفر'],about:'أحب القراءة والعمل التطوعي وأسعى لتكوين أسرة يسودها الود والاحترام.'},
+    {id:2,name:'يزن',gender:'رجل',age:31,city:'اللاذقية',job:'مهندس مدني',photo:1,hobbies:['كرة القدم','السباحة'],about:'شخص عملي وهادئ وأقدّر الاستقرار الأسري والحوار الهادئ.'},
+    {id:3,name:'نور',gender:'امرأة',age:25,city:'طرطوس',job:'معلمة',photo:0,hobbies:['الرسم','الطبخ'],about:'أحب البساطة والوضوح وأؤمن أن التفاهم أساس نجاح الزواج.'},
+    {id:4,name:'كريم',gender:'رجل',age:34,city:'حمص',job:'طبيب أسنان',photo:1,hobbies:['التنس','القراءة'],about:'أبحث عن شريكة ناضجة وصريحة وتحب بناء حياة مستقرة.'},
+    {id:5,name:'سارة',gender:'امرأة',age:29,city:'حلب',job:'مصممة جرافيك',photo:1,hobbies:['التصوير','السفر'],about:'أهتم بالفن وتطوير الذات وأقدّر الاحترام المتبادل.'},
+    {id:6,name:'آدم',gender:'رجل',age:28,city:'دمشق',job:'محاسب',photo:0,hobbies:['المشي','مشاهدة الأفلام'],about:'أبحث عن زواج جاد قائم على الثقة والتفاهم.'},
+    {id:7,name:'جنى',gender:'امرأة',age:26,city:'حماة',job:'مهندسة معلوماتية',photo:1,hobbies:['السباحة','الموسيقى'],about:'أحب التعلم والهدوء والأنشطة الثقافية.'},
+    {id:8,name:'عمر',gender:'رجل',age:36,city:'اللاذقية',job:'صاحب مشروع',photo:0,hobbies:['الرحلات','الطبخ'],about:'أقدّر العائلة والالتزام وأبحث عن شريكة تشاركني المستقبل.'},
+    {id:9,name:'ميرا',gender:'امرأة',age:30,city:'حمص',job:'طبيبة مخبر',photo:1,hobbies:['القراءة','التطوع'],about:'أؤمن بالشراكة والاحترام وأحب العمل الإنساني.'},
+    {id:10,name:'سامر',gender:'رجل',age:32,city:'طرطوس',job:'مدرس لغة إنكليزية',photo:0,hobbies:['كرة السلة','السفر'],about:'شخص اجتماعي وهادئ وأبحث عن الاستقرار.'}
+  ];
+  const regular=[
+    {id:11,name:'رامي',gender:'رجل',age:29,city:'اللاذقية',job:'فني كهرباء',photo:1,hobbies:['المشي','كرة القدم'],about:'أبحث عن زواج جاد مبني على الاحترام والتفاهم.'},
+    {id:12,name:'باسل',gender:'رجل',age:33,city:'دمشق',job:'موظف إداري',photo:0,hobbies:['القراءة','السفر'],about:'أقدّر الصراحة والهدوء وأحب الحياة الأسرية.'},
+    {id:13,name:'مازن',gender:'رجل',age:27,city:'حمص',job:'ممرض',photo:1,hobbies:['السباحة','الطبخ'],about:'أحب مساعدة الآخرين وأبحث عن شريكة متفهمة.'},
+    {id:14,name:'نديم',gender:'رجل',age:35,city:'طرطوس',job:'محاسب',photo:0,hobbies:['التصوير','الرحلات'],about:'أحب الطبيعة والسفر وأقدّر الحوار.'},
+    {id:15,name:'فراس',gender:'رجل',age:30,city:'حلب',job:'مهندس زراعي',photo:1,hobbies:['التنس','الموسيقى'],about:'شخص جاد وأبحث عن الاستقرار وتكوين أسرة.'},
+    {id:16,name:'هادي',gender:'رجل',age:28,city:'حماة',job:'مدرس',photo:0,hobbies:['القراءة','المشي'],about:'أؤمن أن الاحترام والتفاهم أساس العلاقة.'},
+    {id:17,name:'جود',gender:'رجل',age:32,city:'دمشق',job:'مصمم داخلي',photo:1,hobbies:['الرسم','السفر'],about:'أحب الفن والأنشطة الهادئة والحياة العائلية.'},
+    {id:18,name:'زياد',gender:'رجل',age:37,city:'اللاذقية',job:'صاحب محل',photo:0,hobbies:['الطبخ','كرة القدم'],about:'أبحث عن شريكة صادقة وتحب الاستقرار.'},
+    {id:19,name:'إياد',gender:'رجل',age:26,city:'حمص',job:'مطور برمجيات',photo:1,hobbies:['الألعاب الإلكترونية','القراءة'],about:'أحب التعلم والتكنولوجيا وأقدّر البساطة.'},
+    {id:20,name:'مروان',gender:'رجل',age:34,city:'طرطوس',job:'موظف قطاع خاص',photo:0,hobbies:['السباحة','الرحلات'],about:'شخص هادئ وجاد ويبحث عن زواج مستقر.'}
   ];
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const makeCard=(x,i,isVip)=>{
+    const theme=isVip?(x.gender==='امرأة'?'women-vip':'men-vip'):'free-offer';
+    const avatar=x.photo?'<img class="offer-photo" src="'+portraits[i%portraits.length]+'" alt="صورة تجريبية" loading="lazy">':'<div class="avatar">'+(x.gender==='امرأة'?'♀':'♂')+'</div>';
+    return '<article class="offer-card real-offer '+theme+' demo-showcase-card"><div class="offer-top">'+avatar+'<div class="offer-info"><span class="offer-kind">'+(isVip?'✦ عرض VIP تجريبي':'طلب عادي تجريبي')+'</span><h3>'+esc(x.name)+' · '+x.age+' سنة</h3><p>'+esc(x.city)+' · '+esc(x.job)+'</p></div></div><div class="offer-details offer-preview"><div class="demo-tags">'+x.hobbies.map(v=>'<span>#'+esc(v)+'</span>').join('')+'</div><p>'+esc(x.about)+'</p></div><div class="offer-footer"><button class="details-button" type="button" data-demo="'+x.id+'">عرض التفاصيل كاملة ←</button><span class="private-hint">'+(x.photo?'صورة شخصية':'بدون صورة')+'</span></div></article>';
+  };
   const section=document.createElement('section');section.className='section card-preview-section';section.id='cardPreviewSection';
-  section.innerHTML='<div class="demo-preview-banner"><b>معاينة شكل البطاقات</b><span>10 بطاقات تجريبية وهمية فقط، وليست ملفات أشخاص حقيقيين. أزرار التواصل غير مفعّلة في المعاينة.</span></div><div class="section-heading"><div><span class="eyebrow purple">وضع المعاينة</span><h2>نماذج البطاقات العشر</h2></div><span class="count">10 نماذج</span></div><div class="cards demo-preview-grid">'+rows.map(x=>'<article class="offer-card real-offer '+(x.type==='VIP'?(x.gender==='امرأة'?'women-vip':'men-vip'):'free-offer')+'"><div class="offer-top"><div class="avatar">'+(x.gender==='امرأة'?'♀':'♂')+'</div><div class="offer-info"><span class="offer-kind">'+(x.type==='VIP'?'✦ نموذج VIP':'نموذج عادي')+'</span><h3>'+esc(x.name)+' · '+x.age+' سنة</h3><p>'+esc(x.city)+' · '+esc(x.job)+'</p></div></div><div class="offer-details offer-preview"><p>'+esc(x.about.slice(0,115))+'…</p></div><div class="offer-footer"><button class="details-button" type="button" data-demo="'+x.id+'">عرض التفاصيل كاملة ←</button><span class="private-hint">بيانات وهمية</span></div></article>').join('')+'</div>';
-  const owner=document.querySelector('.owner-contact-panel');(owner?.parentNode||document.querySelector('main')).insertBefore(section,owner||null);
+  section.innerHTML='<div class="demo-preview-banner"><b>معاينة فخمة — 20 بطاقة وهمية</b><span>هذه بيانات تجريبية فقط. 10 بطاقات VIP و10 بطاقات عادية، مع نماذج بصور شخصية وأخرى بدون صور. لا تمثل أعضاء حقيقيين.</span></div><div class="section-heading"><div><span class="eyebrow purple">وضع المعاينة</span><h2>بطاقات VIP — 10 نماذج</h2></div><span class="count">10 نماذج</span></div><div class="cards demo-preview-grid">'+vip.map((x,i)=>makeCard(x,i,true)).join('')+'</div><div class="section-heading demo-standard-heading"><div><span class="eyebrow">وضع المعاينة</span><h2>البطاقات العادية — 10 نماذج</h2></div><span class="count">10 نماذج</span></div><div class="cards demo-preview-grid">'+regular.map((x,i)=>makeCard(x,i,false)).join('')+'</div>';
+  const owner=document.querySelector('.owner-contact-panel');(owner?.parentNode||document.querySelector('main')||document.body).insertBefore(section,owner||null);
   section.querySelectorAll('[data-demo]').forEach(button=>button.addEventListener('click',()=>openDemoProfile(Number(button.dataset.demo))));
   window.openDemoProfile=function(id){
-    const x=rows.find(item=>item.id===id);if(!x)return;
-    window.__demoPreviewScroll=window.scrollY;
-    let modal=document.getElementById('requestDetailsModal');if(modal)modal.remove();
+    const x=vip.concat(regular).find(item=>item.id===id);if(!x)return;
+    window.__demoPreviewScroll=window.scrollY;let modal=document.getElementById('requestDetailsModal');if(modal)modal.remove();
     modal=document.createElement('div');modal.id='requestDetailsModal';modal.className='modal-backdrop show';
     const row=(label,value)=>'<div class="detail-row"><b>'+esc(label)+'</b><span>'+esc(value)+'</span></div>';
-    modal.innerHTML='<article class="modal request-details-modal"><div class="details-sticky-head"><button type="button" class="details-back-button marriage-universal-back" onclick="closeDemoProfile()">‹ رجوع إلى البطاقات</button><span>تفاصيل البطاقة التجريبية</span></div><button type="button" class="close" onclick="closeDemoProfile()">×</button><div class="demo-details-note">نموذج توضيحي وهمي — لا يمثل شخصاً حقيقياً ولا يمكن التواصل معه.</div><div class="modal-symbol">'+(x.gender==='امرأة'?'♀':'♂')+'</div><span class="details-type">'+(x.type==='VIP'?'عرض VIP تجريبي':'طلب عادي تجريبي')+'</span><h2>طلب زواج جاد</h2><p class="details-subtitle">معاينة طريقة عرض الملف الكامل</p><div class="details-profile-head"><div class="details-avatar">'+(x.gender==='امرأة'?'♀':'♂')+'</div><div><strong>'+esc(x.name)+' · '+x.age+' سنة</strong><small>'+esc(x.city)+' · '+esc(x.job)+'</small></div></div><div class="details-group"><h3>معلومات صاحب الطلب</h3>'+row('الجنس',x.gender)+row('العمر',x.age+' سنة')+row('المدينة',x.city)+row('المهنة',x.job)+row('الطائفة',x.religion)+'</div><div class="details-group"><h3>مواصفات الشريك المطلوب</h3>'+row('العمر المطلوب',x.range)+'<div class="details-paragraph"><b>نبذة عن صاحب الطلب</b><p>'+esc(x.about)+'</p></div><div class="details-paragraph"><b>مواصفات الشريك المطلوب</b><p>'+esc(x.partner)+'</p></div></div><div class="details-privacy">🔒 في النسخة الفعلية تظهر وسائل التواصل حسب الإعدادات التي يحددها صاحب الطلب، ويظهر زر الدردشة داخل الموقع للأعضاء المؤهلين.</div><div class="details-bottom-back"><button type="button" onclick="closeDemoProfile()">رجوع إلى البطاقات</button></div></article>';
+    const photo=x.photo?'<img class="details-request-photo" src="'+portraits[(x.id-1)%portraits.length]+'" alt="صورة تجريبية">':'';
+    modal.innerHTML='<article class="modal request-details-modal"><div class="details-sticky-head"><button type="button" class="details-back-button marriage-universal-back" onclick="closeDemoProfile()">‹ رجوع إلى البطاقات</button><span>تفاصيل البطاقة التجريبية</span></div><button type="button" class="close" onclick="closeDemoProfile()">×</button><div class="demo-details-note">نموذج توضيحي وهمي — لا يمثل شخصاً حقيقياً.</div>'+photo+'<div class="modal-symbol">'+(x.gender==='امرأة'?'♀':'♂')+'</div><span class="details-type">'+(x.type==='VIP'?'عرض VIP تجريبي':'طلب عادي تجريبي')+'</span><h2>طلب زواج جاد</h2><div class="details-group"><h3>معلومات صاحب الطلب</h3>'+row('الاسم المستعار',x.name)+row('الجنس',x.gender)+row('العمر',x.age+' سنة')+row('المدينة',x.city)+row('المهنة',x.job)+row('الهوايات',x.hobbies.join('، '))+'</div><div class="details-paragraph"><b>نبذة عن صاحب الطلب</b><p>'+esc(x.about)+'</p></div><div class="details-privacy">🔒 بيانات وصور وهمية للمعاينة فقط.</div><div class="details-bottom-back"><button type="button" onclick="closeDemoProfile()">رجوع إلى البطاقات</button></div></article>';
     document.body.appendChild(modal);document.body.style.overflow='hidden';
   };
   window.closeDemoProfile=function(){const modal=document.getElementById('requestDetailsModal');if(modal)modal.remove();document.body.style.overflow='';setTimeout(()=>window.scrollTo({top:window.__demoPreviewScroll||0,behavior:'auto'}),20)};
-  setTimeout(()=>window.scrollTo({top:section.offsetTop-12,behavior:'smooth'}),120);
+  setTimeout(()=>window.scrollTo({top:section.offsetTop-12,behavior:'smooth'}),150);
 })();
