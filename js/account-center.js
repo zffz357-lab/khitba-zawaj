@@ -30,6 +30,7 @@
     .ac-profile-grid>div{padding:8px;border-radius:10px;background:#fff}
     .ac-profile-grid small{display:block;color:#89909b;font-size:9px}
     .ac-profile-grid b{display:block;margin-top:4px;color:#31445f;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+    .ac-compat{display:inline-flex;margin:7px 0;padding:5px 9px;border-radius:9px;background:#eef5f0;color:#426a4d;font-size:10px;font-weight:800}
     @media(max-width:420px){.ac-profile-grid{grid-template-columns:1fr}}
     .gender-female .ac-stat b{color:#b24f7d}.gender-female .ac-tabs button.active{border-color:#e6b4ca;background:#fff0f6;color:#a94776}
     @media(max-width:520px){.ac-shell{padding:16px;border-radius:20px}.ac-stats{gap:5px}.ac-stat{padding:10px 4px}.ac-stat b{font-size:19px}}
@@ -106,6 +107,13 @@
       ['الأطفال مستقبلاً',p.wants_children?profileValueLabel(p.wants_children):null],['أطفال حالياً',p.has_children?profileValueLabel(p.has_children):null],
       ['التدخين',p.smoking_status?profileValueLabel(p.smoking_status):null],['الدين / المذهب',p.religion],
       ['المستوى المادي',p.financial_level],['الهوايات',Array.isArray(p.hobbies)?p.hobbies.join('، '):null],
+      ['عمر الشريك المناسب',(p.preferred_age_min||p.preferred_age_max)?((p.preferred_age_min||'—')+' إلى '+(p.preferred_age_max||'—')+' سنة'):null],
+      ['الحالات الاجتماعية المقبولة',Array.isArray(p.preferred_partner_statuses)&&p.preferred_partner_statuses.length?p.preferred_partner_statuses.map(profileValueLabel).join('، '):null],
+      ['الدين المفضل',p.preferred_religion],
+      ['هوايات الشريك المفضلة',Array.isArray(p.preferred_hobbies)?p.preferred_hobbies.join('، '):null],
+      ['قبول التعدد',p.gender==='female'?(p.accepts_polygamy?'نعم':'لا'):null],
+      ['التوافق المبدئي',p.compatibility_score!==null&&p.compatibility_score!==undefined?(p.compatibility_score+'%'):null],
+      ['تفاصيل التوافق',p.compatibility_factors?Object.values(p.compatibility_factors).filter(x=>x&&x.score!==null).map(x=>x.label+': '+x.score+'%').join(' · '):null],
       ['نبذة شخصية',p.profile_bio]
     ].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
     return '<div class="ac-profile-grid">'+rows.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+
@@ -141,7 +149,7 @@
     const modal=ensureModal('marriageContactCenterModal','طلبات التعارف','راجع الملفات التعريفية قبل قبول أي طلب. أرقام الهواتف تبقى خاصة.');
     modal.classList.add('show');
     const box=modal.querySelector('.ac-body');box.innerHTML='<div class="ac-empty">جارٍ تحميل طلبات التعارف...</div>';
-    const {data,error}=await marriageDB.rpc('marriage_my_contact_requests_v2');
+    const {data,error}=await marriageDB.rpc('marriage_my_contact_requests_v3');
     if(error){box.textContent='تعذر تحميل طلبات التعارف: '+error.message;return}
     const rows=data||[];
     refreshUnreadBadge();
@@ -153,6 +161,9 @@
       (list.length?list.map(x=>{
         const state=statusLabel[x.status]||x.status;
         const preview=[x.other_age?('العمر '+x.other_age):'',x.other_city||'',x.other_job||''].filter(Boolean).join(' · ');
+        const compatibility=x.compatibility_score===null||x.compatibility_score===undefined
+          ? '<div class="ac-compat">التوافق المبدئي يحتاج معلومات أكثر</div>'
+          : '<div class="ac-compat">نسبة التوافق المبدئي: '+Number(x.compatibility_score)+'%</div>';
         const profileButton=x.status==='pending'&&x.is_incoming
           ? '<div class="ac-actions"><button class="ac-btn light" data-profile="'+x.id+'">'+(x.profile_viewed_at?'عرض الملف مجدداً':'عرض الملف الكامل قبل الرد')+'</button></div>'
           : '';
@@ -162,7 +173,7 @@
             : '<p class="ac-notice">اعرض الملف التعريفي كاملاً أولاً، وبعدها بتقدر تقبل الطلب أو ترفضه.</p>')
           : '';
         return '<article class="ac-request"><div class="ac-request-head"><div style="display:flex;align-items:center;gap:9px"><span style="font-size:23px">'+esc(x.other_avatar||'👤')+'</span><div><h3>'+esc(x.other_label||'عضو مسجل')+'</h3><p>'+esc(preview||'ملف تعريفي')+'</p></div></div><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(state)+'</span></div>'+
-          '<div class="ac-contact-msg">'+esc(x.message)+'</div><p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
+          '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
           profileButton+(x.profileData?profileDetailsHtml(x.profileData):'')+responseActions+
           (x.status==='accepted'?'<div class="ac-actions"><button class="ac-btn" data-chat="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'">فتح المحادثة الخاصة</button></div>':'')+
           '</article>';
@@ -173,7 +184,7 @@
         b.disabled=true;b.textContent='جارٍ تحميل الملف...';
         const {data:profile,error:profileError}=await marriageDB.rpc('marriage_get_contact_sender_profile',{p_contact_request_id:row.id});
         if(profileError){alert('تعذر تحميل الملف: '+profileError.message);b.disabled=false;b.textContent='إعادة المحاولة';return}
-        row.profileData=profile||{};
+        row.profileData={...(profile||{}),compatibility_score:row.compatibility_score,compatibility_factors:row.compatibility_factors};
         row.profile_viewed_at=row.profile_viewed_at||new Date().toISOString();
         render();
       });
