@@ -1265,9 +1265,14 @@ document.addEventListener('DOMContentLoaded',async()=>{
     const floating=ensureFloatingBack();
     const workspace=document.getElementById('categoryWorkspace');
     const workspaceActive=!!(workspace && !workspace.hidden);
-    floating.hidden=!(newest || workspaceActive);
-    floating.dataset.activeModal=newest?.id||'';
-    floating.dataset.activeWorkspace=workspaceActive?'1':'0';
+    // Only write when the value really changes: writing `hidden` again fires a new
+    // attribute mutation, which re-runs scan() forever and freezes the page.
+    const shouldHide=!(newest || workspaceActive);
+    if(floating.hidden!==shouldHide)floating.hidden=shouldHide;
+    const activeModalId=newest?.id||'';
+    if(floating.dataset.activeModal!==activeModalId)floating.dataset.activeModal=activeModalId;
+    const activeWorkspace=workspaceActive?'1':'0';
+    if(floating.dataset.activeWorkspace!==activeWorkspace)floating.dataset.activeWorkspace=activeWorkspace;
     if(newest && newest!==lastActiveModal){
       const previous=lastActiveModal && lastActiveModal.classList.contains('show')?lastActiveModal:null;
       if(previous && previous!==newest){
@@ -1284,7 +1289,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
       lastActiveModal=newest;
     }else if(!newest){lastActiveModal=null}
   }
-  const observer=new MutationObserver(scan);
+  let scanQueued=false;
+  function queueScan(){
+    if(scanQueued)return;
+    scanQueued=true;
+    requestAnimationFrame(()=>{scanQueued=false;scan()});
+  }
+  const observer=new MutationObserver(queueScan);
   function start(){ensureFloatingBack();scan();observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
