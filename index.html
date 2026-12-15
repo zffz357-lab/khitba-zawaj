@@ -243,6 +243,27 @@ skip.addEventListener('click',end);setTimeout(play,clash);
     </label>
     <div class="profile-avatar-title">اختر الرمز الشخصي</div>
     <div id="marriageAvatarChoices" class="marriage-avatar-grid"></div>
+    <div class="profile-completion-panel" style="margin:14px 0;padding:14px;border:1px solid rgba(198,160,76,.35);border-radius:16px;background:rgba(16,35,65,.045)">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>اكتمال ملفك الشخصي</b><strong id="profileCompletionPercent">0%</strong></div>
+      <div style="height:9px;background:rgba(100,110,130,.16);border-radius:20px;overflow:hidden;margin:9px 0"><div id="profileCompletionBar" style="height:100%;width:0%;background:linear-gradient(90deg,#b58b3b,#e5cb83);border-radius:20px;transition:width .35s"></div></div>
+      <small id="profileCompletionHint">أكمل معلوماتك لتحسين جودة التوافق.</small>
+    </div>
+    <div class="profile-extra-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label class="profile-field">بلد الإقامة<input name="residence_country" maxlength="80" placeholder="مثلاً: سوريا"></label>
+      <label class="profile-field">مدينة الإقامة<input name="residence_city" maxlength="80" placeholder="المدينة الحالية"></label>
+      <label class="profile-field">مكان الأصل / المنشأ<input name="origin_city" maxlength="100" placeholder="المدينة أو البلد الأصلي"></label>
+      <label class="profile-field">المهنة الحالية<input name="occupation" maxlength="100" placeholder="المهنة أو مجال العمل"></label>
+      <label class="profile-field" style="grid-column:1/-1">المدخول السنوي التقريبي
+        <select name="annual_income_range">
+          <option value="">لم أحدد</option><option value="prefer_not">أفضل عدم الإفصاح</option>
+          <option value="under_5000">أقل من 5,000</option><option value="5000_15000">5,000 – 15,000</option>
+          <option value="15000_30000">15,000 – 30,000</option><option value="30000_60000">30,000 – 60,000</option>
+          <option value="60000_plus">أكثر من 60,000</option>
+        </select>
+        <small>اختر النطاق المناسب بعملتك، ولا نطلب منك رقماً دقيقاً.</small>
+      </label>
+      <label class="profile-field" style="grid-column:1/-1">نبذة تعريفية<textarea name="profile_bio" maxlength="700" rows="3" placeholder="اكتب نبذة مختصرة عن نفسك..."></textarea></label>
+    </div>
     <div id="marriageProfileMessage" class="notice">
       هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. يمكنك تغييره مرة كل 15 يوماً فقط. للتغيير قبل انتهاء المدة، تواصل مع الإدارة.
     </div>
