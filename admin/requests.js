@@ -75,7 +75,7 @@
           <label>الجنس<select id="raGender"><option value="male">رجل</option><option value="female">امرأة</option></select></label>
           <label>الحالة الاجتماعية<select id="raMaritalStatus"><option value="">غير محدد</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
           <label>الحالات المطلوبة بالشريك<select id="raPreferredStatuses" multiple size="5"><option value="any">لا يهمني</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
-          <label><input id="raAcceptsPolygamy" type="checkbox" style="width:auto"> تقبل التعدد (للنساء)</label>
+          <label id="raPolygamyLabel"><input id="raAcceptsPolygamy" type="checkbox" style="width:auto"> تقبل التعدد (للنساء)</label>
           <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
           <label>المهنة<input id="raJob" required></label>
           <label>المدينة<input id="raCity" required></label>
@@ -129,6 +129,7 @@
 
     el('raForm').addEventListener('submit',save);
     el('raGender').addEventListener('change',syncAdminMaritalOptions);
+    syncAdminMaritalOptions();
     el('raCancel').onclick = resetForm;
     el('raSearch').oninput = render;
     el('raFilter').onchange = render;
@@ -343,6 +344,8 @@
     const gender=el('raGender').value;
     const ownMarried=el('raMaritalStatus').querySelector('option[value="married"]');if(ownMarried)ownMarried.disabled=gender==='female';
     const wantedMarried=el('raPreferredStatuses').querySelector('option[value="married"]');if(wantedMarried)wantedMarried.disabled=gender==='male';
+    el('raPolygamyLabel').hidden=gender!=='female';
+    if(gender!=='female')el('raAcceptsPolygamy').checked=false;
   }
   function localDate(v){
     if(!v)return '';const d=new Date(v);
@@ -371,6 +374,9 @@
       return el('raMessage').textContent=contactMethod==='عن طريق إدارة التطبيق'
         ?'أدخل رقم الاتصال السري للإدارة بشكل صحيح.'
         :'أدخل رقم الاتصال المباشر أو رقم ولي الأمر بشكل صحيح.';
+    const selectedPartnerStatuses=Array.from(el('raPreferredStatuses').selectedOptions).map(o=>o.value);
+    if(el('raGender').value==='female' && selectedPartnerStatuses.includes('married') && !el('raAcceptsPolygamy').checked)
+      return el('raMessage').textContent='اختيار رجل متزوج يتطلب تفعيل قبول التعدد.';
     const payload={
       member_id:owner.user_id,gender:el('raGender').value,
       age,job:el('raJob').value.trim(),
@@ -378,7 +384,7 @@
       religion:el('raReligion').value,preferred_religion:el('raPreferred').value,
       age_from:ageFrom,age_to:ageTo,
       marital_status:el('raMaritalStatus').value||null,
-      preferred_partner_statuses:Array.from(el('raPreferredStatuses').selectedOptions).map(o=>o.value),
+      preferred_partner_statuses:selectedPartnerStatuses,
       accepts_polygamy:el('raAcceptsPolygamy').checked,
       contact_method:contactMethod,
       contact_phone:contactMethod==='عن طريق إدارة التطبيق'?null:publicPhone,
