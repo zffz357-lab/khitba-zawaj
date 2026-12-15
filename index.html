@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261215-30">
+<link rel="stylesheet" href="css/style.css?v=20261215-31">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -249,6 +249,21 @@ skip.addEventListener('click',end);setTimeout(play,clash);
       <small id="profileCompletionHint">أكمل معلوماتك لتحسين جودة التوافق.</small>
     </div>
     <div class="profile-extra-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label class="profile-field">العمر<input name="age" type="number" min="18" max="90" inputmode="numeric" placeholder="العمر"></label>
+      <label class="profile-field">المدينة<input name="city" maxlength="80" placeholder="مدينتك"></label>
+      <label class="profile-field">الحالة الاجتماعية<select name="marital_status"><option value="">لم أحدد</option><option value="single">أعزب / عزباء</option><option value="divorced">مطلق / مطلقة</option><option value="widowed">أرمل / أرملة</option><option value="married" data-male-only>متزوج</option></select></label>
+      <label class="profile-field">المستوى التعليمي<select name="education_level"><option value="">لم أحدد</option><option value="ابتدائي">ابتدائي</option><option value="إعدادي">إعدادي</option><option value="ثانوي">ثانوي</option><option value="جامعي">جامعي</option></select></label>
+      <label class="profile-field">الاختصاص التعليمي<input name="education_specialty" maxlength="120" placeholder="الاختصاص إن وجد"></label>
+      <label class="profile-field">الطول (سم)<input name="height_cm" type="number" min="100" max="250" step="0.1" placeholder="مثلاً 175"></label>
+      <label class="profile-field">دقة الطول<select name="height_accuracy"><option value="">لم أحدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label>
+      <label class="profile-field">الوزن (كغ)<input name="weight_kg" type="number" min="25" max="350" step="0.1" placeholder="مثلاً 70"></label>
+      <label class="profile-field">دقة الوزن<select name="weight_accuracy"><option value="">لم أحدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label>
+      <label class="profile-field">هل ترغب بالأطفال؟<select name="wants_children"><option value="">لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="depends">حسب الظروف</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select></label>
+      <label class="profile-field">هل لديك أطفال؟<select name="has_children"><option value="">لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select></label>
+      <label class="profile-field">التدخين<select name="smoking_status"><option value="">لم أحدد</option><option value="smoker">مدخن</option><option value="non_smoker">غير مدخن</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select></label>
+      <label class="profile-field">الدين / المذهب<input name="religion" maxlength="80" placeholder="اختياري"></label>
+      <label class="profile-field">المستوى المادي<input name="financial_level" maxlength="80" placeholder="اختياري"></label>
+      <label class="profile-field" style="grid-column:1/-1">الهوايات (حتى 5)<input name="hobbies_text" maxlength="250" placeholder="مثلاً: القراءة، السفر، الرياضة"></label>
       <label class="profile-field">بلد الإقامة<input name="residence_country" maxlength="80" placeholder="مثلاً: سوريا"></label>
       <label class="profile-field">مدينة الإقامة<input name="residence_city" maxlength="80" placeholder="المدينة الحالية"></label>
       <label class="profile-field">مكان الأصل / المنشأ<input name="origin_city" maxlength="100" placeholder="المدينة أو البلد الأصلي"></label>
@@ -343,11 +358,11 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-32"></script>
+<script src="js/app.js?v=20261215-34"></script>
 <script src="js/support-center.js?v=20261215-2"></script>
 <script src="js/card-preview.js?v=20261215-3"></script>
-<script src="js/account-center.js?v=20261209-4"></script>
-<script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-14").catch(error=>console.warn("PWA:",error)));</script>
+<script src="js/account-center.js?v=20261215-3"></script>
+<script src="js/private-chat.js?v=20261215-2"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-16").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
