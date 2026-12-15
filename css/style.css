@@ -2262,3 +2262,8 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 @media(max-width:700px){.demo-preview-grid{grid-template-columns:1fr}}
 
 #requestDetailsModal .details-back-button.marriage-universal-back{position:static!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;float:none!important;min-width:0;height:auto;margin:0!important;padding:8px 13px!important;box-shadow:none!important}
+
+
+/* Automatic request category helper */
+.request-type-hint{margin:8px 0 12px;padding:11px 14px;border:1px solid #e6d8b8;border-radius:13px;background:linear-gradient(125deg,#fffaf0,#f4f0e6);color:#6e5830;font-size:11px;line-height:1.8}
+#requestTypeLabel[hidden],#requestTypeHint[hidden]{display:none!important}
