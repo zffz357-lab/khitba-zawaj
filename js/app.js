@@ -848,10 +848,10 @@ function openRequestDetails(id) {
         ${r.contact_method ? `<p>طريقة التواصل: ${escapeHTML(r.contact_method)}</p>` : ''}
       </div>
       ${(() => {
-        const digits = String(r.contact_phone || '').replace(/\\D/g, '').replace(/^00/, '');
-        return digits.length >= 7 ? '<div class="public-contact-actions">' +
-          '<a class="primary-btn" href="https://wa.me/' + digits + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
-          '<a class="primary-btn" href="tel:+' + digits + '">اتصال</a></div>' : '';
+        const digits = String(r.contact_phone || '').replace(/\D/g, '').replace(/^00/, '');
+        return digits.length >= 7 ? '<div class="public-contact-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">' +
+          '<a class="primary-btn" style="flex:1;min-width:120px;text-align:center" href="https://wa.me/' + digits + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
+          '<a class="primary-btn" style="flex:1;min-width:120px;text-align:center" href="tel:+' + digits + '">اتصال</a></div>' : '';
       })()}
     </article>
   `;
@@ -1098,7 +1098,7 @@ async function submitMarriageRequest(event) {
   }
   const contactMethod = values.contact || 'admin';
   const chosenPhone = String(contactMethod === 'admin' ? values.private_contact_phone || '' : values.contact_phone || '').trim();
-  if (chosenPhone.replace(/\\D/g, '').length < 7) {
+  if (chosenPhone.replace(/\D/g, '').length < 7) {
     showMessage(contactMethod === 'admin' ? 'يرجى إدخال رقم هاتفك السري بشكل صحيح.' : contactMethod === 'guardian' ? 'يرجى إدخال رقم هاتف ولي الأمر بشكل صحيح.' : 'يرجى إدخال رقم هاتفك للتواصل المباشر بشكل صحيح.', true);
     return;
   }
