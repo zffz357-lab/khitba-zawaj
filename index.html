@@ -273,7 +273,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
 <label class="full-field request-photo-field">صورة شخصية للبطاقة (اختياري)
 <input name="request_photo" id="requestPhoto" type="file" accept="image/jpeg,image/png,image/webp">
-<small>يمكنك إضافة صورة شخصية لتظهر على واجهة بطاقتك، أو تركها بدون صورة. الحد الأقصى 5 ميغابايت.</small>
+<small>يمكنك إضافة صورة شخصية لتظهر على واجهة بطاقتك بعد اعتماد الطلب، أو تركها بدون صورة. الصورة ستكون ظاهرة لمن يستطيع مشاهدة الطلب. الحد الأقصى 5 ميغابايت.</small>
 <div id="requestPhotoPreview" class="request-photo-preview" hidden></div></label>
 <label>طريقة التواصل<select name="contact" id="requestContactMethod" onchange="updateContactFields()"><option value="direct" selected>الاتصال المباشر</option><option value="guardian">التواصل مع ولي الأمر</option><option value="admin">عن طريق إدارة التطبيق</option></select></label>
 <div class="full-field" id="privateContactField"><label>رقم موبايلك<input name="private_contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" minlength="7" maxlength="30" placeholder="09XXXXXXXX"><small>رقمك سري، ما بيشوفه إلا مدير التطبيق، وهو بيتواصل معك.</small></label></div>
