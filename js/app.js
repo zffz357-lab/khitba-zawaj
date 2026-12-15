@@ -490,6 +490,12 @@ async function openMarriageProfile() {
   const form = document.getElementById('marriageProfileForm');
   if (!form) return;
   form.elements.nickname.value = marriageProfile?.nickname || '';
+  const nicknameInput=form.elements.nickname;
+  const lastChange=marriageProfile?.nickname_changed_at ? new Date(marriageProfile.nickname_changed_at) : null;
+  const remaining=lastChange ? Math.max(0,lastChange.getTime()+15*86400000-Date.now()) : 0;
+  const cooldownNote=document.getElementById('nicknameCooldownNote');
+  if(remaining>0){nicknameInput.readOnly=true;cooldownNote.textContent='اسمك الحالي هو «'+(marriageProfile?.nickname||'')+'». لا يمكن تغييره قبل مرور 15 يوماً. المتبقي تقريباً '+Math.ceil(remaining/86400000)+' يوم. للتغيير قبلها راجع الإدارة.';}
+  else{nicknameInput.readOnly=false;cooldownNote.textContent='سيظهر هذا الاسم على طلبك. يمكنك تغييره مرة واحدة كل 15 يوماً، وللتغيير قبل انتهاء المدة راجع الإدارة.';}
 
   const choices = marriageAvatars[marriageMember.gender] || [];
   const selected = marriageProfile?.avatar || choices[0];
@@ -526,6 +532,8 @@ async function saveMarriageProfile(event) {
     return;
   }
 
+  if(marriageProfile?.nickname && nickname!==marriageProfile.nickname && marriageProfile.nickname_changed_at && Date.now()-new Date(marriageProfile.nickname_changed_at).getTime()<15*86400000){document.getElementById('marriageProfileMessage').textContent='لا يمكن تغيير الاسم المستعار إلا مرة كل 15 يوماً. راجع الإدارة إذا كان التغيير ضرورياً.';return;}
+
   const button = form.querySelector('[type="submit"]');
   button.disabled = true;
   button.textContent = 'جارٍ الحفظ...';
@@ -547,7 +555,7 @@ async function saveMarriageProfile(event) {
     return;
   }
 
-  marriageProfile = {nickname,avatar};
+  await loadMarriageProfile();
   message.textContent = 'تم حفظ اسمك المستعار والرمز بنجاح.';
   message.className = 'notice profile-success';
   setTimeout(() => closeModal('marriageProfileModal'), 900);
