@@ -501,8 +501,11 @@ async function openMarriageProfile() {
   `).join('');
 
   const message = document.getElementById('marriageProfileMessage');
-  message.textContent = 'هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. لا يظهر اسمك الحقيقي أو رقم هاتفك.';
-  message.className = 'notice';
+  const changedAt=marriageProfile?.nickname_changed_at ? new Date(marriageProfile.nickname_changed_at).getTime() : 0;
+  const remaining=changedAt ? Math.max(0,15*86400000-(Date.now()-changedAt)) : 0;
+  form.elements.nickname.disabled=remaining>0;
+  message.textContent=remaining>0?'اسمك مثبت. يمكنك تغييره بعد '+Math.ceil(remaining/86400000)+' يوم. للتغيير الآن راجع الإدارة.':'هذا الاسم سيظهر على بطاقة طلبك. تغييره مسموح مرة كل 15 يوماً.';
+  message.className='notice';
   document.getElementById('marriageProfileModal').classList.add('show');
 }
 
@@ -532,7 +535,7 @@ async function saveMarriageProfile(event) {
 
   const {error} = await marriageDB.from('marriage_member_profiles').upsert({
     user_id: marriageUser.id,
-    nickname,
+    nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,
     avatar,
     updated_at: new Date().toISOString()
   }, {onConflict:'user_id'});
@@ -547,7 +550,7 @@ async function saveMarriageProfile(event) {
     return;
   }
 
-  marriageProfile = {nickname,avatar};
+  marriageProfile = {...(marriageProfile||{}),nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,avatar};
   message.textContent = 'تم حفظ اسمك المستعار والرمز بنجاح.';
   message.className = 'notice profile-success';
   setTimeout(() => closeModal('marriageProfileModal'), 900);
@@ -592,6 +595,8 @@ function openModal(id) {
     return;
   }
   if (id === 'requestModal' && marriageMember) {
+    void loadMarriageProfile();
+    setupMarriageRequestExtras();
     configureMaritalFields();
     const gender = document.querySelector('#marriageRequestForm [name="gender"]');
     if (gender) {
