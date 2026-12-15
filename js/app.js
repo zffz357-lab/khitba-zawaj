@@ -74,7 +74,8 @@ function setAuthMode(mode) {
   const form = document.querySelector('#loginModal > form');
   const submit = form.querySelector('[type="submit"]');
   const radios = form.querySelectorAll('input[name="gender"]');
-  const ageCheck = form.querySelector('input[type="checkbox"]');
+  const ageCheck = document.getElementById('authAdultCheck');
+  const termsCheck = document.getElementById('authTermsCheck');
   const registerOnly = form.querySelector('.auth-register-only');
   const loginTab = document.getElementById('authLoginTab');
   const registerTab = document.getElementById('authRegisterTab');
@@ -93,6 +94,8 @@ function setAuthMode(mode) {
   });
   ageCheck.required = registering;
   ageCheck.disabled = !registering;
+  termsCheck.required = registering;
+  termsCheck.disabled = !registering;
   loginTab.classList.toggle('active', !registering);
   registerTab.classList.toggle('active', registering);
   loginTab.setAttribute('aria-selected', String(!registering));
@@ -146,9 +149,10 @@ async function submitAuth(event) {
 
     if (authMode === 'register') {
       const gender = document.querySelector('input[name="gender"]:checked')?.value;
-      const adult = document.querySelector('#loginModal input[type="checkbox"]').checked;
-      if (!gender || !adult)
-        throw new Error('حدد الجنس وأكد أن عمرك 18 عاماً أو أكثر.');
+      const adult = document.getElementById('authAdultCheck').checked;
+      const termsAccepted = document.getElementById('authTermsCheck').checked;
+      if (!gender || !adult || !termsAccepted)
+        throw new Error('حدد الجنس وأكد بلوغك 18 عاماً ووافق على سياسة الخصوصية والشروط.');
 
       const deviceId = marriageDeviceId();
       const {data:available,error:availabilityError} = await marriageDB
@@ -186,7 +190,9 @@ async function submitAuth(event) {
         user_id:data.user.id,
         phone:phoneToStore,
         gender,
-        status:'pending'
+        status:'pending',
+        adult_confirmed:true,
+        terms_version:'2026-12-15-v1'
       });
       if (memberError) {
         if (memberError.code === '23505')
