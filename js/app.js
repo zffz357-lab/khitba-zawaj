@@ -466,7 +466,7 @@ let marriageProfile = null;
 async function loadMarriageProfile() {
   if (!marriageDB || !marriageUser) return;
   const {data,error} = await marriageDB.from('marriage_member_profiles')
-    .select('nickname,avatar')
+    .select('nickname,avatar,nickname_changed_at')
     .eq('user_id',marriageUser.id)
     .maybeSingle();
   if (error) {
