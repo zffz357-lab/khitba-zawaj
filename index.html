@@ -260,7 +260,8 @@ skip.addEventListener('click',end);setTimeout(play,clash);
           <option value="15000_30000">15,000 – 30,000</option><option value="30000_60000">30,000 – 60,000</option>
           <option value="60000_plus">أكثر من 60,000</option>
         </select>
-        <small>اختر النطاق المناسب بعملتك، ولا نطلب منك رقماً دقيقاً.</small>
+        <select name="annual_income_currency" aria-label="عملة المدخول"><option value="USD">دولار أمريكي</option><option value="SYP">ليرة سورية</option><option value="EUR">يورو</option><option value="TRY">ليرة تركية</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="other">عملة أخرى</option></select>
+        <small>المدخول تقريبي، ولا نطلب منك رقماً دقيقاً.</small>
       </label>
       <label class="profile-field" style="grid-column:1/-1">نبذة تعريفية<textarea name="profile_bio" maxlength="700" rows="3" placeholder="اكتب نبذة مختصرة عن نفسك..."></textarea></label>
       <label style="grid-column:1/-1;display:flex;align-items:center;gap:9px;font-size:13px"><input type="checkbox" name="share_income"> أسمح بإظهار نطاق مدخولي عند عرض ملفي بطلب تعارف</label>
