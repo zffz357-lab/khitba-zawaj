@@ -1582,3 +1582,36 @@ body.marriage-member-signed-in main > .hero {
   .real-offer.women-vip:after,.real-offer.men-vip:after,
   .vip-showcase-card:after,.royal-vip-card:after{animation:none}
 }
+
+
+/* Official Khitbe w Zawaj identity */
+.official-brand{gap:9px}
+.official-brand .brand-icon{font-size:27px}
+.official-brand-copy b{font-size:18px;line-height:1.35;letter-spacing:-.3px}
+.official-brand-copy small{display:block;margin-top:1px;color:#b18b4e;font-family:Georgia,'Times New Roman',serif;font-size:12px;font-style:italic;font-weight:700;letter-spacing:.7px;text-align:right}
+.vip-intro-strip{gap:14px}
+.vip-intro-copy{position:relative;z-index:2}
+.vip-strip-actions{display:flex;flex-direction:column;gap:8px;flex:none;min-width:190px}
+.vip-intro-strip .vip-strip-actions button,.vip-intro-strip .vip-strip-actions a{display:flex;align-items:center;justify-content:center;min-height:39px;width:100%;padding:9px 13px;border-radius:12px;font:inherit;font-size:11px;font-weight:900;text-decoration:none;white-space:nowrap}
+.vip-intro-strip .vip-strip-actions .vip-packages-button{border:1px solid #f4d58c;background:linear-gradient(120deg,#f6dfaa,#c79b4b);color:#382713}
+.vip-intro-strip .vip-strip-actions .vip-owner-whatsapp{border:1px solid #83d8aa;background:linear-gradient(120deg,#188b58,#08613d);color:#fff;box-shadow:0 4px 13px #001c1238}
+.syrian-brand-line{display:flex;align-items:center;gap:6px;margin-top:8px}
+.syrian-brand-line small{color:#f4d58c;font-size:9px;font-weight:800}
+.syrian-flag{position:relative;display:inline-flex;flex-direction:column;width:24px;height:15px;overflow:hidden;border-radius:2px;box-shadow:0 1px 5px #0006;transform-origin:left center;animation:syrianFlagWave 2.2s ease-in-out infinite;filter:drop-shadow(0 1px 2px #0005)}
+.syrian-flag:before,.syrian-flag:after{content:"";position:absolute;left:0;right:0;height:5px;z-index:2;pointer-events:none}
+.syrian-flag:before{top:0;background:#16834a}.syrian-flag:after{bottom:0;background:#111}
+.syrian-flag i{height:5px;background:#fff;display:block;position:relative;z-index:1}
+.syrian-flag i:after{content:"★ ★ ★";position:absolute;inset:0;color:#d92732;font:5px/5px Arial,sans-serif;letter-spacing:1px;text-align:center;white-space:nowrap}
+@keyframes syrianFlagWave{0%,100%{transform:perspective(45px) rotateY(0) skewY(0)}50%{transform:perspective(45px) rotateY(-24deg) skewY(-3deg)}}
+.official-footer{display:flex;flex-direction:column;align-items:center;gap:1px;padding:27px 15px 23px}
+.official-footer>b{font-size:16px;color:#253b60}
+.official-footer>small{font-family:Georgia,'Times New Roman',serif;font-size:12px;font-style:italic;font-weight:700;letter-spacing:.8px;color:#a17b43}
+.official-footer>span{margin-top:5px;color:#8992a2;font-size:10px;font-weight:700}
+@media(max-width:700px){
+ .vip-intro-strip{align-items:flex-start}
+ .vip-strip-actions{width:100%;min-width:0;flex:1 0 100%}
+ .vip-intro-strip .vip-strip-actions button,.vip-intro-strip .vip-strip-actions a{width:100%}
+ .official-brand-copy b{font-size:16px}
+ .official-brand-copy small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.syrian-flag{animation:none}}
