@@ -73,6 +73,9 @@
         <div class="grid">
           <label>صاحب الطلب<select id="raOwner" required></select></label>
           <label>الجنس<select id="raGender"><option value="male">رجل</option><option value="female">امرأة</option></select></label>
+          <label>الحالة الاجتماعية<select id="raMaritalStatus" required><option value="">غير محدد</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
+          <label>الحالات المطلوبة بالشريك<select id="raPreferredStatuses" multiple size="5" required><option value="any">لا يهمني</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
+          <label id="raPolygamyLabel"><input id="raAcceptsPolygamy" type="checkbox" style="width:auto"> تقبل التعدد (للنساء)</label>
           <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
           <label>المهنة<input id="raJob" required></label>
           <label>المدينة<input id="raCity" required></label>
@@ -125,6 +128,8 @@
     renderBadgeChoices([]);
 
     el('raForm').addEventListener('submit',save);
+    el('raGender').addEventListener('change',syncAdminMaritalOptions);
+    syncAdminMaritalOptions();
     el('raCancel').onclick = resetForm;
     el('raSearch').oninput = render;
     el('raFilter').onchange = render;
@@ -135,7 +140,7 @@
     const [m,r,notes,allMembers,subscriptions] = await Promise.all([
       db.from('marriage_members').select('user_id,phone,gender,status')
         .eq('status','approved'),
-      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
+      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,marital_status,preferred_partner_statuses,accepts_polygamy,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
       db.rpc('marriage_admin_request_notes'),
       db.from('marriage_members').select('status'),
       db.from('marriage_vip_subscriptions').select('id,active,ends_at,payment_status')
@@ -206,6 +211,8 @@
         '<p class="muted">صاحب الطلب: '+esc(owner?.phone||'غير معروف')+'</p>'+
         '<p class="muted">طريقة التواصل: '+esc(x.contact_method||'غير محددة')+
           (x.contact_phone?' · رقم التواصل: '+esc(x.contact_phone):' · الرقم محفوظ سرياً أو غير متوفر')+'</p>'+
+        '<p>الحالة الاجتماعية: '+esc(({single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'})[x.marital_status]||'غير محدد')+'</p>'+
+        '<p>الحالات المطلوبة: '+esc((x.preferred_partner_statuses||[]).map(v=>({any:'لا يهمني',single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'})[v]||v).join('، '))+(x.gender==='female'?' · تقبل التعدد: '+(x.accepts_polygamy?'نعم':'لا'):'')+'</p>'+
         '<p>'+esc((x.about||'').slice(0,160))+'</p>'+
         '<p>البنر: '+(x.banner_enabled?'مفعّل':'متوقف')+' · '+(x.banner_mode==='static'?'ثابت':x.banner_mode==='carousel'?'متحرك':'بدون')+' · الأولوية: '+Number(x.banner_priority||0)+'</p>'+
         '<p>انتهاء التثبيت: '+(x.banner_until?new Date(x.banner_until).toLocaleString('ar'):'غير محدد')+'</p>'+
@@ -300,7 +307,8 @@
 
   function resetForm(){
     el('raForm').reset(); el('raId').value=''; el('raPublish').checked=true;
-    renderBadgeChoices([]); el('raPriority').value=0;
+    renderBadgeChoices([]); el('raPriority').value=0; el('raMaritalStatus').value='';
+    Array.from(el('raPreferredStatuses').options).forEach(o=>o.selected=false);el('raAcceptsPolygamy').checked=false;syncAdminMaritalOptions();
     el('raFormTitle').textContent='إضافة طلب جديد'; el('raMessage').textContent='';
   }
   async function edit(id){
@@ -308,6 +316,9 @@
     const set=(id,v)=>el(id).value=v??'';
     set('raId',x.id);set('raOwner',x.member_id);set('raGender',x.gender);
     set('raAge',x.age);set('raJob',x.job);set('raCity',x.city);
+    set('raMaritalStatus',x.marital_status);
+    Array.from(el('raPreferredStatuses').options).forEach(o=>o.selected=(x.preferred_partner_statuses||[]).includes(o.value));
+    el('raAcceptsPolygamy').checked=!!x.accepts_polygamy;syncAdminMaritalOptions();
     set('raType',x.request_type);set('raReligion',x.religion);
     set('raPreferred',x.preferred_religion);set('raFrom',x.age_from);
     set('raTo',x.age_to);
@@ -328,6 +339,13 @@
     el('raPublish').checked=!!x.is_published;
     el('raFormTitle').textContent='تعديل الطلب';
     el('marriageRequestsAdmin').scrollIntoView({behavior:'smooth'});
+  }
+  function syncAdminMaritalOptions(){
+    const gender=el('raGender').value;
+    const ownMarried=el('raMaritalStatus').querySelector('option[value="married"]');if(ownMarried)ownMarried.disabled=gender==='female';
+    const wantedMarried=el('raPreferredStatuses').querySelector('option[value="married"]');if(wantedMarried)wantedMarried.disabled=gender==='male';
+    el('raPolygamyLabel').hidden=gender!=='female';
+    if(gender!=='female')el('raAcceptsPolygamy').checked=false;
   }
   function localDate(v){
     if(!v)return '';const d=new Date(v);
@@ -356,12 +374,20 @@
       return el('raMessage').textContent=contactMethod==='عن طريق إدارة التطبيق'
         ?'أدخل رقم الاتصال السري للإدارة بشكل صحيح.'
         :'أدخل رقم الاتصال المباشر أو رقم ولي الأمر بشكل صحيح.';
+    const selectedPartnerStatuses=Array.from(el('raPreferredStatuses').selectedOptions).map(o=>o.value);
+    if(!el('raMaritalStatus').value)return el('raMessage').textContent='حدد الحالة الاجتماعية لصاحب الطلب.';
+    if(!selectedPartnerStatuses.length)return el('raMessage').textContent='حدد الحالة الاجتماعية المناسبة للشريك.';
+    if(el('raGender').value==='female' && selectedPartnerStatuses.includes('married') && !el('raAcceptsPolygamy').checked)
+      return el('raMessage').textContent='اختيار رجل متزوج يتطلب تفعيل قبول التعدد.';
     const payload={
       member_id:owner.user_id,gender:el('raGender').value,
       age,job:el('raJob').value.trim(),
       city:el('raCity').value.trim(),request_type:el('raType').value,
       religion:el('raReligion').value,preferred_religion:el('raPreferred').value,
       age_from:ageFrom,age_to:ageTo,
+      marital_status:el('raMaritalStatus').value||null,
+      preferred_partner_statuses:selectedPartnerStatuses,
+      accepts_polygamy:el('raAcceptsPolygamy').checked,
       contact_method:contactMethod,
       contact_phone:contactMethod==='عن طريق إدارة التطبيق'?null:publicPhone,
       financial_level:el('raFinancial').value,
