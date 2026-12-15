@@ -824,7 +824,7 @@ function openRequestDetails(id) {
 
   modal.innerHTML = `
     <article class="modal request-details-modal">
-      <div class="details-sticky-head"><button type="button" class="details-back-button" onclick="closeModal('requestDetailsModal')">‹ رجوع إلى البطاقات</button><span>تفاصيل الطلب</span></div>
+      <div class="details-sticky-head"><button type="button" class="details-back-button marriage-universal-back" onclick="closeModal('requestDetailsModal')">‹ رجوع إلى البطاقات</button><span>تفاصيل الطلب</span></div>
       <button type="button" class="close" onclick="closeModal('requestDetailsModal')" aria-label="إغلاق">×</button>
       <div class="modal-symbol">${r.gender === 'female' ? '♀' : '♂'}</div>
       <span class="details-type">${escapeHTML(typeLabel)}</span>
