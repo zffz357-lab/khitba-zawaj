@@ -1105,8 +1105,14 @@ async function submitMarriageRequest(event) {
   button.textContent = 'جارٍ حفظ الطلب...';
   showMessage('جارٍ حفظ طلبك داخل التطبيق...');
   try {
-    const {error} = await marriageDB.from('marriage_requests').insert(payload);
+    const {data:createdRequest,error} = await marriageDB.from('marriage_requests').insert(payload).select('id').single();
     if (error) throw error;
+    const privatePhone = String(values.private_contact_phone || '').trim();
+    const {error:privateContactError} = await marriageDB.rpc('marriage_save_private_request_contact', {
+      p_request_id: createdRequest.id,
+      p_phone: privatePhone
+    });
+    if (privateContactError) throw new Error('تم إنشاء الطلب لكن تعذر حفظ رقم الاتصال السري: ' + privateContactError.message);
     form.reset();
     showMessage('تم حفظ طلبك بنجاح. أصبح الآن بانتظار مراجعة الإدارة، ولن يظهر للآخرين قبل الموافقة.');
     button.textContent = 'تم إرسال الطلب';
