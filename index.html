@@ -66,7 +66,7 @@ if(seen){root.remove();return}
 try{localStorage.setItem(seenKey,'1')}catch(e){}
 const scenes=[...root.querySelectorAll('.cinema-scene')],bar=root.querySelector('#cinemaProgress span'),skip=root.querySelector('#cinemaSkip');let i=0,timer=null,started=Date.now(),duration=2100,clash=1550;
 function end(){clearInterval(timer);root.classList.add('cinema-out');setTimeout(()=>root.remove(),750)}
-function play(){i=0;started=Date.now();scenes.forEach((s,n)=>s.classList.toggle('is-active',n===0));bar.style.width='0%';clearInterval(timer);timer=setInterval(()=>{const elapsed=Date.now()-started;bar.style.width=Math.min(100,elapsed/(duration*scenes.length)*100)+'%';const next=Math.floor(Math.max(0,elapsed-clash)/duration);if(next>i){scenes[i].classList.remove('is-active');i=Math.min(next,scenes.length-1);scenes[i].classList.add('is-active')}if(elapsed>=clash+duration*scenes.length){end()}},60)}
+function play(){i=0;started=Date.now();scenes.forEach((s,n)=>s.classList.toggle('is-active',n===0));bar.style.width='0%';clearInterval(timer);timer=setInterval(()=>{const elapsed=Date.now()-started;bar.style.width=Math.min(100,elapsed/(duration*scenes.length)*100)+'%';const next=Math.floor(elapsed/duration);if(next>i){scenes[i].classList.remove('is-active');i=Math.min(next,scenes.length-1);scenes[i].classList.add('is-active')}if(elapsed>=duration*scenes.length){end()}},60)}
 skip.addEventListener('click',end);setTimeout(play,clash);
 })();
 </script>
