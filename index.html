@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261215-26">
+<link rel="stylesheet" href="css/style.css?v=20261215-27">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -267,7 +267,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <div class="full-field" id="publicContactField" hidden><label id="publicContactLabel">رقم هاتفك<input name="contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" minlength="7" maxlength="30" placeholder="09XXXXXXXX"><small id="publicContactHint" hidden>هذا الرقم رح يظهر ضمن بطاقة طلب الزواج.</small></label></div>
 <div class="notice form-notice">يُحفظ طلبك داخل التطبيق أولاً، ثم تراجعه الإدارة وتتواصل معك بشأن النشر والرسوم عند الحاجة.</div>
 </div>
-<label>نوع الطلب<select name="request_type" required><option value="عادي">طلب عادي</option><option value="VIP">طلب VIP</option></select></label>
+<label id="requestTypeLabel">نوع الطلب<select name="request_type" required><option value="عادي">طلب عادي</option><option value="VIP">طلب VIP</option></select></label><div id="requestTypeHint" class="notice request-type-hint" hidden></div>
 <div class="notice">سيُحفظ الطلب بسرية في حسابك، ولن يظهر للأعضاء قبل مراجعة الإدارة والموافقة عليه.</div>
 <div id="marriageRequestMessage" class="notice" hidden></div><button class="primary-btn full" type="submit">حفظ الطلب وإرساله للمراجعة</button></form></div>
 
@@ -314,11 +314,11 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-10"></script>
+<script src="js/app.js?v=20261215-11"></script>
 <script src="js/support-center.js?v=20261215-1"></script>
 <script src="js/card-preview.js?v=20261215-1"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-11").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-12").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
