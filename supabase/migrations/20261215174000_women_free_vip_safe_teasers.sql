@@ -155,3 +155,15 @@ revoke all on function public.marriage_can_interact_request(uuid) from public,an
 grant execute on function public.marriage_can_interact_request(uuid) to authenticated;
 revoke all on function public.marriage_women_feed() from public,anon;
 grant execute on function public.marriage_women_feed() to authenticated;
+revoke all on function public.marriage_viewer_can_access_request(uuid) from public,anon;
+grant execute on function public.marriage_viewer_can_access_request(uuid) to authenticated;
+revoke all on function public.marriage_can_contact_request(uuid,uuid) from public,anon;
+grant execute on function public.marriage_can_contact_request(uuid,uuid) to authenticated;
+revoke all on function public.marriage_toggle_like(uuid) from public,anon;
+grant execute on function public.marriage_toggle_like(uuid) to authenticated;
+revoke all on function public.marriage_request_like_count(uuid) from public,anon;
+grant execute on function public.marriage_request_like_count(uuid) to authenticated;
+revoke all on function public.marriage_user_liked_request(uuid) from public,anon;
+grant execute on function public.marriage_user_liked_request(uuid) to authenticated;
+revoke all on function public.marriage_record_request_view(uuid,uuid) from public,anon;
+grant execute on function public.marriage_record_request_view(uuid,uuid) to authenticated;
