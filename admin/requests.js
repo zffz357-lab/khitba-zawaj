@@ -81,7 +81,13 @@
           <label>الطائفة المطلوبة<input id="raPreferred"></label>
           <label>العمر المطلوب من<input id="raFrom" type="number" min="18"></label>
           <label>العمر المطلوب إلى<input id="raTo" type="number" min="18"></label>
-          <label>طريقة التواصل<select id="raContact"><option>عن طريق إدارة التطبيق</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
+          <label>طريقة التواصل<select id="raContact">
+            <option value="الاتصال المباشر">الاتصال المباشر</option>
+            <option value="التواصل مع ولي الأمر">التواصل مع ولي الأمر</option>
+            <option value="عن طريق إدارة التطبيق">عن طريق إدارة التطبيق</option>
+          </select></label>
+          <label>رقم الاتصال المباشر / ولي الأمر<input id="raContactPhone" type="tel" inputmode="tel" placeholder="يظهر لصاحب الطلب عند فتح الإعلان"></label>
+          <label>رقم الاتصال السري للإدارة<input id="raPrivateContactPhone" type="tel" inputmode="tel" placeholder="لا يظهر للعامة — عند اختيار إدارة التطبيق"></label>
           <label>المستوى المادي<select id="raFinancial"><option>متوسط</option><option>فقير</option><option>غني</option></select></label>
           <div style="grid-column:1/-1">
             <label>الشارات الإدارية — يمكنك اختيار أكثر من شارة، وتغيير لون كل واحدة</label>
@@ -129,7 +135,7 @@
     const [m,r,notes,allMembers,subscriptions] = await Promise.all([
       db.from('marriage_members').select('user_id,phone,gender,status')
         .eq('status','approved'),
-      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,contact_method,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
+      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
       db.rpc('marriage_admin_request_notes'),
       db.from('marriage_members').select('status'),
       db.from('marriage_vip_subscriptions').select('id,active,ends_at,payment_status')
@@ -295,14 +301,21 @@
     renderBadgeChoices([]); el('raPriority').value=0;
     el('raFormTitle').textContent='إضافة طلب جديد'; el('raMessage').textContent='';
   }
-  function edit(id){
+  async function edit(id){
     const x=requests.find(r=>r.id===id); if(!x)return;
     const set=(id,v)=>el(id).value=v??'';
     set('raId',x.id);set('raOwner',x.member_id);set('raGender',x.gender);
     set('raAge',x.age);set('raJob',x.job);set('raCity',x.city);
     set('raType',x.request_type);set('raReligion',x.religion);
     set('raPreferred',x.preferred_religion);set('raFrom',x.age_from);
-    set('raTo',x.age_to);set('raContact',x.contact_method);
+    set('raTo',x.age_to);
+    set('raContact',x.contact_method||'الاتصال المباشر');
+    set('raContactPhone',x.contact_phone||'');
+    set('raPrivateContactPhone','');
+    if(x.contact_method==='عن طريق إدارة التطبيق'){
+      const {data:privatePhone,error:privateError}=await db.rpc('marriage_admin_private_request_contact',{p_request_id:id});
+      if(!privateError) set('raPrivateContactPhone',privatePhone||'');
+    }
     set('raFinancial',x.financial_level||'متوسط');
     renderBadgeChoices(parseSavedBadges(x.admin_badge,x.badge_color));
     set('raBanner',x.banner_mode||'none');
@@ -322,14 +335,34 @@
     e.preventDefault();
     const iso=id=>el(id).value?new Date(el(id).value).toISOString():null;
     const selectedBadges = readSelectedBadges();
+    const contactMethod=el('raContact').value;
+    const publicPhone=el('raContactPhone').value.trim();
+    const privatePhone=el('raPrivateContactPhone').value.trim();
+    const owner=members.find(m=>m.user_id===el('raOwner').value);
+    const age=Number(el('raAge').value);
+    const ageFrom=el('raFrom').value?Number(el('raFrom').value):null;
+    const ageTo=el('raTo').value?Number(el('raTo').value):null;
+    if(!owner)return el('raMessage').textContent='اختر صاحب الطلب أولاً.';
+    if(owner.gender!==el('raGender').value)return el('raMessage').textContent='جنس الطلب يجب أن يطابق جنس صاحب الحساب.';
+    if(!Number.isInteger(age)||age<18||age>90)return el('raMessage').textContent='العمر يجب أن يكون بين 18 و90 سنة.';
+    if((ageFrom!==null&&(!Number.isInteger(ageFrom)||ageFrom<18||ageFrom>90))||
+       (ageTo!==null&&(!Number.isInteger(ageTo)||ageTo<18||ageTo>90))||
+       (ageFrom!==null&&ageTo!==null&&ageTo<ageFrom))
+      return el('raMessage').textContent='تحقق من مجال العمر المطلوب؛ يجب أن يكون بين 18 و90 وبترتيب صحيح.';
+    const digits=(contactMethod==='عن طريق إدارة التطبيق'?privatePhone:publicPhone).replace(/\\D/g,'');
+    if(digits.length<7||digits.length>15)
+      return el('raMessage').textContent=contactMethod==='عن طريق إدارة التطبيق'
+        ?'أدخل رقم الاتصال السري للإدارة بشكل صحيح.'
+        :'أدخل رقم الاتصال المباشر أو رقم ولي الأمر بشكل صحيح.';
     const payload={
-      member_id:el('raOwner').value,gender:el('raGender').value,
-      age:Number(el('raAge').value),job:el('raJob').value.trim(),
+      member_id:owner.user_id,gender:el('raGender').value,
+      age,job:el('raJob').value.trim(),
       city:el('raCity').value.trim(),request_type:el('raType').value,
       religion:el('raReligion').value,preferred_religion:el('raPreferred').value,
-      age_from:el('raFrom').value?Number(el('raFrom').value):null,
-      age_to:el('raTo').value?Number(el('raTo').value):null,
-      contact_method:el('raContact').value,financial_level:el('raFinancial').value,
+      age_from:ageFrom,age_to:ageTo,
+      contact_method:contactMethod,
+      contact_phone:contactMethod==='عن طريق إدارة التطبيق'?null:publicPhone,
+      financial_level:el('raFinancial').value,
       admin_badge:selectedBadges.length?JSON.stringify(selectedBadges):null,
       badge_color:selectedBadges[0]?.color||'#b99b62',
       banner_mode:el('raBanner').value,banner_priority:Number(el('raPriority').value)||0,
@@ -339,16 +372,22 @@
       about:el('raAbout').value,partner:el('raPartner').value,
       admin_note:el('raNote').value,is_published:el('raPublish').checked
     };
-    if(!payload.member_id)return el('raMessage').textContent='اختر صاحب الطلب أولاً.';
     const id=el('raId').value;
     const existing=id?requests.find(x=>x.id===id):null;
     if(existing && existing.gender==='female' && existing.request_type==='VIP' && payload.request_type!=='VIP'){
       return el('raMessage').textContent='لا يمكن تحويل طلب امرأة VIP إلى عادي. أضيفي طلباً عادياً منفصلاً إذا لزم الأمر.';
     }
-    const result=id?await db.from('marriage_requests').update(payload).eq('id',id):
-      await db.from('marriage_requests').insert(payload);
+    const result=id
+      ? await db.from('marriage_requests').update(payload).eq('id',id).select('id').single()
+      : await db.from('marriage_requests').insert(payload).select('id').single();
     if(result.error)return el('raMessage').textContent='خطأ: '+result.error.message;
-    el('raMessage').textContent='تم حفظ الطلب بنجاح.';
+    const requestId=id||result.data?.id;
+    const {error:privateError}=await db.rpc('marriage_admin_save_private_request_contact',{
+      p_request_id:requestId,
+      p_phone:contactMethod==='عن طريق إدارة التطبيق'?privatePhone:''
+    });
+    if(privateError)return el('raMessage').textContent='تم حفظ بيانات الطلب لكن تعذر مزامنة رقم الاتصال السري: '+privateError.message;
+    el('raMessage').textContent='تم حفظ الطلب ومزامنة بيانات التواصل بنجاح.';
     resetForm();await load();
   }
   async function changeType(id,nextType){
