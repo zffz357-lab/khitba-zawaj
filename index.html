@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261215-17">
+<link rel="stylesheet" href="css/style.css?v=20261215-20">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -170,7 +170,26 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 </section>
 <section class="trust-strip"><div>🔒 <b>خصوصية البيانات</b><small>عرض المعلومات وفق الصلاحيات</small></div><div>✓ <b>مراجعة إدارية</b><small>لا ينشر أي طلب تلقائياً</small></div><div>♡ <b>تواصل منظم</b><small>وفق موافقة الطرفين</small></div></section>
 </main>
-<footer class="official-footer"><small lang="en" dir="ltr">Made in Latakia</small></footer>
+<section class="owner-contact-panel" aria-label="التواصل مع صاحب التطبيق">
+  <div class="owner-contact-heading">
+    <span class="owner-contact-kicker">نحن قريبون منك</span>
+    <h2>خطبة وزواج… بثقة وخصوصية</h2>
+    <p>عندك استفسار أو اقتراح أو واجهتك مشكلة؟ راسل صاحب التطبيق مباشرة، ويسعدنا نسمع منك.</p>
+  </div>
+  <div class="owner-trust-points">
+    <div><span>🔒</span><b>معلوماتك الخاصة</b><small>لا تظهر للأعضاء إلا وفق صلاحيات التطبيق</small></div>
+    <div><span>✓</span><b>مراجعة قبل النشر</b><small>طلبات الزواج تخضع لمراجعة الإدارة</small></div>
+    <div><span>♡</span><b>تواصل مباشر</b><small>نحن هنا للمساعدة والرد على استفساراتك</small></div>
+  </div>
+  <a class="owner-contact-button" href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AE%D8%B7%D8%A8%D8%A9%20%D9%88%D8%B2%D9%88%D8%A7%D8%AC" target="_blank" rel="noopener">
+    <span>تواصل مع صاحب التطبيق مباشرة</span><span aria-hidden="true">✆</span>
+  </a>
+</section>
+<footer class="official-footer">
+  <b>خطبة وزواج</b>
+  <span>من تطوير 5EDMA</span>
+  <small lang="en" dir="ltr">Made in Latakia</small>
+</footer>
 
 <div class="modal-backdrop auth-backdrop" id="loginModal">
 <form class="modal auth-modal" id="marriageAuthForm" autocomplete="on">
@@ -253,6 +272,6 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script src="js/app.js?v=20261215-3"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-2").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-3").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>

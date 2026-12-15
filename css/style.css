@@ -1647,3 +1647,39 @@ body.marriage-member-signed-in main > .hero {
  .official-footer{padding:7px 10px 11px}
 }
 @media(prefers-reduced-motion:reduce){.vip-intro-strip:before,.syrian-flag{animation:none}}
+
+
+/* Owner contact and trust section */
+.owner-contact-panel{
+  max-width:980px;margin:26px auto 10px;padding:24px 22px 20px;
+  border:1px solid #e3d6bd;border-radius:22px;
+  background:linear-gradient(145deg,#fff 0%,#f8f6fb 58%,#f2f6fb 100%);
+  box-shadow:0 12px 34px #172b5210;text-align:center;position:relative;overflow:hidden;
+}
+.owner-contact-panel:before{content:"";position:absolute;inset:0 12% auto;height:1px;background:linear-gradient(90deg,transparent,#c8a96d,transparent)}
+.owner-contact-heading{position:relative;z-index:1}
+.owner-contact-kicker{display:inline-block;color:#a17b43;font-size:10px;font-weight:900;letter-spacing:.5px}
+.owner-contact-heading h2{margin:4px 0 5px;color:#1c3155;font-size:21px;font-weight:900}
+.owner-contact-heading p{margin:0 auto;color:#68748a;font-size:12px;max-width:560px;line-height:1.9}
+.owner-trust-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:19px 0}
+.owner-trust-points>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border:1px solid #e8e4ec;border-radius:14px;background:#ffffffb8}
+.owner-trust-points>div>span{font-size:19px}
+.owner-trust-points b{font-size:11px;color:#263b5e}
+.owner-trust-points small{font-size:9px;color:#7a8495;line-height:1.6}
+.owner-contact-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:43px;padding:10px 22px;border:1px solid #168653;border-radius:13px;background:linear-gradient(120deg,#1b9a62,#087044);color:#fff;text-decoration:none;font-size:12px;font-weight:900;box-shadow:0 6px 16px #08704428;transition:transform .2s,box-shadow .2s}
+.owner-contact-button:hover{transform:translateY(-2px);box-shadow:0 9px 20px #08704438}
+.owner-contact-button span:last-child{font-size:17px}
+.official-footer{padding:14px 12px 18px;gap:2px}
+.official-footer>b{font-size:13px;color:#263b5e}
+.official-footer>span{margin-top:0;color:#9b7a49;font-size:10px;font-weight:800;letter-spacing:.4px}
+.official-footer>small{font-size:9px}
+@media(max-width:700px){
+ .owner-contact-panel{margin:18px 10px 8px;padding:18px 12px 15px;border-radius:17px}
+ .owner-contact-heading h2{font-size:17px}
+ .owner-contact-heading p{font-size:10px}
+ .owner-trust-points{gap:6px;margin:14px 0}
+ .owner-trust-points>div{padding:9px 4px;border-radius:11px}
+ .owner-trust-points b{font-size:9px}
+ .owner-trust-points small{font-size:8px}
+ .owner-contact-button{width:100%;min-height:41px;font-size:11px}
+}
