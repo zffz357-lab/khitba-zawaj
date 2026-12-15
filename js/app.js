@@ -1125,6 +1125,55 @@ function updateContactFields() {
     publicHint.textContent = 'هذا الرقم رح يظهر ضمن بطاقة طلب الزواج.';
   }
 }
+async function hasActiveMaleVipPosting() {
+  if (!marriageUser || marriageMember?.gender !== 'male') return false;
+  const now = new Date().toISOString();
+  const {data,error} = await marriageDB.from('marriage_vip_subscriptions')
+    .select('id')
+    .eq('user_id',marriageUser.id)
+    .eq('audience','male')
+    .eq('active',true)
+    .in('payment_status',['paid','waived'])
+    .lte('starts_at',now)
+    .gt('ends_at',now)
+    .limit(1);
+  if (error) {
+    console.warn('تعذر التحقق من اشتراك VIP؛ سيتم اعتماد القسم العادي:',error.message);
+    return false;
+  }
+  return !!data?.length;
+}
+
+async function configureRequestTypeControl() {
+  const label=document.getElementById('requestTypeLabel');
+  const select=document.querySelector('#marriageRequestForm [name="request_type"]');
+  const hint=document.getElementById('requestTypeHint');
+  if (!label || !select || !hint || !marriageMember) return;
+  label.hidden=false;
+  select.disabled=true;
+  select.value='عادي';
+  hint.hidden=false;
+  hint.textContent='جارٍ تحديد قسم نشر طلبك...';
+
+  if (marriageMember.gender === 'female') {
+    select.value='VIP';
+    label.hidden=true;
+    hint.textContent='طلبكِ سينتقل تلقائياً إلى قسم النساء VIP.';
+    return;
+  }
+
+  const activeVip=await hasActiveMaleVipPosting();
+  if (activeVip) {
+    label.hidden=false;
+    select.disabled=false;
+    hint.textContent='اشتراك VIP فعّال: يمكنك اختيار نشر طلبك في VIP أو القسم العادي.';
+  } else {
+    label.hidden=true;
+    select.value='عادي';
+    hint.textContent='سيُنشر طلبك تلقائياً ضمن الطلبات العادية. اختيار VIP متاح عند تفعيل باقة VIP.';
+  }
+}
+
 async function submitMarriageRequest(event) {
   event.preventDefault();
   if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
