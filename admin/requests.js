@@ -202,13 +202,15 @@
         '<p>البنر: '+(x.banner_enabled?'مفعّل':'متوقف')+' · '+(x.banner_mode==='static'?'ثابت':x.banner_mode==='carousel'?'متحرك':'بدون')+' · الأولوية: '+Number(x.banner_priority||0)+'</p>'+
         '<p>انتهاء التثبيت: '+(x.banner_until?new Date(x.banner_until).toLocaleString('ar'):'غير محدد')+'</p>'+
         '<span>♡ '+x._likes+' إعجاب</span> · <span>مشاهدات: '+x._views+'</span>'+
-        '<div><button class="purple" data-edit="'+x.id+'">تعديل</button>'+
+        '<div><button class="dark" data-private-contact="'+x.id+'">رقم الاتصال السري</button>'+
+        '<button class="purple" data-edit="'+x.id+'">تعديل</button>'+
         (x.gender==='male' ? '<button class="'+(x.request_type==='VIP'?'green':'purple')+'" data-type="'+x.id+'" data-next-type="'+(x.request_type==='VIP'?'عادي':'VIP')+'">'+(x.request_type==='VIP'?'إرجاع إلى عادي':'ترقية إلى VIP')+'</button>' : (x.request_type==='VIP'?'<span style="color:#b45b91;font-weight:bold">النساء VIP دائماً</span>':'<span style="color:#9673a8">طلب نسائي عادي — إضافة يدوية</span>'))+
         '<button class="'+(x.banner_enabled?'dark':'green')+'" data-banner="'+x.id+'">'+(x.banner_enabled?'إيقاف البنر':'تفعيل البنر')+'</button>'+
         '<button class="green" data-pub="'+x.id+'">'+(x.is_published?'إيقاف النشر':'نشر')+'</button>'+
         '<button class="purple" data-likes="'+x.id+'">معرفة أصحاب الإعجاب</button>'+
         '<button class="red" data-del="'+x.id+'">حذف</button></div></div>';
     }).join('') || 'لا توجد طلبات مطابقة.';
+    el('raList').querySelectorAll('[data-private-contact]').forEach(b=>b.onclick=()=>showPrivateContact(b.dataset.privateContact));
     el('raList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
     el('raList').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>changeType(b.dataset.type,b.dataset.nextType));
     el('raList').querySelectorAll('[data-banner]').forEach(b=>b.onclick=()=>toggleBanner(b.dataset.banner));
@@ -382,6 +384,15 @@
     const {error}=await db.from('marriage_requests').delete().eq('id',id);
     if(error)return alert(error.message);await load();
   }
+  async function showPrivateContact(id){
+    const box=el('raLikesBox');
+    box.textContent='جارٍ تحميل رقم الاتصال السري...';
+    const {data,error}=await db.rpc('marriage_admin_private_request_contact',{p_request_id:id});
+    if(error){box.textContent='تعذر عرض الرقم: '+error.message;return;}
+    box.innerHTML='<h3>رقم الاتصال السري</h3><p dir="ltr" style="font-size:20px;font-weight:bold">'+
+      (data?esc(data):'لم يضف صاحب الطلب رقم اتصال خاصاً.')+'</p>';
+  }
+
   async function showLikes(id){
     const box=el('raLikesBox');box.textContent='جارٍ تحميل الإعجابات...';
     const {data,error}=await db.rpc('marriage_request_like_details',{p_request_id:id});
