@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261215-28">
+<link rel="stylesheet" href="css/style.css?v=20261215-29">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -244,7 +244,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
     <div class="profile-avatar-title">اختر الرمز الشخصي</div>
     <div id="marriageAvatarChoices" class="marriage-avatar-grid"></div>
     <div id="marriageProfileMessage" class="notice">
-      هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. لا يظهر اسمك الحقيقي أو رقم هاتفك.
+      هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. يمكنك تغييره مرة كل 15 يوماً فقط. للتغيير قبل انتهاء المدة، تواصل مع الإدارة.
     </div>
     <button class="primary-btn full" type="submit">حفظ التعديلات</button>
   </form>
@@ -252,18 +252,18 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 
 <div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitMarriageRequest(event)">
 <button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol" aria-hidden="true"></div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
-<div class="form-grid">
+<div class="request-publish-identity"><b>اسم النشر:</b> <strong id="requestPublishNickname">الاسم المستعار من إعدادات حسابي</strong><small>سيظهر هذا الاسم على بطاقة طلبك. تغييره مسموح مرة كل 15 يوماً فقط؛ وللتغيير قبل انتهاء المدة راجع الإدارة.</small></div><div class="form-grid">
 <label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
 <label>الحالة الاجتماعية<select name="marital_status" required><option value="">اختر حالتك الاجتماعية</option></select></label>
 <div class="full-field preference-field"><b class="preference-heading">الحالة الاجتماعية التي تناسبك في الشريك</b><div id="partnerStatusChoices" class="preference-chips"></div><small>يمكنك اختيار أكثر من حالة، أو اختيار «لا يهمني».</small></div>
 <div class="full-field" id="requestPolygamyField" hidden><label>هل تقبلين الزواج برجل متزوج (زوجة ثانية)؟<select name="accepts_polygamy" id="requestPolygamy"><option value="">اختاري نعم أو لا</option><option value="true">نعم، أقبل</option><option value="false">لا أقبل</option></select></label></div>
-<label>العمر<input name="age" type="number" min="18" max="90" required></label>
+<label>المستوى الدراسي<select name="education_level" id="requestEducation"><option value="">اختياري — لم أحدد</option><option value="primary">ابتدائي</option><option value="preparatory">إعدادي</option><option value="secondary">ثانوي</option><option value="university">جامعي</option></select></label><label id="educationSpecialtyField" hidden>الاختصاص الجامعي (اختياري)<input name="education_specialty" maxlength="100" placeholder="مثلاً: هندسة معلوماتية"></label><label>العمر<input name="age" type="number" min="18" max="90" required></label>
 <label>المهنة<input name="job" required placeholder="المهنة"></label>
 <label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
 <label>الطائفة<select name="religion"><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
 <label>الطائفة المطلوبة<select name="preferred_religion"><option>جميع الطوائف</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
 <label>العمر المطلوب من / إلى<div class="age-range"><input name="age_from" type="number" min="18" placeholder="من"><input name="age_to" type="number" min="18" placeholder="إلى"></div></label>
-<label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
+<div class="full-field hobby-field"><b>هواياتي واهتماماتي (اختياري · حتى 5)</b><button type="button" onclick="toggleHobbyPicker('requestHobbies')">اختيار الهوايات ＋</button><div id="requestHobbies" class="hobby-chip-grid" hidden></div><small id="requestHobbiesCount">لم يتم اختيار أي هاشتاغ</small></div><div class="full-field hobby-field"><b>هوايات أحب وجودها عند الشريك (اختياري · حتى 5)</b><button type="button" onclick="toggleHobbyPicker('requestPreferredHobbies')">اختيار الهوايات ＋</button><div id="requestPreferredHobbies" class="hobby-chip-grid" hidden></div><small id="requestPreferredHobbiesCount">لم يتم اختيار أي هاشتاغ</small></div><div class="full-field request-photo-field"><label>صورة شخصية للبطاقة (اختياري)<input type="file" id="requestPhoto" name="request_photo" accept="image/jpeg,image/png,image/webp"></label><small>ستظهر الصورة على واجهة البطاقة، ويمكنك تركها فارغة. الحد الأقصى 5 ميغابايت.</small><div id="requestPhotoPreview" hidden></div><input type="hidden" name="request_photo_url" id="requestPhotoUrl"></div><label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
 <label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
 <label>طريقة التواصل<select name="contact" id="requestContactMethod" onchange="updateContactFields()"><option value="direct" selected>الاتصال المباشر</option><option value="guardian">التواصل مع ولي الأمر</option><option value="admin">عن طريق إدارة التطبيق</option></select></label>
 <div class="full-field" id="privateContactField"><label>رقم موبايلك<input name="private_contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" minlength="7" maxlength="30" placeholder="09XXXXXXXX"><small>رقمك سري، ما بيشوفه إلا مدير التطبيق، وهو بيتواصل معك.</small></label></div>
@@ -317,7 +317,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-12"></script>
+<script src="js/app.js?v=20261215-29"></script>
 <script src="js/support-center.js?v=20261215-2"></script>
 <script src="js/card-preview.js?v=20261215-1"></script>
 <script src="js/account-center.js?v=20261209-4"></script>

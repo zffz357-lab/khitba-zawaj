@@ -466,7 +466,7 @@ let marriageProfile = null;
 async function loadMarriageProfile() {
   if (!marriageDB || !marriageUser) return;
   const {data,error} = await marriageDB.from('marriage_member_profiles')
-    .select('nickname,avatar')
+    .select('nickname,avatar,nickname_changed_at')
     .eq('user_id',marriageUser.id)
     .maybeSingle();
   if (error) {
@@ -501,8 +501,11 @@ async function openMarriageProfile() {
   `).join('');
 
   const message = document.getElementById('marriageProfileMessage');
-  message.textContent = 'هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. لا يظهر اسمك الحقيقي أو رقم هاتفك.';
-  message.className = 'notice';
+  const changedAt=marriageProfile?.nickname_changed_at ? new Date(marriageProfile.nickname_changed_at).getTime() : 0;
+  const remaining=changedAt ? Math.max(0,15*86400000-(Date.now()-changedAt)) : 0;
+  form.elements.nickname.disabled=remaining>0;
+  message.textContent=remaining>0?'اسمك مثبت. يمكنك تغييره بعد '+Math.ceil(remaining/86400000)+' يوم. للتغيير الآن راجع الإدارة.':'هذا الاسم سيظهر على بطاقة طلبك. تغييره مسموح مرة كل 15 يوماً.';
+  message.className='notice';
   document.getElementById('marriageProfileModal').classList.add('show');
 }
 
@@ -532,7 +535,7 @@ async function saveMarriageProfile(event) {
 
   const {error} = await marriageDB.from('marriage_member_profiles').upsert({
     user_id: marriageUser.id,
-    nickname,
+    nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,
     avatar,
     updated_at: new Date().toISOString()
   }, {onConflict:'user_id'});
@@ -547,7 +550,7 @@ async function saveMarriageProfile(event) {
     return;
   }
 
-  marriageProfile = {nickname,avatar};
+  marriageProfile = {...(marriageProfile||{}),nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,avatar};
   message.textContent = 'تم حفظ اسمك المستعار والرمز بنجاح.';
   message.className = 'notice profile-success';
   setTimeout(() => closeModal('marriageProfileModal'), 900);
@@ -592,6 +595,8 @@ function openModal(id) {
     return;
   }
   if (id === 'requestModal' && marriageMember) {
+    void loadMarriageProfile().then(()=>{const n=document.getElementById('requestPublishNickname');if(n)n.textContent=marriageProfile?.nickname||'ثبّت اسمك من إعدادات حسابي';});
+    setupMarriageRequestExtras();
     configureMaritalFields();
     const gender = document.querySelector('#marriageRequestForm [name="gender"]');
     if (gender) {
@@ -655,6 +660,13 @@ function categoryConfig(category) {
   return {gender:'male',type:'عادي',title:'طلبات الزواج العادية'};
 }
 
+const marriageHobbyList=['كرة القدم','التنس','كرة السلة','الرياضة','المشي','الركض','السباحة','ركوب الدراجة','الرحلات','السفر','التخييم','الطبخ','الخبز والحلويات','القهوة','القراءة','قراءة القصص','الشعر','الكتابة','الرسم','التصوير','الموسيقى','العزف','الغناء','مشاهدة الأفلام','المسلسلات','الألعاب الإلكترونية','ألعاب النادي','الألعاب الجماعية','البستنة','الحيوانات الأليفة','الأعمال التطوعية','التسوق','الاسترخاء','التأمل','تعلم اللغات','التاريخ','التكنولوجيا','الأعمال اليدوية'];
+const marriagePreferredHobbies=['القراءة','قراءة القصص والروايات','مشاهدة الأفلام','مشاهدة المسلسلات','الطبخ','السفر','الرحلات','المشي','الركض','السباحة','كرة القدم','التنس','الرياضة','الألعاب الإلكترونية','ألعاب النادي','الموسيقى','العزف','الرسم','التصوير','الشعر','الكتابة','البستنة','الأعمال التطوعية','الاسترخاء','التأمل','تعلم اللغات','الحيوانات الأليفة','القهوة','الاهتمام بالصحة','التخييم','ركوب الدراجة','الرقص','التسوق','التاريخ','التكنولوجيا'];
+function toggleHobbyPicker(id){const e=document.getElementById(id);if(e)e.hidden=!e.hidden;}
+function renderHobbyPicker(id,items){const box=document.getElementById(id);if(!box||box.dataset.ready)return;box.innerHTML=items.map(v=>'<label class="hobby-chip"><input type="checkbox" name="'+id+'" value="'+v+'"><span>#'+v+'</span></label>').join('');box.dataset.ready='1';}
+function setupMarriageRequestExtras(){renderHobbyPicker('requestHobbies',marriageHobbyList);renderHobbyPicker('requestPreferredHobbies',marriagePreferredHobbies);}
+document.addEventListener('change',e=>{if(e.target.matches('.hobby-chip input')){const group=e.target.closest('.hobby-chip-grid');if(group.querySelectorAll('input:checked').length>5){e.target.checked=false;alert('يمكن اختيار خمس هوايات كحد أقصى.');}const count=document.getElementById(group.id+'Count');if(count)count.textContent=group.querySelectorAll('input:checked').length+' من 5';}if(e.target.id==='requestEducation'){const f=document.getElementById('educationSpecialtyField');if(f)f.hidden=e.target.value!=='university';}if(e.target.id==='requestPhoto'){const file=e.target.files&&e.target.files[0],box=document.getElementById('requestPhotoPreview');if(!box)return;box.replaceChildren();if(!file){box.hidden=true;return;}const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='معاينة الصورة';img.style='width:110px;height:110px;object-fit:cover;border-radius:16px';box.append(img);box.hidden=false;}});
+
 function visitorToken() {
   const key = '5edma_marriage_visitor';
   let token = localStorage.getItem(key);
@@ -677,7 +689,7 @@ async function loadFeed(category) {
   box.innerHTML = '<div class="notice">جارٍ تحميل الطلبات...</div>';
 
   const fields = [
-    'id','member_id','gender','age','job','city','religion',
+    'id','member_id','gender','age','job','city','religion','hobbies','preferred_hobbies','education_level','education_specialty','request_photo_url',
     'preferred_religion','age_from','age_to','about','partner','marital_status',
     'preferred_partner_statuses','accepts_polygamy','contact_method','contact_phone','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
@@ -775,13 +787,13 @@ async function renderRequestCard(r) {
   const displayName = publicProfile?.nickname
     ? escapeHTML(publicProfile.nickname)
     : (r.gender === 'female' ? 'عضوة' : 'عضو');
-  const displayAvatar = publicProfile?.avatar ||
-    (r.gender === 'female' ? '♀' : '♂');
+  const displayAvatar = publicProfile?.avatar || (r.gender === 'female' ? '♀' : '♂');
+  const avatarMarkup=r.request_photo_url ? '<img class="offer-photo" src="'+escapeHTML(r.request_photo_url)+'" alt="الصورة الشخصية" loading="lazy">' : '<div class="avatar">'+displayAvatar+'</div>';
 
   return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
     data-age="${r.age}" data-job="${escapeHTML(r.job||'')}">
     <div class="offer-top">
-      <div class="avatar">${displayAvatar}</div>
+      ${avatarMarkup}
       <div class="offer-info">
         <span class="offer-kind">${vip?'✦ عرض VIP':'طلب زواج عادي'}</span>
         <h3>${displayName} · ${r.age} سنة</h3>
@@ -790,7 +802,7 @@ async function renderRequestCard(r) {
       ${renderAdminBadges(r)}
     </div>
     <div class="offer-details offer-preview">
-      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div>
+      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div><div class="request-card-tags">${(r.hobbies||[]).slice(0,5).map(v=>"<span>#"+escapeHTML(v)+"</span>").join("")}</div>
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
@@ -839,6 +851,7 @@ function openRequestDetails(id) {
       <h2>${r.gender === 'female' ? 'طلب تعارف جاد' : 'طلب زواج جاد'}</h2>
       <p class="details-subtitle">معلومات الطلب المنشور والمعتمد من إدارة خدمة</p>
 
+      ${r.request_photo_url ? '<img class="details-request-photo" src="'+escapeHTML(r.request_photo_url)+'" alt="صورة صاحب الطلب">' : ''}
       <div class="details-profile-head">
         <div class="details-avatar">${r.gender === 'female' ? '♀' : '♂'}</div>
         <div>
@@ -854,6 +867,8 @@ function openRequestDetails(id) {
         ${row('العمر', `${r.age} سنة`)}
         ${row('المدينة', r.city)}
         ${row('المهنة', r.job)}
+        ${row('المستوى الدراسي', ({primary:'ابتدائي',preparatory:'إعدادي',secondary:'ثانوي',university:'جامعي'})[r.education_level]||'')}
+        ${row('الاختصاص الجامعي',r.education_specialty)}
         ${row('الوضع المادي', r.financial_level)}
         ${row('الطائفة', r.religion)}
       </div>
@@ -862,6 +877,8 @@ function openRequestDetails(id) {
         <h3>مواصفات الشريك المطلوب</h3>
         ${row('الطائفة المطلوبة', r.preferred_religion)}
         ${row('العمر المطلوب', ageRange)}
+        ${row('هوايات صاحب الطلب',(r.hobbies||[]).join('، '))}
+        ${row('هوايات يفضلها في الشريك',(r.preferred_hobbies||[]).join('، '))}
         ${row('الحالة الاجتماعية المطلوبة', (r.preferred_partner_statuses||[]).map(v=>({any:'لا يهمني',single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'}[v]||v)).join('، '))}
         ${r.gender==='female' ? row('قبول التعدد',r.accepts_polygamy===true?'نعم، أقبل الزواج برجل متزوج':'لا أقبل التعدد') : ''}
         <div class="details-paragraph">
@@ -1219,19 +1236,24 @@ async function submitMarriageRequest(event) {
   }
 
   const form = event.target;
+  if(!marriageProfile) await loadMarriageProfile();
   const messageBox = document.getElementById('marriageRequestMessage');
   const button = form.querySelector('[type="submit"]');
   const values = Object.fromEntries(new FormData(form).entries());
+  const hobbies=Array.from(form.querySelectorAll('[name="requestHobbies"]:checked')).map(x=>x.value);
+  const preferredHobbies=Array.from(form.querySelectorAll('[name="requestPreferredHobbies"]:checked')).map(x=>x.value);
+  if(hobbies.length>5||preferredHobbies.length>5){showMessage('يمكن اختيار خمس هوايات كحد أقصى في كل مجموعة.',true);return;}
+  if(!marriageProfile?.nickname){showMessage('ثبّت اسمك المستعار أولاً من إعدادات حسابي.',true);return;}
   const age = Number(values.age);
   const ageFrom = values.age_from ? Number(values.age_from) : null;
   const ageTo = values.age_to ? Number(values.age_to) : null;
   const selectedGender = values.gender === 'رجل' ? 'male' : values.gender === 'امرأة' ? 'female' : '';
 
-  const showMessage = (message, error=false) => {
-    messageBox.hidden = false;
-    messageBox.textContent = message;
-    messageBox.className = error ? 'notice profile-error' : 'notice profile-success';
-  };
+  function showMessage(message,error=false){
+    messageBox.hidden=false;
+    messageBox.textContent=message;
+    messageBox.className=error?'notice profile-error':'notice profile-success';
+  }
 
   if (selectedGender !== marriageMember.gender) {
     showMessage('الجنس في الطلب يجب أن يطابق جنس حسابك المسجل.', true);
@@ -1266,6 +1288,9 @@ async function submitMarriageRequest(event) {
     return;
   }
 
+  const photoFile=form.elements.request_photo?.files?.[0];
+  if(photoFile){if(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>5*1024*1024){showMessage('الصورة يجب أن تكون JPG أو PNG أو WebP وألا يتجاوز حجمها 5 ميغابايت.',true);return;}const ext=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';const path=marriageUser.id+'/request-'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await marriageDB.storage.from('marriage-request-photos').upload(path,photoFile,{contentType:photoFile.type,upsert:false});if(uploadError){showMessage('تعذر رفع الصورة: '+uploadError.message,true);return;}values.request_photo_url=marriageDB.storage.from('marriage-request-photos').getPublicUrl(path).data.publicUrl;}
+  
   const activeMaleVip = marriageMember.gender === 'male' ? await hasActiveMaleVipPosting() : false;
   const payload = {
     member_id: marriageUser.id,
@@ -1282,6 +1307,10 @@ async function submitMarriageRequest(event) {
     marital_status: maritalStatus,
     preferred_partner_statuses: preferredStatuses,
     accepts_polygamy: acceptsPolygamy,
+    hobbies,preferred_hobbies:preferredHobbies,
+    education_level:values.education_level||null,
+    education_specialty:values.education_level==='university'?(values.education_specialty||'').trim()||null:null,
+    request_photo_url:values.request_photo_url||null,
     contact_method: contactMethod === 'guardian' ? 'التواصل مع ولي الأمر' : contactMethod === 'direct' ? 'الاتصال المباشر' : 'عن طريق إدارة التطبيق',
     contact_phone: contactMethod === 'admin' ? null : chosenPhone,
     request_type: marriageMember.gender === 'female' ? 'VIP' :
