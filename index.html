@@ -254,6 +254,9 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol" aria-hidden="true"></div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
 <div class="form-grid">
 <label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
+<label>الحالة الاجتماعية<select name="marital_status" required><option value="">اختر حالتك الاجتماعية</option></select></label>
+<div class="full-field preference-field"><b class="preference-heading">الحالة الاجتماعية التي تناسبك في الشريك</b><div id="partnerStatusChoices" class="preference-chips"></div><small>يمكنك اختيار أكثر من حالة، أو اختيار «لا يهمني».</small></div>
+<div class="full-field" id="requestPolygamyField" hidden><label>هل تقبلين الزواج برجل متزوج (زوجة ثانية)؟<select name="accepts_polygamy" id="requestPolygamy"><option value="">اختاري نعم أو لا</option><option value="true">نعم، أقبل</option><option value="false">لا أقبل</option></select></label></div>
 <label>العمر<input name="age" type="number" min="18" max="90" required></label>
 <label>المهنة<input name="job" required placeholder="المهنة"></label>
 <label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
@@ -314,8 +317,8 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-11"></script>
-<script src="js/support-center.js?v=20261215-1"></script>
+<script src="js/app.js?v=20261215-12"></script>
+<script src="js/support-center.js?v=20261215-2"></script>
 <script src="js/card-preview.js?v=20261215-1"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
