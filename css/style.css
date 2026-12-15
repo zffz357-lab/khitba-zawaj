@@ -2281,3 +2281,30 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .marital-tags{margin-bottom:7px}
 #requestPolygamyField{grid-column:1/-1}
 #requestPolygamyField select{width:100%}
+
+.request-publisher-name{margin:14px 0 18px;padding:14px 16px;border:1px solid #d6bd82;border-radius:16px;background:linear-gradient(120deg,#13294d,#263f68 55%,#172b52);color:#fff;box-shadow:0 10px 28px #172b5220;position:relative;overflow:hidden}
+.request-publisher-name:after{content:"";position:absolute;top:-80%;left:-30%;width:35%;height:260%;transform:rotate(25deg);background:linear-gradient(90deg,transparent,#ffffff30,transparent);animation:requestNameShine 5s ease-in-out infinite}
+@keyframes requestNameShine{0%,55%{left:-40%}100%{left:130%}}
+.request-publisher-name span,.request-publisher-name small{display:block;color:#e8d6a8;font-size:12px}
+.request-publisher-name strong{display:block;font-size:18px;margin:4px 0;color:#fff}
+.request-publisher-name small{color:#dce5f2}
+.nickname-cooldown-note{font-size:12px;line-height:1.8}
+.hobby-picker-field{padding:13px;border:1px solid #e5d9c1;border-radius:15px;background:linear-gradient(145deg,#fff,#fbf8f1)}
+.hobby-picker-field>b,.hobby-picker-field>small{display:block}
+.hobby-picker-field>small{color:#788092;font-size:12px;margin:4px 0 10px}
+.hobby-chip-grid{display:flex;flex-wrap:wrap;gap:7px;max-height:220px;overflow:auto;padding:4px}
+.hobby-chip{position:relative;cursor:pointer}
+.hobby-chip input{position:absolute;opacity:0;pointer-events:none}
+.hobby-chip span{display:block;border:1px solid #d9deea;border-radius:30px;padding:7px 11px;font-size:12px;color:#34425a;background:#fff;transition:.2s}
+.hobby-chip input:checked+span{background:linear-gradient(120deg,#18345e,#31537e);border-color:#d6bd82;color:#fff;box-shadow:0 4px 12px #172b5230}
+.hobby-chip input:disabled+span{opacity:.4;cursor:not-allowed}
+.hobby-count{text-align:left;font-size:11px;color:#9b7a3e;margin-top:5px}
+.request-photo-field{display:block;padding:13px;border:1px dashed #c9b47e;border-radius:14px;background:#fffdf8}
+.request-photo-field small{display:block;color:#7a8495;font-size:12px;margin-top:4px}
+.request-photo-preview{margin-top:10px}
+.request-photo-preview img{width:94px;height:112px;object-fit:cover;border-radius:13px;border:2px solid #d7bd7c}
+.request-card-photo{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.details-photo{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.request-hobby-tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.request-hobby-tag{display:inline-flex;padding:4px 8px;border-radius:20px;background:#eef2f8;color:#324966;font-size:11px;border:1px solid #d9e1ec}
+.request-hobby-tag.wanted{background:#fff8e9;border-color:#ead7a9;color:#85652b}
