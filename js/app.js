@@ -466,7 +466,7 @@ let marriageProfile = null;
 async function loadMarriageProfile() {
   if (!marriageDB || !marriageUser) return;
   const {data,error} = await marriageDB.from('marriage_member_profiles')
-    .select('nickname,avatar')
+    .select('nickname,avatar,nickname_changed_at')
     .eq('user_id',marriageUser.id)
     .maybeSingle();
   if (error) {
@@ -677,7 +677,7 @@ async function loadFeed(category) {
   box.innerHTML = '<div class="notice">جارٍ تحميل الطلبات...</div>';
 
   const fields = [
-    'id','member_id','gender','age','job','city','religion',
+    'id','member_id','gender','age','job','city','religion','hobbies','preferred_hobbies','education_level','education_specialty','request_photo_url',
     'preferred_religion','age_from','age_to','about','partner','marital_status',
     'preferred_partner_statuses','accepts_polygamy','contact_method','contact_phone','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
@@ -854,6 +854,8 @@ function openRequestDetails(id) {
         ${row('العمر', `${r.age} سنة`)}
         ${row('المدينة', r.city)}
         ${row('المهنة', r.job)}
+        ${row('المستوى الدراسي', ({primary:'ابتدائي',preparatory:'إعدادي',secondary:'ثانوي',university:'جامعي'})[r.education_level]||'')}
+        ${row('الاختصاص الجامعي',r.education_specialty)}
         ${row('الوضع المادي', r.financial_level)}
         ${row('الطائفة', r.religion)}
       </div>
@@ -862,6 +864,8 @@ function openRequestDetails(id) {
         <h3>مواصفات الشريك المطلوب</h3>
         ${row('الطائفة المطلوبة', r.preferred_religion)}
         ${row('العمر المطلوب', ageRange)}
+        ${row('هوايات صاحب الطلب',(r.hobbies||[]).join('، '))}
+        ${row('هوايات يفضلها في الشريك',(r.preferred_hobbies||[]).join('، '))}
         ${row('الحالة الاجتماعية المطلوبة', (r.preferred_partner_statuses||[]).map(v=>({any:'لا يهمني',single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'}[v]||v)).join('، '))}
         ${r.gender==='female' ? row('قبول التعدد',r.accepts_polygamy===true?'نعم، أقبل الزواج برجل متزوج':'لا أقبل التعدد') : ''}
         <div class="details-paragraph">
@@ -1222,6 +1226,10 @@ async function submitMarriageRequest(event) {
   const messageBox = document.getElementById('marriageRequestMessage');
   const button = form.querySelector('[type="submit"]');
   const values = Object.fromEntries(new FormData(form).entries());
+  const hobbies=Array.from(form.querySelectorAll('[name="requestHobbies"]:checked')).map(x=>x.value);
+  const preferredHobbies=Array.from(form.querySelectorAll('[name="requestPreferredHobbies"]:checked')).map(x=>x.value);
+  if(hobbies.length>5||preferredHobbies.length>5){showMessage('يمكن اختيار خمس هوايات كحد أقصى في كل مجموعة.',true);return;}
+  if(!marriageProfile?.nickname){showMessage('ثبّت اسمك المستعار أولاً من إعدادات حسابي.',true);return;}
   const age = Number(values.age);
   const ageFrom = values.age_from ? Number(values.age_from) : null;
   const ageTo = values.age_to ? Number(values.age_to) : null;
@@ -1284,6 +1292,10 @@ async function submitMarriageRequest(event) {
     marital_status: maritalStatus,
     preferred_partner_statuses: preferredStatuses,
     accepts_polygamy: acceptsPolygamy,
+    hobbies,preferred_hobbies:preferredHobbies,
+    education_level:values.education_level||null,
+    education_specialty:values.education_level==='university'?(values.education_specialty||'').trim()||null:null,
+    request_photo_url:values.request_photo_url||null,
     contact_method: contactMethod === 'guardian' ? 'التواصل مع ولي الأمر' : contactMethod === 'direct' ? 'الاتصال المباشر' : 'عن طريق إدارة التطبيق',
     contact_phone: contactMethod === 'admin' ? null : chosenPhone,
     request_type: marriageMember.gender === 'female' ? 'VIP' :
