@@ -52,7 +52,7 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <section id="dashboard" class="hidden">
 <div class="panel">
 <div class="row" style="align-items:center">
-<div><h2 style="margin:0">إدارة القسم</h2><span class="muted">لوحة مستقلة عن الإدارة العامة</span></div>
+<div><h2 style="margin:0">إدارة القسم</h2><span class="muted">إدارة متكاملة متصلة مباشرة بتطبيق خطبة وزواج</span></div>
 <div style="text-align:left"><button class="black" onclick="logout()">تسجيل الخروج</button></div>
 </div>
 </div>
@@ -238,7 +238,7 @@ function renderMembers(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function setStatus(id,status){
- const {error}=await db.from('marriage_members').update({status}).eq('user_id',id);
+ const {error}=await db.from('marriage_members').update({status,reviewed_at:new Date().toISOString()}).eq('user_id',id);
  if(error)return alert('تعذر تعديل الحالة: '+error.message);
  await loadMembers();
 }
