@@ -2260,3 +2260,5 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .demo-preview-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #requestDetailsModal .demo-details-note{width:min(100% - 30px,680px);margin:14px auto 0;padding:10px 13px;border-radius:12px;background:#fff5df;color:#805d20;font-size:11px;text-align:center}
 @media(max-width:700px){.demo-preview-grid{grid-template-columns:1fr}}
+
+#requestDetailsModal .details-back-button.marriage-universal-back{position:static!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;float:none!important;min-width:0;height:auto;margin:0!important;padding:8px 13px!important;box-shadow:none!important}
