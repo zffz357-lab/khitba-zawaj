@@ -660,7 +660,7 @@ async function loadFeed(category) {
   const fields = [
     'id','member_id','gender','age','job','city','religion',
     'preferred_religion','age_from','age_to','about','partner',
-    'contact_method','financial_level','request_type','admin_badge',
+    'contact_method','contact_phone','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
     'banner_until','starts_at','ends_at','created_at'
   ].join(',');
@@ -844,10 +844,15 @@ function openRequestDetails(id) {
       </div>
 
       <div class="details-privacy">
-        🔒 الاسم الحقيقي ورقم الهاتف غير معروضين حفاظاً على الخصوصية.
-        ${r.contact_method ? `<p>طريقة التواصل المحددة: ${escapeHTML(r.contact_method)}</p>` : ''}
+        🔒 الاسم الحقيقي لا يظهر ضمن بيانات الطلب.
+        ${r.contact_method ? `<p>طريقة التواصل: ${escapeHTML(r.contact_method)}</p>` : ''}
       </div>
-      
+      ${(() => {
+        const digits = String(r.contact_phone || '').replace(/\\D/g, '').replace(/^00/, '');
+        return digits.length >= 7 ? '<div class="public-contact-actions">' +
+          '<a class="primary-btn" href="https://wa.me/' + digits + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
+          '<a class="primary-btn" href="tel:+' + digits + '">اتصال</a></div>' : '';
+      })()}
     </article>
   `;
 
@@ -1038,6 +1043,22 @@ async function openMyRequests() {
   }).join('');
 }
 
+function updateContactFields() {
+  const form = document.getElementById('marriageRequestForm');
+  if (!form) return;
+  const method = form.elements.contact?.value || 'admin';
+  const privateBox = document.getElementById('privateContactField');
+  const publicBox = document.getElementById('publicContactField');
+  const privateInput = form.elements.private_contact_phone;
+  const publicInput = form.elements.contact_phone;
+  const publicLabel = document.getElementById('publicContactLabel');
+  const isAdmin = method === 'admin';
+  if (privateBox) privateBox.hidden = !isAdmin;
+  if (publicBox) publicBox.hidden = isAdmin;
+  if (privateInput) privateInput.required = isAdmin;
+  if (publicInput) publicInput.required = !isAdmin;
+  if (publicLabel) publicLabel.firstChild.textContent = method === 'guardian' ? 'رقم هاتف ولي الأمر' : 'رقم الهاتف للتواصل المباشر';
+}
 async function submitMarriageRequest(event) {
   event.preventDefault();
   if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
@@ -1075,6 +1096,13 @@ async function submitMarriageRequest(event) {
     showMessage('تحقق من مجال العمر المطلوب؛ يجب أن يكون منطقياً وبين 18 و90.', true);
     return;
   }
+  const contactMethod = values.contact || 'admin';
+  const chosenPhone = String(contactMethod === 'admin' ? values.private_contact_phone || '' : values.contact_phone || '').trim();
+  if (chosenPhone.replace(/\\D/g, '').length < 7) {
+    showMessage(contactMethod === 'admin' ? 'يرجى إدخال رقم هاتفك السري بشكل صحيح.' : contactMethod === 'guardian' ? 'يرجى إدخال رقم هاتف ولي الأمر بشكل صحيح.' : 'يرجى إدخال رقم هاتفك للتواصل المباشر بشكل صحيح.', true);
+    return;
+  }
+
   if (!values.job?.trim() || !values.city?.trim() ||
       !values.about?.trim() || !values.partner?.trim()) {
     showMessage('يرجى إكمال المهنة والمدينة والنبذة ومواصفات الشريك.', true);
@@ -1093,7 +1121,8 @@ async function submitMarriageRequest(event) {
     age_to: ageTo,
     about: values.about.trim(),
     partner: values.partner.trim(),
-    contact_method: values.contact || 'عن طريق إدارة التطبيق',
+    contact_method: contactMethod === 'guardian' ? 'التواصل مع ولي الأمر' : contactMethod === 'direct' ? 'الاتصال المباشر' : 'عن طريق إدارة التطبيق',
+    contact_phone: contactMethod === 'admin' ? null : chosenPhone,
     request_type: values.request_type === 'VIP' ? 'VIP' : 'عادي',
     is_published: false,
     banner_enabled: false,
@@ -1107,13 +1136,15 @@ async function submitMarriageRequest(event) {
   try {
     const {data:createdRequest,error} = await marriageDB.from('marriage_requests').insert(payload).select('id').single();
     if (error) throw error;
-    const privatePhone = String(values.private_contact_phone || '').trim();
-    const {error:privateContactError} = await marriageDB.rpc('marriage_save_private_request_contact', {
-      p_request_id: createdRequest.id,
-      p_phone: privatePhone
-    });
-    if (privateContactError) throw new Error('تم إنشاء الطلب لكن تعذر حفظ رقم الاتصال السري: ' + privateContactError.message);
+    if (contactMethod === 'admin') {
+      const {error:privateContactError} = await marriageDB.rpc('marriage_save_private_request_contact', {
+        p_request_id: createdRequest.id,
+        p_phone: chosenPhone
+      });
+      if (privateContactError) throw new Error('تم إنشاء الطلب لكن تعذر حفظ رقم الاتصال السري: ' + privateContactError.message);
+    }
     form.reset();
+    updateContactFields();
     showMessage('تم حفظ طلبك بنجاح. أصبح الآن بانتظار مراجعة الإدارة، ولن يظهر للآخرين قبل الموافقة.');
     button.textContent = 'تم إرسال الطلب';
     setTimeout(() => {
