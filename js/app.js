@@ -1046,7 +1046,7 @@ async function openMyRequests() {
 
 function normalizeMarriageContactPhone(value) {
   let raw = String(value || '').trim();
-  let digits = raw.replace(/\\D/g, '');
+  let digits = raw.replace(/\D/g, '');
   if (digits.startsWith('00')) digits = digits.slice(2);
   if (!digits) return '';
   // Syrian numbers work whether the user enters +963, 00963, 09..., or 9...
