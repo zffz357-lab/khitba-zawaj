@@ -1796,3 +1796,72 @@ button:active,.owner-contact-button:active{transform:translateY(1px)}
   .primary-btn,.login-btn,.category,.offer-card,.steps article,
   .owner-trust-points>div{transition:none!important}
 }
+
+
+/* Premium oval top navigation with a quiet magical border glow */
+.topbar{
+  width:min(1160px,calc(100% - 28px));
+  height:74px;
+  margin:12px auto 0;
+  padding:0 25px;
+  border:1px solid #d5bd85;
+  border-radius:999px;
+  background:linear-gradient(112deg,#fffefa 0%,#f7f5fb 52%,#fff 100%);
+  box-shadow:0 7px 24px #172b5214,0 0 0 1px #ffffff inset;
+  isolation:isolate;
+  overflow:hidden;
+  animation:topbarAura 5.2s ease-in-out infinite;
+}
+.topbar:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(105deg,transparent 15%,#ffffff00 36%,#fff8dfb8 49%,#ffffff00 62%,transparent 82%);
+  background-size:230% 100%;
+  animation:topbarShimmer 7.5s ease-in-out infinite;
+}
+.topbar>*{position:relative;z-index:1}
+@keyframes topbarShimmer{
+  0%,52%{background-position:130% 0;opacity:.25}
+  72%{opacity:.9}
+  100%{background-position:-130% 0;opacity:.25}
+}
+@keyframes topbarAura{
+  0%,100%{box-shadow:0 7px 24px #172b5214,0 0 0 1px #ffffff inset,0 0 0 1px #d5bd8520}
+  50%{box-shadow:0 9px 29px #172b521c,0 0 15px #d9bd7952,0 0 0 1px #ffffff inset}
+}
+body.auth-state-pending .top-actions .login-btn,
+body.auth-state-pending .top-actions #marriageAccountMenuBtn{
+  visibility:hidden!important;
+}
+@media(max-width:700px){
+  .topbar{
+    width:calc(100% - 16px);
+    height:auto;
+    min-height:62px;
+    margin:8px auto 0;
+    padding:7px 11px;
+    gap:7px;
+    border-radius:999px;
+  }
+  .official-brand{gap:6px;min-width:0}
+  .official-brand .brand-icon{font-size:22px}
+  .official-brand-copy b{font-size:14px;white-space:nowrap}
+  .official-brand-copy small{font-size:9px;letter-spacing:.4px}
+  .top-actions{gap:5px;flex-shrink:0}
+  .top-actions button{font-size:10px;padding:7px 8px;white-space:nowrap}
+  .member-account-trigger{min-height:34px;padding:0 8px;gap:5px;font-size:10px}
+  .member-trigger-icon{width:21px;height:21px;font-size:14px}
+}
+@media(max-width:360px){
+  .topbar{padding-inline:8px;gap:4px}
+  .official-brand-copy b{font-size:12px}
+  .official-brand-copy small{font-size:8px}
+  .top-actions button{font-size:9px;padding:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .topbar,.topbar:before{animation:none!important}
+}
