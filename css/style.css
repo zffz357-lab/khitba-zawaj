@@ -2286,3 +2286,17 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 
 /* Weight and height details on request cards */
 .measure-tag{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid #d8c59e;border-radius:999px;background:linear-gradient(120deg,#fffaf0,#f5ecd9);color:#765b2d;font-size:9px;font-weight:900;}
+
+
+/* VIP women's cards shown to non-VIP members are safe teasers only. */
+.vip-teaser-card{border:1px solid rgba(201,164,91,.55);background:linear-gradient(145deg,#fffdf7,#f7f1e4);overflow:hidden}
+.vip-teaser-photo{width:76px;height:76px;flex:none;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(145deg,#e8e4ed,#d8d4e1);border:1px solid #d7cba9}
+.vip-teaser-photo.has-photo{background:linear-gradient(145deg,#c8c3d0,#e7d9c5)}
+.vip-teaser-blur{display:block;font-size:31px;filter:blur(5px);opacity:.72;user-select:none}
+.vip-teaser-photo small{font-size:8px;color:#675a46}
+.vip-teaser-card .offer-info h3{color:#6d4d20}
+.vip-teaser-locked{margin:10px 0;padding:10px 12px;border:1px dashed rgba(163,128,65,.45);border-radius:12px;background:#ffffff90;color:#80632d;font-size:11px;text-align:center}
+.vip-teaser-cta{width:100%;border:1px solid #c5a15b!important;background:linear-gradient(110deg,#213c61,#45678b)!important;color:#fff!important;box-shadow:0 8px 18px #1c355326}
+.vip-teaser-details .vip-teaser-photo-large{height:170px;margin:16px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:18px;background:linear-gradient(145deg,#e9e5ed,#d9d1c4);color:#6f5d3c}
+.vip-teaser-photo-large .vip-teaser-blur{font-size:64px;filter:blur(9px)}
+.vip-teaser-photo-large b{font-size:11px}
