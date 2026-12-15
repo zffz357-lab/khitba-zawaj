@@ -146,6 +146,7 @@ async function logout(){
 }
 async function loadAll(){
  await Promise.all([loadMembers(),loadPackages()]);
+ if (typeof window.loadSupportAdmin === 'function') await window.loadSupportAdmin();
 }
 async function loadMembers(){
  const [mr,pr,sr] = await Promise.all([
