@@ -294,6 +294,7 @@ async function submitAuth(event) {
 }
 
 function updateLoginButton() {
+  document.body.classList.remove('auth-state-pending');
   const loginBtn = document.querySelector('.login-btn');
   const addRequestBtn = document.querySelector('.top-actions > .ghost-btn');
   const approved = !!(marriageUser && marriageMember && marriageMember.status === 'approved');
@@ -1192,6 +1193,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
   const supabaseLibrary = await waitForMarriageSupabase();
   if (!supabaseLibrary) {
     authMessage('تعذر تحميل مكتبة الاتصال حالياً. يمكنك تصفح الموقع، وحاول تسجيل الدخول بعد التأكد من الإنترنت.');
+    const loginButton = document.querySelector('.top-actions .login-btn');
+    if (loginButton) loginButton.hidden = false;
+    document.body.classList.remove('auth-state-pending');
     return;
   }
 
@@ -1222,6 +1226,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     toggle.textContent = showing ? 'إظهار' : 'إخفاء';
   });
 
+  try {
   const {data} = await marriageDB.auth.getSession();
   if (data.session) {
     marriageUser = data.session.user;
@@ -1248,6 +1253,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
       };
       authMessage(messages[member.status] || 'حسابك غير مفعل.', true);
     }
+  }
+  } catch (error) {
+    console.warn('تعذر استعادة جلسة العضو:', error);
+    const loginButton = document.querySelector('.top-actions .login-btn');
+    if (loginButton) loginButton.hidden = false;
+  } finally {
+    document.body.classList.remove('auth-state-pending');
   }
 
   document.querySelectorAll('.modal-backdrop').forEach(modal=>{
