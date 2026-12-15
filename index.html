@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261215-23">
+<link rel="stylesheet" href="css/style.css?v=20261215-24">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -234,7 +234,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 </div>
 
 <div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitMarriageRequest(event)">
-<button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol">♡</div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
+<button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol" aria-hidden="true"></div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
 <div class="form-grid">
 <label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
 <label>العمر<input name="age" type="number" min="18" max="90" required></label>
@@ -269,9 +269,9 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-4"></script>
+<script src="js/app.js?v=20261215-5"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-6").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-7").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
