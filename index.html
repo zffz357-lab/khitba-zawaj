@@ -15,32 +15,42 @@
 </head>
 <body>
 
-<!-- Cinematic auto-play intro: self-running, no slide controls -->
+<!-- First-visit cinematic intro -->
 <style>
-#cinemaIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 70% 38%,#294777 0%,#142544 42%,#080f20 100%);color:#fff;display:grid;place-items:center;overflow:hidden;font-family:Tahoma,Arial,sans-serif;opacity:1;visibility:visible;transition:opacity 1s,visibility 1s}
+#cinemaIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 70% 38%,#294777 0%,#142544 42%,#080f20 100%);color:#fff;display:grid;place-items:center;overflow:hidden;font-family:Tahoma,Arial,sans-serif;opacity:1;visibility:visible;transition:opacity .7s,visibility .7s}
 #cinemaIntro.cinema-out{opacity:0;visibility:hidden;pointer-events:none}
-#cinemaIntro:before,#cinemaIntro:after{content:"";position:absolute;width:72vmin;height:72vmin;border:1px solid #d8bd8340;border-radius:50%;animation:cinemaOrbit 24s linear infinite}
+#cinemaIntro:before,#cinemaIntro:after{content:"";position:absolute;width:72vmin;height:72vmin;border:1px solid #d8bd8330;border-radius:50%;animation:cinemaOrbit 24s linear infinite}
 #cinemaIntro:after{width:95vmin;height:95vmin;border-color:#fff1;animation-direction:reverse}
 @keyframes cinemaOrbit{to{transform:rotate(360deg)}}
-.cinema-scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;opacity:0;transform:translateY(25px) scale(.98);transition:opacity 1s,transform 1.2s;pointer-events:none}
+.cinema-scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;opacity:0;transform:translateY(18px) scale(.985);transition:opacity .55s,transform .65s;pointer-events:none}
 .cinema-scene.is-active{opacity:1;transform:none}
-.cinema-kicker{color:#d8bd83;letter-spacing:2px;font-size:12px;font-weight:bold;margin-bottom:20px}
-.cinema-title{font-size:clamp(34px,7vw,76px);line-height:1.45;font-weight:900;max-width:900px}
+.cinema-kicker{color:#d8bd83;letter-spacing:2px;font-size:12px;font-weight:bold;margin-bottom:16px}
+.cinema-title{font-size:clamp(32px,7vw,72px);line-height:1.4;font-weight:900;max-width:900px}
 .cinema-title em{font-style:normal;color:#e5c994}
-.cinema-copy{font-size:clamp(14px,2vw,20px);line-height:2;color:#d9e0ed;max-width:650px;margin-top:18px}
-.cinema-emblem{font-size:clamp(76px,13vw,140px);margin-bottom:20px;filter:drop-shadow(0 10px 35px #d8bd8370);animation:cinemaFloat 4s ease-in-out infinite}
-@keyframes cinemaFloat{50%{transform:translateY(-12px) rotate(-7deg)}}
-.cinema-bottom{position:absolute;bottom:22px;left:22px;right:22px;display:flex;align-items:center;gap:14px;z-index:4}
+.cinema-copy{font-size:clamp(14px,2vw,19px);line-height:1.8;color:#d9e0ed;max-width:650px;margin-top:14px}
+.cinema-emblem{font-size:clamp(70px,12vw,126px);margin-bottom:16px;filter:drop-shadow(0 10px 30px #d8bd8370);animation:cinemaFloat 3s ease-in-out infinite}
+@keyframes cinemaFloat{50%{transform:translateY(-9px) rotate(-5deg)}}
+.cinema-bottom{position:absolute;bottom:20px;left:20px;right:20px;display:flex;align-items:center;gap:14px;z-index:4}
 #cinemaProgress{height:2px;background:#ffffff30;flex:1;overflow:hidden}
 #cinemaProgress span{display:block;width:0;height:100%;background:#d8bd83}
 #cinemaSkip{border:1px solid #ffffff55;background:#ffffff12;color:white;border-radius:30px;padding:8px 18px;font:inherit;cursor:pointer}
-#cinemaReplay{display:none;border:1px solid #d8bd83;background:#172b52;color:#fff;border-radius:30px;padding:8px 16px;cursor:pointer}
-#cinemaIntro.cinema-done #cinemaReplay{display:block}
 .cinema-brand{position:absolute;top:20px;right:24px;z-index:4;color:#fff;font-weight:bold}
 .cinema-brand small{display:block;color:#d8bd83;font-size:10px;font-weight:normal}
-@media(prefers-reduced-motion:reduce){#cinemaIntro:before,#cinemaIntro:after,.cinema-emblem{animation:none}.cinema-scene,#cinemaIntro{transition:none}}
+.cinema-clash{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:radial-gradient(circle,#253b60 0%,#0a1427 70%);animation:clashFade 1.55s ease forwards}
+.cinema-rings{position:relative;width:210px;height:150px}
+.cinema-ring{position:absolute;top:35px;width:94px;height:94px;border:9px solid #e4c27e;border-radius:50%;box-shadow:0 0 18px #e4c27e80,inset 0 0 12px #e4c27e60}
+.cinema-ring:after{content:"";position:absolute;width:19px;height:19px;top:-16px;left:28px;transform:rotate(45deg);background:linear-gradient(135deg,#fff8d8,#c99a45);border-radius:4px;box-shadow:0 0 16px #fff2a8}
+.cinema-ring:first-child{left:10px;animation:ringLeft 1.15s cubic-bezier(.2,.8,.2,1) forwards}
+.cinema-ring:last-child{right:10px;animation:ringRight 1.15s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes ringLeft{0%{transform:translateX(-85px) rotate(-28deg)}65%{transform:translateX(38px) rotate(8deg)}100%{transform:translateX(27px) rotate(0)}}
+@keyframes ringRight{0%{transform:translateX(85px) rotate(28deg)}65%{transform:translateX(-38px) rotate(-8deg)}100%{transform:translateX(-27px) rotate(0)}}
+.cinema-flash{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff8c8;box-shadow:0 0 18px 10px #ffe6a0,0 0 65px 30px #e7bd69;opacity:0;animation:flashHit .55s ease .82s forwards}
+@keyframes flashHit{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.7)}100%{opacity:0;transform:scale(5)}}
+@keyframes clashFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#cinemaIntro:before,#cinemaIntro:after,.cinema-emblem,.cinema-clash,.cinema-ring,.cinema-flash{animation:none}.cinema-scene,#cinemaIntro{transition:none}}
 </style>
-<div id="cinemaIntro" aria-label="العرض السينمائي لزواج بالحلال">
+<div id="cinemaIntro" aria-label="العرض التقديمي لزواج بالحلال">
+ <div class="cinema-clash" aria-hidden="true"><div class="cinema-rings"><i class="cinema-ring"></i><i class="cinema-ring"></i></div><i class="cinema-flash"></i></div>
  <div class="cinema-brand">💍 زواج بالحلال<small>BY 5EDMA</small></div>
  <section class="cinema-scene is-active"><div class="cinema-emblem">💍</div><div class="cinema-kicker">حكاية تبدأ من هنا</div><h1 class="cinema-title">ليس مجرد تعارف…<br><em>بل بداية حكاية</em></h1><p class="cinema-copy">مساحة للباحثين عن شريك الحياة، على أساس التفاهم والاحترام والخصوصية.</p></section>
  <section class="cinema-scene"><div class="cinema-kicker">الفكرة</div><h2 class="cinema-title">حين يصبح البحث عن شريك الحياة<br><em>أكثر وضوحاً واطمئناناً</em></h2><p class="cinema-copy">منصة عربية للزواج الجاد، تجمع الطلبات في تجربة منظمة وتحترم خصوصية الجميع.</p></section>
@@ -48,14 +58,16 @@
  <section class="cinema-scene"><div class="cinema-kicker">الخصوصية أولاً</div><h2 class="cinema-title">الثقة لا تُبنى<br><em>بالتسرّع</em></h2><p class="cinema-copy">رقم الهاتف لا يظهر للأعضاء، والطلبات تمر بمراجعة الإدارة قبل النشر.</p><div class="cinema-emblem">🔒</div></section>
  <section class="cinema-scene"><div class="cinema-kicker">رحلتك تبدأ بخطوات بسيطة</div><h2 class="cinema-title">من الحساب…<br><em>إلى بداية جديدة</em></h2><p class="cinema-copy">أنشئ حسابك · انتظر مراجعة الإدارة · أرسل طلبك</p></section>
  <section class="cinema-scene"><div class="cinema-emblem">♡</div><div class="cinema-kicker">زواج بالحلال · BY 5EDMA</div><h2 class="cinema-title">قد تكون هذه اللحظة…<br><em>أول سطر في حكايتكما</em></h2><p class="cinema-copy">خصوصية · احترام · توافق</p></section>
- <div class="cinema-bottom"><div id="cinemaProgress"><span></span></div><button id="cinemaSkip" type="button">تخطي المقدمة ←</button><button id="cinemaReplay" type="button">إعادة العرض</button></div>
+ <div class="cinema-bottom"><div id="cinemaProgress"><span></span></div><button id="cinemaSkip" type="button">تخطي ←</button></div>
 </div>
 <script>
-(()=>{const root=document.getElementById('cinemaIntro');if(!root)return;const scenes=[...root.querySelectorAll('.cinema-scene')],bar=root.querySelector('#cinemaProgress span'),skip=root.querySelector('#cinemaSkip'),replay=root.querySelector('#cinemaReplay');let i=0,timer=null,started=Date.now(),duration=4200;
-function end(){clearInterval(timer);root.classList.add('cinema-out');setTimeout(()=>{root.style.display='none'},1100)}
-function play(){root.style.display='grid';root.classList.remove('cinema-out','cinema-done');i=0;started=Date.now();scenes.forEach((s,n)=>s.classList.toggle('is-active',n===0));bar.style.width='0%';skip.style.display='';replay.style.display='none';clearInterval(timer);timer=setInterval(()=>{let p=Math.min(100,(Date.now()-started)/(duration*scenes.length)*100);bar.style.width=p+'%';if(Date.now()-started>=duration*(i+1)){if(i<scenes.length-1){scenes[i].classList.remove('is-active');i++;scenes[i].classList.add('is-active')}else{clearInterval(timer);root.classList.add('cinema-done');skip.style.display='none';setTimeout(end,2600)}}},100)}
-skip.addEventListener('click',end);replay.addEventListener('click',play);play();
-const btn=document.createElement('button');btn.type='button';btn.className='ghost-btn';btn.textContent='▶ شاهد المقدمة';btn.style.marginInlineStart='8px';btn.addEventListener('click',play);const actions=document.querySelector('.top-actions');if(actions)actions.prepend(btn);
+(()=>{const root=document.getElementById('cinemaIntro');if(!root)return;const seenKey='zawaj_cinematic_intro_seen_v2';let seen=false;try{seen=localStorage.getItem(seenKey)==='1'}catch(e){}
+if(seen){root.remove();return}
+try{localStorage.setItem(seenKey,'1')}catch(e){}
+const scenes=[...root.querySelectorAll('.cinema-scene')],bar=root.querySelector('#cinemaProgress span'),skip=root.querySelector('#cinemaSkip');let i=0,timer=null,started=Date.now(),duration=2100,clash=1550;
+function end(){clearInterval(timer);root.classList.add('cinema-out');setTimeout(()=>root.remove(),750)}
+function play(){i=0;started=Date.now();scenes.forEach((s,n)=>s.classList.toggle('is-active',n===0));bar.style.width='0%';clearInterval(timer);timer=setInterval(()=>{const elapsed=Date.now()-started;bar.style.width=Math.min(100,elapsed/(duration*scenes.length)*100)+'%';const next=Math.floor(elapsed/duration);if(next>i){scenes[i].classList.remove('is-active');i=Math.min(next,scenes.length-1);scenes[i].classList.add('is-active')}if(elapsed>=duration*scenes.length){end()}},60)}
+skip.addEventListener('click',end);setTimeout(play,clash);
 })();
 </script>
 
