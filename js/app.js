@@ -595,7 +595,7 @@ function openModal(id) {
     return;
   }
   if (id === 'requestModal' && marriageMember) {
-    void loadMarriageProfile();
+    void loadMarriageProfile().then(()=>{const n=document.getElementById('requestPublishNickname');if(n)n.textContent=marriageProfile?.nickname||'ثبّت اسمك من إعدادات حسابي';});
     setupMarriageRequestExtras();
     configureMaritalFields();
     const gender = document.querySelector('#marriageRequestForm [name="gender"]');
@@ -1236,6 +1236,7 @@ async function submitMarriageRequest(event) {
   }
 
   const form = event.target;
+  if(!marriageProfile) await loadMarriageProfile();
   const messageBox = document.getElementById('marriageRequestMessage');
   const button = form.querySelector('[type="submit"]');
   const values = Object.fromEntries(new FormData(form).entries());
