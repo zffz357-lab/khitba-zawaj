@@ -660,6 +660,13 @@ function categoryConfig(category) {
   return {gender:'male',type:'عادي',title:'طلبات الزواج العادية'};
 }
 
+const marriageHobbyList=['كرة القدم','التنس','كرة السلة','الرياضة','المشي','الركض','السباحة','ركوب الدراجة','الرحلات','السفر','التخييم','الطبخ','الخبز والحلويات','القهوة','القراءة','قراءة القصص','الشعر','الكتابة','الرسم','التصوير','الموسيقى','العزف','الغناء','مشاهدة الأفلام','المسلسلات','الألعاب الإلكترونية','ألعاب النادي','الألعاب الجماعية','البستنة','الحيوانات الأليفة','الأعمال التطوعية','التسوق','الاسترخاء','التأمل','تعلم اللغات','التاريخ','التكنولوجيا','الأعمال اليدوية'];
+const marriagePreferredHobbies=['القراءة','قراءة القصص والروايات','مشاهدة الأفلام','مشاهدة المسلسلات','الطبخ','السفر','الرحلات','المشي','الركض','السباحة','كرة القدم','التنس','الرياضة','الألعاب الإلكترونية','ألعاب النادي','الموسيقى','العزف','الرسم','التصوير','الشعر','الكتابة','البستنة','الأعمال التطوعية','الاسترخاء','التأمل','تعلم اللغات','الحيوانات الأليفة','القهوة','الاهتمام بالصحة','التخييم','ركوب الدراجة','الرقص','التسوق','التاريخ','التكنولوجيا'];
+function toggleHobbyPicker(id){const e=document.getElementById(id);if(e)e.hidden=!e.hidden;}
+function renderHobbyPicker(id,items){const box=document.getElementById(id);if(!box||box.dataset.ready)return;box.innerHTML=items.map(v=>'<label class="hobby-chip"><input type="checkbox" name="'+id+'" value="'+v+'"><span>#'+v+'</span></label>').join('');box.dataset.ready='1';}
+function setupMarriageRequestExtras(){renderHobbyPicker('requestHobbies',marriageHobbyList);renderHobbyPicker('requestPreferredHobbies',marriagePreferredHobbies);}
+document.addEventListener('change',e=>{if(e.target.matches('.hobby-chip input')){const group=e.target.closest('.hobby-chip-grid');if(group.querySelectorAll('input:checked').length>5){e.target.checked=false;alert('يمكن اختيار خمس هوايات كحد أقصى.');}const count=document.getElementById(group.id+'Count');if(count)count.textContent=group.querySelectorAll('input:checked').length+' من 5';}if(e.target.id==='requestEducation'){const f=document.getElementById('educationSpecialtyField');if(f)f.hidden=e.target.value!=='university';}if(e.target.id==='requestPhoto'){const file=e.target.files&&e.target.files[0],box=document.getElementById('requestPhotoPreview');if(!box)return;box.replaceChildren();if(!file){box.hidden=true;return;}const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='معاينة الصورة';img.style='width:110px;height:110px;object-fit:cover;border-radius:16px';box.append(img);box.hidden=false;}});
+
 function visitorToken() {
   const key = '5edma_marriage_visitor';
   let token = localStorage.getItem(key);
