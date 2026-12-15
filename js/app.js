@@ -724,7 +724,7 @@ function selectCategory(category) {
 
 function categoryConfig(category) {
   if (category === 'women') return {
-    gender:'female', type:'VIP', title:'عروض النساء VIP'
+    gender:'female', type:'all', title:'طلبات النساء'
   };
   if (category === 'men') return {
     gender:'male', type:'VIP', title:'عروض الرجال VIP'
@@ -768,13 +768,20 @@ async function loadFeed(category) {
     'banner_until','starts_at','ends_at','created_at'
   ].join(',');
 
-  const {data,error} = await marriageDB.from('marriage_requests')
-    .select(fields)
-    .eq('is_published',true)
-    .eq('gender',cfg.gender)
-    .eq('request_type',cfg.type)
-    .order('banner_priority',{ascending:false})
-    .order('created_at',{ascending:false});
+  let data=null,error=null;
+  if (category === 'women') {
+    const result = await marriageDB.rpc('marriage_women_feed');
+    data=result.data;error=result.error;
+  } else {
+    const result = await marriageDB.from('marriage_requests')
+      .select(fields)
+      .eq('is_published',true)
+      .eq('gender',cfg.gender)
+      .eq('request_type',cfg.type)
+      .order('banner_priority',{ascending:false})
+      .order('created_at',{ascending:false});
+    data=result.data;error=result.error;
+  }
 
   if (error) {
     box.innerHTML = '<div class="notice">تعذر تحميل الطلبات: ' +
@@ -810,6 +817,20 @@ async function loadFeed(category) {
 
 
 async function renderRequestCard(r) {
+  if (r.is_vip_teaser === true) {
+    return `<article class="offer-card real-offer women-vip vip-teaser-card" data-age="${Number(r.age)||''}">
+      <div class="offer-top">
+        <div class="vip-teaser-photo ${r.has_photo?'has-photo':''}"><span class="vip-teaser-blur">👤</span><small>${r.has_photo?'الصورة محجوبة':'ملف VIP'}</small></div>
+        <div class="offer-info">
+          <span class="offer-kind">✦ فرصة توافق من قسم VIP</span>
+          <h3>${escapeHTML(r.display_name||'شخص من VIP')} · ${Number(r.age)||'—'} سنة</h3>
+          <p>بقية المعلومات متاحة للمشتركين فقط</p>
+        </div>
+      </div>
+      <div class="vip-teaser-locked"><span>🔒 التفاصيل والصورة مخفية</span></div>
+      <div class="offer-footer"><button class="details-button vip-teaser-cta" onclick="openModal('vipModal')">⭐ فعّل VIP لعرض التفاصيل والتقدم</button></div>
+    </article>`;
+  }
   const [likesResult,likedResult] = await Promise.all([
     marriageDB.rpc('marriage_request_like_count',{p_request_id:r.id}),
     marriageDB.rpc('marriage_user_liked_request',{p_request_id:r.id})
@@ -900,6 +921,23 @@ function openRequestDetails(id) {
   const isOwner = !!(marriageUser && r.member_id === marriageUser.id);
 
   let modal = document.getElementById('requestDetailsModal');
+  if (r.is_vip_teaser === true) {
+    if (!modal) {
+      modal=document.createElement('div');modal.id='requestDetailsModal';modal.className='modal-backdrop';document.body.appendChild(modal);
+    }
+    modal.innerHTML=`<article class="modal request-details-modal vip-teaser-details">
+      <div class="details-sticky-head"><button type="button" class="details-back-button marriage-universal-back" onclick="closeModal('requestDetailsModal')">‹ رجوع إلى البطاقات</button><span>فرصة من VIP</span></div>
+      <button type="button" class="close" onclick="closeModal('requestDetailsModal')" aria-label="إغلاق">×</button>
+      <div class="modal-symbol">✦</div><span class="details-type">فرصة VIP</span>
+      <h2>${escapeHTML(r.display_name||'شخص من VIP')} · ${Number(r.age)||'—'} سنة</h2>
+      <div class="vip-teaser-photo-large"><span class="vip-teaser-blur">👤</span><b>${r.has_photo?'الصورة الشخصية محجوبة':'الملف الشخصي محجوب'}</b></div>
+      <p class="details-subtitle">هذا الملف ضمن قسم VIP. الاسم والعمر فقط ظاهرين حالياً، وبقية التفاصيل محمية.</p>
+      <div class="vip-teaser-locked"><span>🔒 لا يمكن إرسال طلب تعارف قبل تفعيل VIP.</span></div>
+      <button type="button" class="primary-btn full" onclick="closeModal('requestDetailsModal');openModal('vipModal')">⭐ فعّل VIP لعرض التفاصيل وإرسال طلب التعارف</button>
+    </article>`;
+    modal.classList.add('show');
+    return;
+  }
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'requestDetailsModal';
