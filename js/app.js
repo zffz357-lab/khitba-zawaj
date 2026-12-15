@@ -584,6 +584,7 @@ async function saveMarriageProfile(event) {
     p_origin_city:profileValues.origin_city,
     p_occupation:profileValues.occupation,
     p_annual_income_range:profileValues.annual_income_range,
+    p_annual_income_currency:profileValues.annual_income_currency,
     p_profile_bio:profileValues.profile_bio,
     p_share_income:profileValues.share_income
   });
