@@ -147,7 +147,7 @@
     const [m,r,notes,allMembers,subscriptions] = await Promise.all([
       db.from('marriage_members').select('user_id,phone,gender,status')
         .eq('status','approved'),
-      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,marital_status,preferred_partner_statuses,accepts_polygamy,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
+      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,marital_status,preferred_partner_statuses,accepts_polygamy,display_name,display_avatar,photo_path,hobbies,preferred_hobbies,education_level,education_specialty,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
       db.rpc('marriage_admin_request_notes'),
       db.from('marriage_members').select('status'),
       db.from('marriage_vip_subscriptions').select('id,active,ends_at,payment_status')
@@ -220,6 +220,11 @@
           (x.contact_phone?' · رقم التواصل: '+esc(x.contact_phone):' · الرقم محفوظ سرياً أو غير متوفر')+'</p>'+
         '<p>الحالة الاجتماعية: '+esc(({single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'})[x.marital_status]||'غير محدد')+'</p>'+
         '<p>الحالات المطلوبة: '+esc((x.preferred_partner_statuses||[]).map(v=>({any:'لا يهمني',single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'})[v]||v).join('، '))+(x.gender==='female'?' · تقبل التعدد: '+(x.accepts_polygamy?'نعم':'لا'):'')+'</p>'+
+        '<p>اسم العرض: '+esc(x.display_name||'غير محدد')+' '+esc(x.display_avatar||'')+'</p>'+
+        (x.photo_path?'<img src="'+esc(db.storage.from('marriage-request-photos').getPublicUrl(x.photo_path).data.publicUrl)+'" alt="صورة الطلب" style="width:82px;height:96px;object-fit:cover;border-radius:10px">':'<p class="muted">بدون صورة شخصية</p>')+
+        '<p>الشهادة: '+esc(x.education_level||'غير محدد')+(x.education_specialty?' · '+esc(x.education_specialty):'')+'</p>'+
+        '<p>الهوايات: '+esc((x.hobbies||[]).join('، ')||'لم يحدد')+'</p>'+
+        '<p>هوايات الشريك: '+esc((x.preferred_hobbies||[]).join('، ')||'لم يحدد')+'</p>'+
         '<p>'+esc((x.about||'').slice(0,160))+'</p>'+
         '<p>البنر: '+(x.banner_enabled?'مفعّل':'متوقف')+' · '+(x.banner_mode==='static'?'ثابت':x.banner_mode==='carousel'?'متحرك':'بدون')+' · الأولوية: '+Number(x.banner_priority||0)+'</p>'+
         '<p>انتهاء التثبيت: '+(x.banner_until?new Date(x.banner_until).toLocaleString('ar'):'غير محدد')+'</p>'+
@@ -323,6 +328,10 @@
     const set=(id,v)=>el(id).value=v??'';
     set('raId',x.id);set('raOwner',x.member_id);set('raGender',x.gender);
     set('raAge',x.age);set('raJob',x.job);set('raCity',x.city);
+    set('raDisplayName',x.display_name);set('raDisplayAvatar',x.display_avatar);set('raPhotoPath',x.photo_path);
+    set('raEducation',x.education_level);set('raEducationSpecialty',x.education_specialty);
+    Array.from(el('raHobbies').options).forEach(o=>o.selected=(x.hobbies||[]).includes(o.value));
+    Array.from(el('raPreferredHobbies').options).forEach(o=>o.selected=(x.preferred_hobbies||[]).includes(o.value));
     set('raMaritalStatus',x.marital_status);
     Array.from(el('raPreferredStatuses').options).forEach(o=>o.selected=(x.preferred_partner_statuses||[]).includes(o.value));
     el('raAcceptsPolygamy').checked=!!x.accepts_polygamy;syncAdminMaritalOptions();
@@ -382,6 +391,9 @@
         ?'أدخل رقم الاتصال السري للإدارة بشكل صحيح.'
         :'أدخل رقم الاتصال المباشر أو رقم ولي الأمر بشكل صحيح.';
     const selectedPartnerStatuses=Array.from(el('raPreferredStatuses').selectedOptions).map(o=>o.value);
+    const hobbies=Array.from(el('raHobbies').selectedOptions).map(o=>o.value);
+    const preferredHobbies=Array.from(el('raPreferredHobbies').selectedOptions).map(o=>o.value);
+    if(hobbies.length>5||preferredHobbies.length>5)return el('raMessage').textContent='الحد الأقصى 5 هوايات في كل قائمة.';
     if(!el('raMaritalStatus').value)return el('raMessage').textContent='حدد الحالة الاجتماعية لصاحب الطلب.';
     if(!selectedPartnerStatuses.length)return el('raMessage').textContent='حدد الحالة الاجتماعية المناسبة للشريك.';
     if(el('raGender').value==='female' && selectedPartnerStatuses.includes('married') && !el('raAcceptsPolygamy').checked)
@@ -395,6 +407,12 @@
       marital_status:el('raMaritalStatus').value||null,
       preferred_partner_statuses:selectedPartnerStatuses,
       accepts_polygamy:el('raAcceptsPolygamy').checked,
+      display_name:el('raDisplayName').value.trim()||null,
+      display_avatar:el('raDisplayAvatar').value.trim()||null,
+      photo_path:el('raPhotoPath').value.trim()||null,
+      hobbies,preferred_hobbies:preferredHobbies,
+      education_level:el('raEducation').value||null,
+      education_specialty:el('raEducation').value==='جامعي'?(el('raEducationSpecialty').value.trim()||null):null,
       contact_method:contactMethod,
       contact_phone:contactMethod==='عن طريق إدارة التطبيق'?null:publicPhone,
       financial_level:el('raFinancial').value,
