@@ -848,7 +848,7 @@ function openRequestDetails(id) {
         ${r.contact_method ? `<p>طريقة التواصل: ${escapeHTML(r.contact_method)}</p>` : ''}
       </div>
       ${(() => {
-        const digits = String(r.contact_phone || '').replace(/\D/g, '').replace(/^00/, '');
+        const digits = normalizeMarriageContactPhone(r.contact_phone).replace(/\D/g, '');
         return digits.length >= 7 ? '<div class="public-contact-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">' +
           '<a class="primary-btn" style="flex:1;min-width:120px;text-align:center" href="https://wa.me/' + digits + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
           '<a class="primary-btn" style="flex:1;min-width:120px;text-align:center" href="tel:+' + digits + '">اتصال</a></div>' : '';
