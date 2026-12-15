@@ -1,5 +1,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
+  let unreadChannel = null;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const statusLabel = {pending:'بانتظار الرد',accepted:'تم قبول طلب التواصل',declined:'تم رفض طلب التواصل',closed:'مغلق من الإدارة'};
   const style = document.createElement('style');
@@ -109,6 +110,17 @@
     return '<div class="ac-profile-grid">'+rows.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+
       (rows.length?'':'<p class="ac-empty">لم يضف العضو تفاصيل إضافية بعد.</p>')+
       '</div><p class="ac-notice">رقم الهاتف ومعلومات الاتصال الخاصة لا تظهر ضمن الملف التعريفي.</p>';
+  }
+
+  function subscribeUnreadUpdates(){
+    if(!marriageDB||!marriageUser||!marriageMember||marriageMember.status!=='approved'){
+      if(unreadChannel){marriageDB?.removeChannel(unreadChannel);unreadChannel=null;}
+      return;
+    }
+    if(unreadChannel){marriageDB.removeChannel(unreadChannel);unreadChannel=null;}
+    unreadChannel=marriageDB.channel('contact-unread-'+marriageUser.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'marriage_contact_requests',filter:'recipient_id=eq.'+marriageUser.id},()=>refreshUnreadBadge())
+      .subscribe();
   }
 
   async function refreshUnreadBadge(){
@@ -281,6 +293,7 @@
         item.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.__marriageBackToMenuPending=true;closeMarriageAccountMenu();openContactCenter()});
       }
       refreshUnreadBadge();
+      subscribeUnreadUpdates();
     };
   }
   document.addEventListener('DOMContentLoaded',()=>{
