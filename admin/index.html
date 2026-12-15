@@ -145,7 +145,7 @@ async function loadAll(){
 }
 async function loadMembers(){
  const [mr,pr,sr] = await Promise.all([
-  db.from('marriage_members').select('user_id,phone,gender,status,vip_women_access,vip_men_access,created_at,reviewed_at').order('created_at',{ascending:false}),
+  db.from('marriage_members').select('user_id,phone,gender,status,vip_women_access,vip_men_access,created_at,reviewed_at,adult_confirmed,terms_version,terms_accepted_at').order('created_at',{ascending:false}),
   db.from('marriage_member_profiles').select('user_id,nickname,avatar'),
   db.from('marriage_vip_subscriptions').select('user_id,audience,ends_at,active,payment_status')
  ]);
@@ -219,6 +219,7 @@ function renderMembers(){
     </div>
    </div>
    <div class="muted">${gender} · الحالة: ${status} · تسجيل: ${new Date(m.created_at).toLocaleDateString('ar')}</div>
+   <div class="muted">تأكيد العمر: ${m.adult_confirmed?'مؤكد عند التسجيل':'غير مسجل'} · موافقة الشروط: ${m.terms_version?esc(m.terms_version)+' · '+(m.terms_accepted_at?new Date(m.terms_accepted_at).toLocaleDateString('ar'):''): 'غير مسجلة'}</div>
    <div class="muted">VIP مشاهدة عروض النساء: ${vipInfo(m._vipWomenUntil)}</div>
    <div class="muted">VIP مشاهدة عروض الرجال: ${vipInfo(m._vipMenUntil)}</div>
    <div class="actions">
