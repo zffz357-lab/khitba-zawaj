@@ -268,6 +268,28 @@ skip.addEventListener('click',end);setTimeout(play,clash);
       <label class="profile-field">مدينة الإقامة<input name="residence_city" maxlength="80" placeholder="المدينة الحالية"></label>
       <label class="profile-field">مكان الأصل / المنشأ<input name="origin_city" maxlength="100" placeholder="المدينة أو البلد الأصلي"></label>
       <label class="profile-field">المهنة الحالية<input name="occupation" maxlength="100" placeholder="المهنة أو مجال العمل"></label>
+      <div style="grid-column:1/-1;border:1px solid rgba(198,160,76,.3);border-radius:13px;padding:11px;background:#fffdf8">
+        <b style="display:block;margin-bottom:8px">تفضيلات الشريك المناسب</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label class="profile-field">العمر من<input name="preferred_age_min" type="number" min="18" max="90" placeholder="من"></label>
+          <label class="profile-field">العمر إلى<input name="preferred_age_max" type="number" min="18" max="90" placeholder="إلى"></label>
+          <label class="profile-field" style="grid-column:1/-1">الدين / المذهب المفضل<input name="preferred_religion" maxlength="80" placeholder="اختياري"></label>
+          <label class="profile-field" style="grid-column:1/-1">هوايات الشريك المفضلة<input name="preferred_hobbies_text" maxlength="250" placeholder="مثلاً: القراءة، الرياضة"></label>
+          <div style="grid-column:1/-1">
+            <small style="display:block;margin-bottom:6px">الحالات الاجتماعية التي تقبلها</small>
+            <div style="display:flex;flex-wrap:wrap;gap:9px;font-size:11px">
+              <label><input type="checkbox" name="preferred_partner_statuses" value="any"> الكل</label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="single"> أعزب</label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="divorced"> مطلق</label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="widowed"> أرمل</label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="married"> متزوج</label>
+            </div>
+          </div>
+          <label class="profile-field" id="profilePolygamyField" style="grid-column:1/-1;display:flex;align-items:center;gap:8px">
+            <input type="checkbox" name="accepts_polygamy"> أقبل الزواج من رجل متزوج (التعدد)
+          </label>
+        </div>
+      </div>
       <label class="profile-field" style="grid-column:1/-1">المدخول السنوي التقريبي
         <select name="annual_income_range">
           <option value="">لم أحدد</option><option value="prefer_not">أفضل عدم الإفصاح</option>
