@@ -241,6 +241,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
       <input name="nickname" type="text" minlength="2" maxlength="24"
         required placeholder="اكتب الاسم الذي تحب أن يظهر">
     </label>
+    <div id="nicknameCooldownNote" class="notice nickname-cooldown-note">سيظهر هذا الاسم على طلبك. يمكنك تغييره مرة واحدة كل 15 يوماً، وللتغيير قبل انتهاء المدة راجع الإدارة.</div>
     <div class="profile-avatar-title">اختر الرمز الشخصي</div>
     <div id="marriageAvatarChoices" class="marriage-avatar-grid"></div>
     <div id="marriageProfileMessage" class="notice">
@@ -251,20 +252,29 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 </div>
 
 <div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitMarriageRequest(event)">
-<button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol" aria-hidden="true"></div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
+<button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol" aria-hidden="true">💍</div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
+<div class="request-publisher-name" id="requestPublisherName"><span>اسم النشر</span><strong>جارٍ تحميل الاسم المستعار…</strong><small>سيظهر طلبك بهذا الاسم كما هو مثبت في إعدادات حسابي.</small></div>
 <div class="form-grid">
 <label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
 <label>الحالة الاجتماعية<select name="marital_status" required><option value="">اختر حالتك الاجتماعية</option></select></label>
 <div class="full-field preference-field"><b class="preference-heading">الحالة الاجتماعية التي تناسبك في الشريك</b><div id="partnerStatusChoices" class="preference-chips"></div><small>يمكنك اختيار أكثر من حالة، أو اختيار «لا يهمني».</small></div>
 <div class="full-field" id="requestPolygamyField" hidden><label>هل تقبلين الزواج برجل متزوج (زوجة ثانية)؟<select name="accepts_polygamy" id="requestPolygamy"><option value="">اختاري نعم أو لا</option><option value="true">نعم، أقبل</option><option value="false">لا أقبل</option></select></label></div>
+<div class="full-field hobby-picker-field"><b>هواياتي</b><small>اختياري — اختَر حتى 5 هوايات تحبها، أو اتركها فارغة.</small><div id="hobbiesChoices" class="hobby-chip-grid"></div><div class="hobby-count" id="hobbiesCount">0 / 5</div></div>
+<div class="full-field hobby-picker-field"><b>هوايات أحب وجودها عند الشريك</b><small>اختياري — اختَر حتى 5 هوايات.</small><div id="preferredHobbiesChoices" class="hobby-chip-grid"></div><div class="hobby-count" id="preferredHobbiesCount">0 / 5</div></div>
 <label>العمر<input name="age" type="number" min="18" max="90" required></label>
 <label>المهنة<input name="job" required placeholder="المهنة"></label>
+<label>الشهادة / المستوى الدراسي<select name="education_level" id="requestEducationLevel"><option value="">اختياري — لم أحدد</option><option value="ابتدائي">ابتدائي</option><option value="إعدادي">إعدادي</option><option value="ثانوي">ثانوي</option><option value="جامعي">جامعي</option></select></label>
+<label id="educationSpecialtyField" hidden>الاختصاص الجامعي (اختياري)<input name="education_specialty" maxlength="100" placeholder="مثلاً: هندسة معلوماتية"></label>
 <label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
 <label>الطائفة<select name="religion"><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
 <label>الطائفة المطلوبة<select name="preferred_religion"><option>جميع الطوائف</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
 <label>العمر المطلوب من / إلى<div class="age-range"><input name="age_from" type="number" min="18" placeholder="من"><input name="age_to" type="number" min="18" placeholder="إلى"></div></label>
 <label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
 <label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
+<label class="full-field request-photo-field">صورة شخصية للبطاقة (اختياري)
+<input name="request_photo" id="requestPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+<small>يمكنك إضافة صورة شخصية لتظهر على واجهة بطاقتك، أو تركها بدون صورة. الحد الأقصى 5 ميغابايت.</small>
+<div id="requestPhotoPreview" class="request-photo-preview" hidden></div></label>
 <label>طريقة التواصل<select name="contact" id="requestContactMethod" onchange="updateContactFields()"><option value="direct" selected>الاتصال المباشر</option><option value="guardian">التواصل مع ولي الأمر</option><option value="admin">عن طريق إدارة التطبيق</option></select></label>
 <div class="full-field" id="privateContactField"><label>رقم موبايلك<input name="private_contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" minlength="7" maxlength="30" placeholder="09XXXXXXXX"><small>رقمك سري، ما بيشوفه إلا مدير التطبيق، وهو بيتواصل معك.</small></label></div>
 <div class="full-field" id="publicContactField" hidden><label id="publicContactLabel">رقم هاتفك<input name="contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" minlength="7" maxlength="30" placeholder="09XXXXXXXX"><small id="publicContactHint" hidden>هذا الرقم رح يظهر ضمن بطاقة طلب الزواج.</small></label></div>
