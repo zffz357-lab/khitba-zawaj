@@ -2308,3 +2308,22 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .request-hobby-tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
 .request-hobby-tag{display:inline-flex;padding:4px 8px;border-radius:20px;background:#eef2f8;color:#324966;font-size:11px;border:1px solid #d9e1ec}
 .request-hobby-tag.wanted{background:#fff8e9;border-color:#ead7a9;color:#85652b}
+
+.demo-preview-group{margin:24px 0 36px}
+.demo-preview-group .section-heading{margin-bottom:14px}
+.demo-lux-card{position:relative;overflow:hidden;border:1px solid #d7c18d;box-shadow:0 12px 34px #182b4a18;isolation:isolate}
+.demo-lux-card:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 15%,#ffffff25 48%,transparent 72%);transform:translateX(-130%);animation:demoCardShine 7s ease-in-out infinite;z-index:2}
+@keyframes demoCardShine{0%,65%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.demo-lux-card.women-vip{border-color:#dca7c6;box-shadow:0 12px 34px #a34e7b20}
+.demo-lux-card.men-vip{border-color:#d7bd7b;box-shadow:0 12px 34px #1a31541f}
+.demo-card-ribbon{position:absolute;top:0;left:0;z-index:3;padding:5px 11px;border-radius:0 0 12px 0;background:linear-gradient(120deg,#152b4e,#c2a064);color:#fff;font-size:9px;letter-spacing:1px;font-weight:900}
+.demo-lux-card.free-offer .demo-card-ribbon{background:linear-gradient(120deg,#315b6b,#739c9c)}
+.demo-card-avatar{overflow:hidden;display:grid;place-items:center}
+.demo-card-photo{width:100%;height:100%;object-fit:cover;display:block}
+.demo-card-symbol{font-size:40px;color:#b79a68;text-shadow:0 3px 14px #b79a6840}
+.demo-card-tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.demo-card-tags span{font-size:10px;padding:4px 8px;border-radius:20px;background:#ffffffa8;border:1px solid #d9c99e;color:#6c5a39}
+.demo-preview-banner{padding:17px 20px;margin:14px 0 24px;border-radius:18px;background:linear-gradient(115deg,#101f39,#27456d 58%,#a5874e);color:#fff;box-shadow:0 14px 32px #142a4b30}
+.demo-preview-banner b,.demo-preview-banner span{display:block}
+.demo-preview-banner b{font-size:18px;color:#f4dfad;margin-bottom:5px}
+.demo-preview-banner span{font-size:12px;line-height:1.8;color:#e5eaf2}
