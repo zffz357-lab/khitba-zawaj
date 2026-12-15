@@ -177,11 +177,11 @@
   }
 
   function ensureSendModal(){
-    const modal=ensureModal('marriageSendContactModal','طلب التواصل','اكتب رسالة قصيرة واختر إن كنت تريد إخفاء هويتك أو كشف اسمك ورمزك الشخصي.');
+    const modal=ensureModal('marriageSendContactModal','طلب التعارف','اكتب رسالة قصيرة للطرف الآخر. اسمك المستعار وملفك التعريفي يظهران لصاحب الطلب عند مراجعة الطلب.');
     const box=modal.querySelector('.ac-body');
     if(!box.dataset.ready){
       box.dataset.ready='1';
-      box.innerHTML='<form id="marriageSendContactForm"><label class="ac-field">رسالتك<textarea name="message" minlength="5" maxlength="600" rows="4" required placeholder="مرحباً، أرغب بالتواصل معك بخصوص طلب الزواج..."></textarea></label><label class="ac-field" style="display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #e6e2da;border-radius:12px;background:#fff"><input type="checkbox" name="identity_revealed"> أسمح بكشف اسمي ورمزي الشخصي لصاحب الإعلان</label><p class="ac-notice">إذا تركت الخيار دون تحديد، سيظهر للطرف الآخر: «'+(marriageMember.gender==='female'?'عضوة لا ترغب بالكشف عن هويتها':'عضو لا يرغب بالكشف عن هويته')+'». ويمكنك اختيار كشف هويتك قبل الإرسال.</p><p class="ac-notice" id="marriageSendContactStatus">بعد قبول طلب التواصل، تفتح المحادثة الخاصة بينكما.</p><button class="ac-btn" type="submit">إرسال طلب التواصل</button></form>';
+      box.innerHTML='<form id="marriageSendContactForm"><label class="ac-field">رسالتك<textarea name="message" minlength="5" maxlength="600" rows="4" required placeholder="مرحباً، أرغب بالتواصل معك بخصوص طلب الزواج..."></textarea></label><p class="ac-notice">ملفك التعريفي يظهر للطرف الآخر داخل التطبيق بعد وصول طلبك. رقم هاتفك لا يظهر.</p><p class="ac-notice" id="marriageSendContactStatus">بعد قبول طلب التعارف، تفتح المحادثة الخاصة بينكما.</p><button class="ac-btn" type="submit">إرسال طلب التعارف</button></form>';
       box.querySelector('form').onsubmit=async e=>{
         e.preventDefault();const form=e.currentTarget;const btn=form.querySelector('button');const message=form.elements.message.value.trim();
         if(!window._marriageContactTarget||!message)return;
@@ -191,13 +191,13 @@
           sender_id:marriageUser.id,
           recipient_id:window._marriageContactTarget.member_id,
           message,
-          identity_revealed:form.elements.identity_revealed.checked
+          identity_revealed:false
         });
         if(error){
-          showMessage($('marriageSendContactStatus'),error.code==='23505'?'سبق وأرسلت طلب تواصل لهذا الإعلان.':'تعذر إرسال الطلب: '+error.message,true);
+          showMessage($('marriageSendContactStatus'),error.code==='23505'?'سبق وأرسلت طلب تعارف لهذا الإعلان.':'تعذر إرسال الطلب: '+error.message,true);
           btn.disabled=false;btn.textContent='إرسال طلب التواصل';return;
         }
-        showMessage($('marriageSendContactStatus'),'تم إرسال طلب التواصل بنجاح. سيظهر لصاحب الإعلان في حسابه.');
+        showMessage($('marriageSendContactStatus'),'تم إرسال طلب التعارف بنجاح. سيظهر لصاحب الإعلان في حسابه.');
         form.reset();btn.textContent='تم الإرسال';
         setTimeout(()=>{modal.classList.remove('show');btn.disabled=false;btn.textContent='إرسال طلب التواصل'},900);
       };
@@ -244,7 +244,7 @@
             window._marriageContactTarget=request;
             const send=ensureSendModal();
             send.querySelector('textarea').value='';
-            send.querySelector('[name="identity_revealed"]').checked=false;
+            send.querySelector('textarea').value='';
             send.classList.add('show');
           };
           return;
