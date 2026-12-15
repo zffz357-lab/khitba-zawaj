@@ -599,6 +599,7 @@ function openModal(id) {
     }
   }
   document.getElementById(id)?.classList.add('show');
+   if (id === 'requestModal') void configureRequestTypeControl();
 }
 function closeModal(id) {
   document.getElementById(id)?.classList.remove('show');
@@ -1224,6 +1225,7 @@ async function submitMarriageRequest(event) {
     return;
   }
 
+  const activeMaleVip = marriageMember.gender === 'male' ? await hasActiveMaleVipPosting() : false;
   const payload = {
     member_id: marriageUser.id,
     gender: marriageMember.gender,
@@ -1238,7 +1240,8 @@ async function submitMarriageRequest(event) {
     partner: values.partner.trim(),
     contact_method: contactMethod === 'guardian' ? 'التواصل مع ولي الأمر' : contactMethod === 'direct' ? 'الاتصال المباشر' : 'عن طريق إدارة التطبيق',
     contact_phone: contactMethod === 'admin' ? null : chosenPhone,
-    request_type: values.request_type === 'VIP' ? 'VIP' : 'عادي',
+    request_type: marriageMember.gender === 'female' ? 'VIP' :
+      (activeMaleVip && values.request_type === 'VIP' ? 'VIP' : 'عادي'),
     is_published: false,
     banner_enabled: false,
     banner_mode: 'none',
