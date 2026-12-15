@@ -87,7 +87,7 @@
     const labels={
       single:'أعزب / عزباء',divorced:'مطلق / مطلقة',widowed:'أرمل / أرملة',married:'متزوج',
       primary:'ابتدائي',preparatory:'إعدادي',secondary:'ثانوي',university:'جامعي',
-      yes:'نعم',no:'لا',depends:'حسب الظروف',prefer_not_to_say:'أفضل عدم الإفصاح',
+      any:'الكل',yes:'نعم',no:'لا',depends:'حسب الظروف',prefer_not_to_say:'أفضل عدم الإفصاح',
       smoker:'مدخن',non_smoker:'غير مدخن',exact:'دقيق',approximate:'تقريبي',
       under_5000:'أقل من 5,000','5000_15000':'5,000 – 15,000','15000_30000':'15,000 – 30,000',
       '30000_60000':'30,000 – 60,000','60000_plus':'أكثر من 60,000',prefer_not:'أفضل عدم الإفصاح'
