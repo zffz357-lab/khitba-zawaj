@@ -1477,3 +1477,48 @@ body.marriage-member-signed-in main > .hero {
   z-index:2147483647!important;
 }
 #marriageAccountMenu.member-account-menu[hidden] {display:none!important}
+
+
+/* Clear, high-contrast distinction between free and VIP marriage cards */
+.category.free-card{
+  background:linear-gradient(145deg,#e4f4ed 0%,#c9e8dc 100%);
+  border:1px solid #78b99d;
+  color:#174f3b;
+  box-shadow:inset 0 0 0 1px #ffffff80;
+}
+.category.free-card .category-label{
+  background:#176b4d;color:#fff;border:1px solid #0e593e;
+}
+.category.free-card h3,.category.free-card .category-link{color:#124b36}
+.category.free-card p{color:#285d49;opacity:1}
+.category.free-card .gender-art{color:#176b4d;opacity:.13}
+
+.category.women-card{
+  background:linear-gradient(145deg,#762b58 0%,#4c183c 100%);
+  border:1px solid #b66b91;
+  color:#fff;
+  box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px #59213c20;
+}
+.category.women-card .category-label.vip-label{
+  background:#f6d5e5;color:#672344;border:1px solid #e8aac8;
+}
+.category.women-card h3,.category.women-card .category-link{color:#fff}
+.category.women-card p{color:#ffedf5;opacity:1}
+.category.women-card .flower-art{color:#ffd4e7;opacity:.18}
+
+.category.men-card{
+  background:linear-gradient(145deg,#174d83 0%,#102b50 100%);
+  border:1px solid #6fa7d8;
+  color:#fff;
+  box-shadow:inset 0 0 0 1px #ffffff24,0 8px 22px #15395e20;
+}
+.category.men-card .category-label.vip-label{
+  background:#f4dfaa;color:#4c3510;border:1px solid #dfbd70;
+}
+.category.men-card h3,.category.men-card .category-link{color:#fff}
+.category.men-card p{color:#e5f1ff;opacity:1}
+.category.men-card .crown-art{color:#f4d58c;opacity:.2}
+
+.category.free-card:focus-visible,.category.women-card:focus-visible,.category.men-card:focus-visible{
+  outline:3px solid #d5aa55;outline-offset:3px;
+}
