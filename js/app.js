@@ -510,7 +510,7 @@ async function openMarriageProfile() {
   const form = document.getElementById('marriageProfileForm');
   if (!form) return;
   form.elements.nickname.value = marriageProfile?.nickname || '';
-  for (const field of ['residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio']) {
+  for (const field of ['residence_country','residence_city','origin_city','occupation','annual_income_range','annual_income_currency','profile_bio']) {
     if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] || '';
   }
   updateProfileCompletion(form);
@@ -568,6 +568,7 @@ async function saveMarriageProfile(event) {
     origin_city:form.elements.origin_city.value.trim(),
     occupation:form.elements.occupation.value.trim(),
     annual_income_range:form.elements.annual_income_range.value || null,
+    annual_income_currency:form.elements.annual_income_currency.value || 'USD',
     profile_bio:form.elements.profile_bio.value.trim(),
     share_income:form.elements.share_income.checked
   };
