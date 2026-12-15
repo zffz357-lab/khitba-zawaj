@@ -73,8 +73,8 @@
         <div class="grid">
           <label>صاحب الطلب<select id="raOwner" required></select></label>
           <label>الجنس<select id="raGender"><option value="male">رجل</option><option value="female">امرأة</option></select></label>
-          <label>الحالة الاجتماعية<select id="raMaritalStatus"><option value="">غير محدد</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
-          <label>الحالات المطلوبة بالشريك<select id="raPreferredStatuses" multiple size="5"><option value="any">لا يهمني</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
+          <label>الحالة الاجتماعية<select id="raMaritalStatus" required><option value="">غير محدد</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
+          <label>الحالات المطلوبة بالشريك<select id="raPreferredStatuses" multiple size="5" required><option value="any">لا يهمني</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
           <label id="raPolygamyLabel"><input id="raAcceptsPolygamy" type="checkbox" style="width:auto"> تقبل التعدد (للنساء)</label>
           <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
           <label>المهنة<input id="raJob" required></label>
@@ -375,6 +375,8 @@
         ?'أدخل رقم الاتصال السري للإدارة بشكل صحيح.'
         :'أدخل رقم الاتصال المباشر أو رقم ولي الأمر بشكل صحيح.';
     const selectedPartnerStatuses=Array.from(el('raPreferredStatuses').selectedOptions).map(o=>o.value);
+    if(!el('raMaritalStatus').value)return el('raMessage').textContent='حدد الحالة الاجتماعية لصاحب الطلب.';
+    if(!selectedPartnerStatuses.length)return el('raMessage').textContent='حدد الحالة الاجتماعية المناسبة للشريك.';
     if(el('raGender').value==='female' && selectedPartnerStatuses.includes('married') && !el('raAcceptsPolygamy').checked)
       return el('raMessage').textContent='اختيار رجل متزوج يتطلب تفعيل قبول التعدد.';
     const payload={
