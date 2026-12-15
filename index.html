@@ -258,6 +258,9 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <div class="full-field preference-field"><b class="preference-heading">الحالة الاجتماعية التي تناسبك في الشريك</b><div id="partnerStatusChoices" class="preference-chips"></div><small>يمكنك اختيار أكثر من حالة، أو اختيار «لا يهمني».</small></div>
 <div class="full-field" id="requestPolygamyField" hidden><label>هل تقبلين الزواج برجل متزوج (زوجة ثانية)؟<select name="accepts_polygamy" id="requestPolygamy"><option value="">اختاري نعم أو لا</option><option value="true">نعم، أقبل</option><option value="false">لا أقبل</option></select></label></div>
 <label>المستوى الدراسي<select name="education_level" id="requestEducation"><option value="">اختياري — لم أحدد</option><option value="primary">ابتدائي</option><option value="preparatory">إعدادي</option><option value="secondary">ثانوي</option><option value="university">جامعي</option></select></label><label id="educationSpecialtyField" hidden>الاختصاص الجامعي (اختياري)<input name="education_specialty" maxlength="100" placeholder="مثلاً: هندسة معلوماتية"></label><label>العمر<input name="age" type="number" min="18" max="90" required></label><label>الوزن (كغ) — اختياري<input name="weight_kg" type="number" min="25" max="350" step="0.1" placeholder="مثلاً 72"></label><label>دقة الوزن<select name="weight_accuracy"><option value="">اختر عند إدخال الوزن</option><option value="exact">دقيق — هذا هو وزني بالضبط</option><option value="approximate">تقريبي — حوالي هذا الوزن</option></select></label><label>الطول (سم) — اختياري<input name="height_cm" type="number" min="100" max="250" step="0.1" placeholder="مثلاً 175"></label><label>دقة الطول<select name="height_accuracy"><option value="">اختر عند إدخال الطول</option><option value="exact">دقيق — هذا هو طولي بالضبط</option><option value="approximate">تقريبي — حوالي هذا الطول</option></select></label>
+<label>هل ترغب بإنجاب أطفال مستقبلاً؟<select name="wants_children"><option value="">اختياري — لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="depends">حسب الظروف</option><option value="prefer_not_to_say">أفضل عدم الإجابة</option></select></label>
+<label>هل لديك أطفال من زواج سابق؟<select name="has_children"><option value="">اختياري — لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="prefer_not_to_say">أفضل عدم الإجابة</option></select></label>
+<label>حالة التدخين<select name="smoking_status"><option value="">اختياري — لم أحدد</option><option value="smoker">مدخن</option><option value="non_smoker">غير مدخن</option><option value="prefer_not_to_say">أفضل عدم الإجابة</option></select></label>
 <label>المهنة<input name="job" required placeholder="المهنة"></label>
 <label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
 <label>الطائفة<select name="religion"><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
@@ -317,11 +320,11 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-30"></script>
+<script src="js/app.js?v=20261215-31"></script>
 <script src="js/support-center.js?v=20261215-2"></script>
-<script src="js/card-preview.js?v=20261215-2"></script>
+<script src="js/card-preview.js?v=20261215-3"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-13").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-14").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
