@@ -858,9 +858,9 @@ function openRequestDetails(id) {
       <p class="details-subtitle">معلومات الطلب المنشور والمعتمد من إدارة خدمة</p>
 
       <div class="details-profile-head">
-        <div class="details-avatar">${r.gender === 'female' ? '♀' : '♂'}</div>
+        <div class="details-avatar">${r.photo_path?'<img class="details-photo" src="'+escapeHTML(marriageDB.storage.from('marriage-request-photos').getPublicUrl(r.photo_path).data.publicUrl)+'" alt="الصورة الشخصية">':escapeHTML(r.display_avatar||(r.gender==='female'?'♀':'♂'))}</div>
         <div>
-          <strong>${r.age} سنة</strong>
+          <strong>${escapeHTML(r.display_name||'')} · ${r.age} سنة</strong>
           <small>${escapeHTML(r.city || '')} · ${escapeHTML(r.job || '')}</small>
         </div>
       </div>
