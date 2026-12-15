@@ -206,7 +206,9 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 </div>
 <div class="auth-register-only" hidden><div class="auth-register-title">خلّينا نتعرّف عليك</div>
 <div class="gender-options auth-gender-options"><label class="gender-choice"><input type="radio" name="gender" value="male" required><span>رجل</span></label><label class="gender-choice"><input type="radio" name="gender" value="female" required><span>امرأة</span></label></div>
-<label class="auth-age-check"><input type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر</label></div>
+<label class="auth-age-check"><input id="authAdultCheck" type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر</label>
+<label class="auth-terms-check"><input id="authTermsCheck" type="checkbox" required> أوافق على سياسة الخصوصية وشروط الاستخدام</label>
+<button type="button" class="auth-terms-link" onclick="openModal('termsModal')">قراءة سياسة الخصوصية والشروط</button></div>
 <div class="auth-privacy-note"><span>✦</span><p>رقمك لا يظهر للأعضاء. لا نطلب رمز تحقق أو بريداً إلكترونياً.</p></div>
 <div id="marriageAuthMessage" class="notice auth-message" hidden></div>
 <button class="auth-submit" type="submit" id="authSubmitButton">دخول إلى حسابي</button>
@@ -266,12 +268,40 @@ skip.addEventListener('click',end);setTimeout(play,clash);
   </div>
 </div>
 
+<div class="modal-backdrop" id="termsModal">
+  <div class="modal terms-modal">
+    <button type="button" class="close" onclick="closeModal('termsModal')" aria-label="إغلاق">×</button>
+    <div class="modal-symbol">🔒</div>
+    <h2>سياسة الخصوصية وشروط الاستخدام</h2>
+    <div class="terms-content">
+      <h3>أولاً: سياسة الخصوصية</h3>
+      <p><b>المعلومات:</b> نجمع المعلومات التي تدخلها عند إنشاء الحساب أو استخدام الخدمات، مثل رقم الهاتف والجنس وبيانات طلب الزواج والصور والنبذة التي تختار إضافتها.</p>
+      <p><b>استخدام المعلومات:</b> تُستخدم المعلومات لتشغيل الحساب ومراجعة العضويات والطلبات وتوفير التواصل والمحادثات داخل التطبيق.</p>
+      <p><b>الخصوصية:</b> رقم الهاتف المستخدم لتسجيل الدخول ليس معروضاً تلقائياً للأعضاء. أما أرقام التواصل التي يضيفها المستخدم إلى طلبه فتُعرض أو تُشارك وفق خيار التواصل الموضح عند تقديم الطلب.</p>
+      <p><b>وصول الإدارة:</b> قد تتمكن الإدارة المخولة من الاطلاع على المعلومات اللازمة لمراجعة الطلبات ومعالجة البلاغات وحماية الخدمة.</p>
+      <p><b>الحماية والاحتفاظ:</b> نستخدم ضوابط تقنية وصلاحيات وصول لحماية البيانات، ونحتفظ بها ما دامت لازمة لتشغيل الخدمة أو للمتطلبات الأمنية والقانونية. لا يمكن ضمان الحماية المطلقة لأي خدمة عبر الإنترنت.</p>
+      <p><b>الحذف:</b> يمكنك التواصل مع الإدارة لطلب حذف الحساب والبيانات المرتبطة به، مع مراعاة أي معلومات يلزم الاحتفاظ بها لأسباب أمنية أو قانونية.</p>
+      <h3>ثانياً: شروط الاستخدام</h3>
+      <p><b>العمر:</b> استخدام التطبيق وإنشاء الحساب متاحان لمن أتم 18 عاماً. يجب تأكيد ذلك بصدق عند التسجيل.</p>
+      <p><b>صحة البيانات:</b> يلتزم المستخدم بتقديم معلومات صحيحة، واستخدام رقم هاتف يحق له استخدامه، وعدم انتحال شخصية الغير.</p>
+      <p><b>حساب واحد:</b> يخصص رقم الهاتف لحساب واحد، ويُمنع التحايل على قيود التسجيل أو إنشاء حسابات مكررة.</p>
+      <p><b>السلوك المحترم:</b> يمنع التهديد أو التحرش أو الابتزاز أو الإساءة أو نشر صور ومعلومات الآخرين دون إذنهم.</p>
+      <p><b>الغرض من الخدمة:</b> التطبيق مخصص للتعارف الجاد بقصد الزواج، ويمنع استخدامه للخداع أو الاحتيال أو نشر محتوى مخالف للقانون.</p>
+      <p><b>المراجعة والإيقاف:</b> تخضع العضويات والطلبات للمراجعة، ويحق للإدارة إخفاء المحتوى المخالف أو تعليق الحساب أو إيقافه عند إساءة الاستخدام.</p>
+      <p><b>التواصل والمسؤولية:</b> يتحمل المستخدم مسؤولية المعلومات التي يقدمها وقرارات التواصل التي يتخذها. لا يضمن التطبيق صحة كل ما يقدمه الأعضاء أو نجاح أي علاقة.</p>
+      <p><b>التحديثات:</b> قد تُحدّث هذه السياسة والشروط عند الحاجة، وتُطلب موافقة المستخدم مجدداً إذا كان التغيير جوهرياً.</p>
+      <p class="terms-version">نسخة الشروط: 2026-12-15-v1</p>
+    </div>
+    <button type="button" class="primary-btn full" onclick="closeModal('termsModal')">إغلاق</button>
+  </div>
+</div>
+
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-7"></script>
+<script src="js/app.js?v=20261215-8"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-9").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-10").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
