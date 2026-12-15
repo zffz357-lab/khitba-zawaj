@@ -579,7 +579,7 @@ async function logoutMarriageAccount() {
   }
 }
 
-function openModal(id) {
+async function openModal(id) {
   closeMarriageAccountMenu();
   if (id === 'loginModal') {
     setAuthMode('login');
@@ -600,7 +600,15 @@ function openModal(id) {
     return;
   }
   if (id === 'requestModal' && marriageMember) {
+    await loadMarriageProfile();
     configureMaritalFields();
+    configureRequestHobbyFields();
+    const education=document.getElementById('requestEducationLevel');
+    if(education) education.onchange=()=>{document.getElementById('educationSpecialtyField').hidden=education.value!=='جامعي';if(education.value!=='جامعي')document.querySelector('#marriageRequestForm [name="education_specialty"]').value='';};
+    const photo=document.getElementById('requestPhoto');
+    if(photo) photo.onchange=previewRequestPhoto;
+    const profilePanel=document.getElementById('requestPublisherName');
+    if(profilePanel) profilePanel.innerHTML=marriageProfile?.nickname ? '<span>اسم النشر</span><strong>'+escapeHTML(marriageProfile.nickname)+' '+escapeHTML(marriageProfile.avatar||'')+'</strong><small>سيظهر طلبك بهذا الاسم كما هو مثبت في إعدادات حسابي.</small>' : '<span>اسم النشر</span><strong>لم تضبط اسماً مستعاراً بعد</strong><small>افتح إعدادات حسابي وثبّت الاسم والرمز أولاً.</small>';
     const gender = document.querySelector('#marriageRequestForm [name="gender"]');
     if (gender) {
       gender.value = marriageMember.gender === 'male' ? 'رجل' : 'امرأة';
@@ -1216,6 +1224,26 @@ async function configureRequestTypeControl() {
     select.value='عادي';
     hint.textContent='سيُنشر طلبك تلقائياً ضمن الطلبات العادية. اختيار VIP متاح عند تفعيل باقة VIP.';
   }
+}
+
+const marriageHobbyOptions = ['كرة القدم','كرة السلة','التنس','السباحة','المشي','الركض','ركوب الدراجة','اللياقة البدنية','تمارين النادي','اليوغا','الرقص','الفنون القتالية','كرة الطائرة','البادل','تسلق الجبال','التخييم','السفر','الرحلات والطبيعة','التصوير','الرسم','الموسيقى','العزف','الغناء','الكتابة','قراءة الكتب','قراءة الروايات','قراءة القصص','الطبخ','الخبز والحلويات','الأعمال اليدوية','الزراعة','تربية الحيوانات','الألعاب الإلكترونية','ألعاب الطاولة','الشطرنج','مشاهدة الأفلام','مشاهدة المسلسلات','الاسترخاء','التأمل','التطوع والعمل الخيري','تعلم اللغات','التاريخ والثقافة','التسوق','السيارات','التقنية والبرمجة'];
+function configureHobbyPicker(containerId,name,countId){
+  const box=document.getElementById(containerId);if(!box)return;
+  box.innerHTML=marriageHobbyOptions.map(v=>'<label class="hobby-chip"><input type="checkbox" name="'+name+'" value="'+escapeHTML(v)+'"><span>'+escapeHTML(v)+'</span></label>').join('');
+  box.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{
+    const selected=box.querySelectorAll('input:checked');
+    if(selected.length>5){input.checked=false;alert('يمكنك اختيار 5 هوايات كحد أقصى.');}
+    const count=box.querySelectorAll('input:checked').length;
+    document.getElementById(countId).textContent=count+' / 5';
+    box.querySelectorAll('input:not(:checked)').forEach(x=>x.disabled=count>=5);
+  }));
+}
+function configureRequestHobbyFields(){configureHobbyPicker('hobbiesChoices','hobbies','hobbiesCount');configureHobbyPicker('preferredHobbiesChoices','preferred_hobbies','preferredHobbiesCount');}
+function previewRequestPhoto(event){
+  const file=event.target.files?.[0],box=document.getElementById('requestPhotoPreview');if(!box)return;
+  if(!file){box.hidden=true;box.innerHTML='';return;}
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){alert('اختر صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 5 ميغابايت.');event.target.value='';box.hidden=true;return;}
+  const url=URL.createObjectURL(file);box.innerHTML='<img src="'+url+'" alt="معاينة الصورة الشخصية">';box.hidden=false;
 }
 
 async function submitMarriageRequest(event) {
