@@ -1522,3 +1522,63 @@ body.marriage-member-signed-in main > .hero {
 .category.free-card:focus-visible,.category.women-card:focus-visible,.category.men-card:focus-visible{
   outline:3px solid #d5aa55;outline-offset:3px;
 }
+
+
+/* Luxury VIP presentation: restrained animated gold glints, text-safe */
+.vip-intro-strip{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid #c9a65f;
+  background:linear-gradient(112deg,#20142b 0%,#51203f 48%,#172f50 100%);
+  box-shadow:0 12px 32px #24152d26,inset 0 1px 0 #ffffff35;
+}
+.vip-intro-strip:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 25%,#fff4c51c 42%,#fff9df55 50%,#fff4c51c 58%,transparent 75%);
+  background-size:220% 100%;animation:vipStripShine 5.5s ease-in-out infinite;
+}
+.vip-intro-mark{
+  background:linear-gradient(145deg,#fff1c5,#c79b4b);color:#4d3512;
+  box-shadow:0 0 18px #f3d58b55,inset 0 1px 0 #fff;
+}
+.vip-intro-copy>span{color:#f4d58c}
+.vip-intro-copy h2{color:#fff8e9}
+.vip-intro-copy p{color:#f1e4ee}
+.vip-intro-strip button{
+  border:1px solid #f4d58c;
+  background:linear-gradient(120deg,#f6dfaa,#c79b4b);
+  color:#382713;box-shadow:0 5px 15px #0003;
+}
+.category.women-card,.category.men-card,.real-offer.women-vip,.real-offer.men-vip,
+.vip-showcase-card,.royal-vip-card{position:relative;isolation:isolate;overflow:hidden}
+.category.women-card:after,.category.men-card:after,
+.real-offer.women-vip:after,.real-offer.men-vip:after,
+.vip-showcase-card:after,.royal-vip-card:after{
+  content:"";position:absolute;inset:-1px;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 12% 18%,#fff6d9 0 1.4px,transparent 2.8px),
+    radial-gradient(circle at 86% 22%,#ffe8a6 0 1.2px,transparent 2.7px),
+    radial-gradient(circle at 78% 82%,#fff 0 1px,transparent 2.5px),
+    linear-gradient(112deg,transparent 35%,#fff8df18 47%,#fff8df68 50%,#fff8df18 53%,transparent 65%);
+  background-size:100% 100%,100% 100%,100% 100%,230% 100%;
+  animation:vipCardGlimmer 4.8s ease-in-out infinite;
+  opacity:.78;
+}
+.category.women-card:after,.real-offer.women-vip:after{filter:drop-shadow(0 0 5px #ffd4e7)}
+.category.men-card:after,.real-offer.men-vip:after{filter:drop-shadow(0 0 5px #c9e4ff)}
+.category.women-card>* ,.category.men-card>*,
+.real-offer.women-vip>*,.real-offer.men-vip>*,
+.vip-showcase-card>*,.royal-vip-card>*{position:relative;z-index:1}
+@keyframes vipCardGlimmer{
+  0%,100%{background-position:0 0,0 0,0 0,150% 0;opacity:.34}
+  45%{opacity:.9}
+  65%{background-position:0 0,0 0,0 0,-80% 0;opacity:.72}
+}
+@keyframes vipStripShine{
+  0%,25%{background-position:150% 0}
+  70%,100%{background-position:-150% 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .vip-intro-strip:before,.category.women-card:after,.category.men-card:after,
+  .real-offer.women-vip:after,.real-offer.men-vip:after,
+  .vip-showcase-card:after,.royal-vip-card:after{animation:none}
+}
