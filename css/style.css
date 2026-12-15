@@ -2117,3 +2117,18 @@ body.auth-state-pending .top-actions #marriageAccountMenuBtn{
   #requestModal .wide-modal .primary-btn.full{transition:none!important}
   .member-menu-item:hover:before{animation:none!important}
 }
+
+
+/* Compact legal consent and optional policy reader in signup */
+.auth-terms-check{display:flex!important;align-items:flex-start;gap:8px;margin:9px 0 0!important;color:#737e90!important;font-size:10px!important;line-height:1.7}
+.auth-terms-check input{width:15px;height:15px;margin:2px 0 0;accent-color:#b3945d;flex:none}
+.auth-terms-link{display:inline-flex;align-items:center;margin:5px 0 0;padding:2px 0;border:0;background:transparent;color:#8a7044;font:inherit;font-size:10px;font-weight:850;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.auth-terms-link:hover{color:#5e4726}
+.terms-modal{width:min(100%,520px);max-height:calc(100dvh - 28px);overflow:hidden;display:flex;flex-direction:column;padding:23px 22px 18px;border:1px solid #e6d6b7;background:linear-gradient(145deg,#fff 0%,#fffdf8 100%)}
+.terms-modal h2{margin:4px 0 12px;color:#1c3153}
+.terms-content{overflow-y:auto;padding:2px 5px 10px 2px;color:#566276;font-size:11px;line-height:1.9}
+.terms-content h3{margin:12px 0 5px;color:#8a7044;font-size:13px}
+.terms-content p{margin:0 0 9px}
+.terms-version{color:#9299a5;font-size:9px}
+.terms-modal>.primary-btn{flex:none;margin-top:8px}
+@media(max-width:520px){.terms-modal{padding:21px 17px 15px;border-radius:20px}.terms-content{font-size:10px;line-height:1.85}}
