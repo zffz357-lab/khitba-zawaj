@@ -228,6 +228,7 @@ function renderMembers(){
    <div class="muted">VIP مشاهدة عروض النساء: ${vipInfo(m._vipWomenUntil)}</div>
    <div class="muted">VIP مشاهدة عروض الرجال: ${vipInfo(m._vipMenUntil)}</div>
    <div class="actions">
+    <button class="dark" onclick="adminChangeNickname('${m.user_id}')">تعديل الاسم المستعار</button>
     <button class="green" onclick="setStatus('${m.user_id}','approved')">قبول</button>
     <button class="red" onclick="setStatus('${m.user_id}','rejected')">رفض</button>
     <button class="black" onclick="setStatus('${m.user_id}','suspended')">إيقاف</button>
@@ -236,6 +237,18 @@ function renderMembers(){
    </div>
   </div>`;
  }).join('');
+}
+async function adminChangeNickname(id){
+ const profile=memberProfiles.find(p=>p.user_id===id);
+ const current=profile?.nickname||'';
+ const nickname=prompt('اكتب الاسم المستعار الجديد لهذا العضو. سيتم تطبيق مهلة 15 يوماً من تاريخ التعديل.',current);
+ if(nickname===null)return;
+ const value=nickname.trim();
+ if(value.length<2||value.length>24)return alert('يجب أن يكون الاسم بين حرفين و24 حرفاً.');
+ const {error}=await db.from('marriage_member_profiles').update({nickname:value,updated_at:new Date().toISOString()}).eq('user_id',id);
+ if(error)return alert('تعذر تعديل الاسم: '+error.message);
+ await loadMembers();
+ alert('تم تعديل الاسم المستعار. أصبح بإمكان العضو تغييره مجدداً بعد 15 يوماً.');
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function setStatus(id,status){
@@ -354,11 +367,11 @@ async function grantSubscription(){
  }
 })();
 </script>
-<script src="requests.js?v=20261216-1"></script><script src="settings.js"></script><script src="contact-requests.js?v=20261208-3"></script><script src="support.js?v=20261215-2"></script>
+<script src="requests.js?v=20261216-2"></script><script src="settings.js"></script><script src="contact-requests.js?v=20261208-3"></script><script src="support.js?v=20261215-2"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=20261216-1").catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=20261216-2").catch(console.error);
   });
 }
 </script>
