@@ -466,7 +466,7 @@ let marriageProfile = null;
 async function loadMarriageProfile() {
   if (!marriageDB || !marriageUser) return;
   const {data,error} = await marriageDB.from('marriage_member_profiles')
-    .select('nickname,avatar,nickname_changed_at')
+    .select('nickname,avatar,nickname_changed_at,residence_country,residence_city,origin_city,occupation,annual_income_range,profile_bio')
     .eq('user_id',marriageUser.id)
     .maybeSingle();
   if (error) {
@@ -474,6 +474,23 @@ async function loadMarriageProfile() {
     return;
   }
   marriageProfile = data || null;
+}
+
+function updateProfileCompletion(form) {
+  const fields = ['nickname','avatar','residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio'];
+  const weights = {nickname:15,avatar:5,residence_country:10,residence_city:10,origin_city:10,occupation:15,annual_income_range:15,profile_bio:20};
+  let score=0;
+  for (const name of fields) {
+    const value=form.elements[name]?.value;
+    if (String(value||'').trim()) score+=weights[name]||0;
+  }
+  const percent=Math.min(100,score);
+  const label=document.getElementById('profileCompletionPercent');
+  const bar=document.getElementById('profileCompletionBar');
+  const hint=document.getElementById('profileCompletionHint');
+  if(label)label.textContent=percent+'%';
+  if(bar)bar.style.width=percent+'%';
+  if(hint)hint.textContent=percent===100?'ممتاز! ملفك الشخصي مكتمل.':'أكمل الحقول الاختيارية المتبقية لرفع نسبة اكتمال ملفك.';
 }
 
 async function openMarriageProfile() {
@@ -490,6 +507,10 @@ async function openMarriageProfile() {
   const form = document.getElementById('marriageProfileForm');
   if (!form) return;
   form.elements.nickname.value = marriageProfile?.nickname || '';
+  for (const field of ['residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio']) {
+    if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] || '';
+  }
+  updateProfileCompletion(form);
 
   const choices = marriageAvatars[marriageMember.gender] || [];
   const selected = marriageProfile?.avatar || choices[0];
@@ -533,12 +554,19 @@ async function saveMarriageProfile(event) {
   button.disabled = true;
   button.textContent = 'جارٍ الحفظ...';
 
-  const {error} = await marriageDB.from('marriage_member_profiles').upsert({
+  const profileValues = {
     user_id: marriageUser.id,
     nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,
     avatar,
+    residence_country:form.elements.residence_country.value.trim(),
+    residence_city:form.elements.residence_city.value.trim(),
+    origin_city:form.elements.origin_city.value.trim(),
+    occupation:form.elements.occupation.value.trim(),
+    annual_income_range:form.elements.annual_income_range.value || null,
+    profile_bio:form.elements.profile_bio.value.trim(),
     updated_at: new Date().toISOString()
-  }, {onConflict:'user_id'});
+  };
+  const {error} = await marriageDB.from('marriage_member_profiles').upsert(profileValues, {onConflict:'user_id'});
 
   button.disabled = false;
   button.textContent = 'حفظ التعديلات';
