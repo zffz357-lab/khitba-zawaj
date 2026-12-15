@@ -1249,11 +1249,11 @@ async function submitMarriageRequest(event) {
   const ageTo = values.age_to ? Number(values.age_to) : null;
   const selectedGender = values.gender === 'رجل' ? 'male' : values.gender === 'امرأة' ? 'female' : '';
 
-  const showMessage = (message, error=false) => {
-    messageBox.hidden = false;
-    messageBox.textContent = message;
-    messageBox.className = error ? 'notice profile-error' : 'notice profile-success';
-  };
+  function showMessage(message,error=false){
+    messageBox.hidden=false;
+    messageBox.textContent=message;
+    messageBox.className=error?'notice profile-error':'notice profile-success';
+  }
 
   if (selectedGender !== marriageMember.gender) {
     showMessage('الجنس في الطلب يجب أن يطابق جنس حسابك المسجل.', true);
