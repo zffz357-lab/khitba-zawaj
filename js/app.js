@@ -1267,7 +1267,10 @@ document.addEventListener('DOMContentLoaded',async()=>{
     const workspaceActive=!!(workspace && !workspace.hidden);
     // Only write when the value really changes: writing `hidden` again fires a new
     // attribute mutation, which re-runs scan() forever and freezes the page.
-    const shouldHide=!(newest || workspaceActive);
+    // Show the floating button only when nothing else offers a way back:
+    // an open popup already carries its own back button inside the card.
+    const newestHasOwnBack=!!(newest && newest.querySelector('.marriage-universal-back'));
+    const shouldHide=newest ? newestHasOwnBack : !workspaceActive;
     if(floating.hidden!==shouldHide)floating.hidden=shouldHide;
     const activeModalId=newest?.id||'';
     if(floating.dataset.activeModal!==activeModalId)floating.dataset.activeModal=activeModalId;

@@ -161,7 +161,7 @@ async function loadAll(){
 }
 async function loadMembers(){
  const [mr,pr,sr] = await Promise.all([
-  db.from('marriage_members').select('*').order('created_at',{ascending:false}),
+  db.from('marriage_members').select('user_id,phone,gender,status,vip_women_access,vip_men_access,created_at,reviewed_at').order('created_at',{ascending:false}),
   db.from('marriage_member_profiles').select('user_id,nickname,avatar'),
   db.from('marriage_vip_subscriptions').select('user_id,audience,ends_at,active,payment_status')
  ]);
@@ -365,11 +365,11 @@ async function grantSubscription(){
  }
 })();
 </script>
-<script src="requests.js"></script><script src="settings.js"></script><script src="contact-requests.js?v=20261208-3"></script>
+<script src="requests.js?v=20261215-1"></script><script src="settings.js"></script><script src="contact-requests.js?v=20261208-3"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=20261208-3").catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=20261215-1").catch(console.error);
   });
 }
 </script>

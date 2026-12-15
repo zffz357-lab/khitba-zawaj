@@ -126,10 +126,11 @@
   }
 
   async function load() {
-    const [m,r,allMembers,subscriptions] = await Promise.all([
+    const [m,r,notes,allMembers,subscriptions] = await Promise.all([
       db.from('marriage_members').select('user_id,phone,gender,status')
         .eq('status','approved'),
-      db.from('marriage_requests').select('*').order('created_at',{ascending:false}),
+      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,contact_method,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
+      db.rpc('marriage_admin_request_notes'),
       db.from('marriage_members').select('status'),
       db.from('marriage_vip_subscriptions').select('id,active,ends_at,payment_status')
     ]);
@@ -137,6 +138,9 @@
     if(r.error) return el('raList').textContent = r.error.message;
     members = m.data || [];
     requests = r.data || [];
+    if(notes.error) console.warn('تعذر تحميل ملاحظات الإدارة:',notes.error.message);
+    const noteById = new Map((notes.data || []).map(n=>[n.id,n.admin_note]));
+    for(const x of requests) x.admin_note = noteById.get(x.id) ?? null;
     if(allMembers.error) console.warn('تعذر تحميل إحصائيات الأعضاء:',allMembers.error.message);
     if(subscriptions.error) console.warn('تعذر تحميل إحصائيات الاشتراكات:',subscriptions.error.message);
     el('raOwner').innerHTML = '<option value="">اختر صاحب الطلب</option>' +
