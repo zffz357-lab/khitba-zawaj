@@ -99,8 +99,32 @@ begin
   update public.marriage_contact_requests set profile_viewed_at=coalesce(profile_viewed_at,now())
    where id=p_contact_request_id and recipient_id=auth.uid() and status='pending' returning sender_id into v_sender;
   if v_sender is null then raise exception 'طلب التعارف غير موجود أو لم يعد بانتظار الرد'; end if;
-  select jsonb_build_object('nickname',mp.nickname,'avatar',mp.avatar,'gender',m.gender,'age',d.age,'city',coalesce(d.city,d.residence_city),'residence_country',d.residence_country,'residence_city',d.residence_city,'origin_city',d.origin_city,'occupation',d.occupation,'annual_income_range',case when d.share_income then d.annual_income_range else null end,'annual_income_currency',case when d.share_income then d.annual_income_currency else null end,'profile_bio',d.profile_bio,'marital_status',d.marital_status,'education_level',d.education_level,'education_specialty',d.education_specialty,'height_cm',d.height_cm,'height_accuracy',d.height_accuracy,'weight_kg',d.weight_kg,'weight_accuracy',d.weight_accuracy,'wants_children',d.wants_children,'has_children',d.has_children,'smoking_status',d.smoking_status,'hobbies',d.hobbies,'religion',d.religion,'financial_level',d.financial_level)
-  into v_profile from public.marriage_members m left join public.marriage_member_profiles mp on mp.user_id=m.user_id left join private.marriage_member_profile_details d on d.user_id=m.user_id
+  select jsonb_build_object(
+    'nickname',mp.nickname,'avatar',mp.avatar,'gender',m.gender,
+    'age',coalesce(d.age,r.age),'city',coalesce(d.city,d.residence_city,r.city),
+    'residence_country',d.residence_country,'residence_city',d.residence_city,'origin_city',d.origin_city,
+    'occupation',coalesce(d.occupation,r.job),
+    'annual_income_range',case when d.share_income then d.annual_income_range else null end,
+    'annual_income_currency',case when d.share_income then d.annual_income_currency else null end,
+    'profile_bio',coalesce(d.profile_bio,r.about),
+    'marital_status',coalesce(d.marital_status,r.marital_status),
+    'education_level',coalesce(d.education_level,r.education_level),
+    'education_specialty',coalesce(d.education_specialty,r.education_specialty),
+    'height_cm',coalesce(d.height_cm,r.height_cm),'height_accuracy',coalesce(d.height_accuracy,r.height_accuracy),
+    'weight_kg',coalesce(d.weight_kg,r.weight_kg),'weight_accuracy',coalesce(d.weight_accuracy,r.weight_accuracy),
+    'wants_children',coalesce(d.wants_children,r.wants_children),'has_children',coalesce(d.has_children,r.has_children),
+    'smoking_status',coalesce(d.smoking_status,r.smoking_status),
+    'hobbies',case when cardinality(coalesce(d.hobbies,'{}'))>0 then d.hobbies else coalesce(r.hobbies,'{}') end,
+    'religion',coalesce(d.religion,r.religion),'financial_level',coalesce(d.financial_level,r.financial_level)
+  ) into v_profile
+  from public.marriage_members m
+  left join public.marriage_member_profiles mp on mp.user_id=m.user_id
+  left join private.marriage_member_profile_details d on d.user_id=m.user_id
+  left join lateral (
+    select age,city,job,about,marital_status,education_level,education_specialty,height_cm,height_accuracy,
+      weight_kg,weight_accuracy,wants_children,has_children,smoking_status,hobbies,religion,financial_level
+    from public.marriage_requests where member_id=m.user_id order by created_at desc limit 1
+  ) r on true
   where m.user_id=v_sender and m.status='approved';
   if v_profile is null then raise exception 'تعذر تحميل الملف الشخصي'; end if;
   return v_profile;
@@ -116,10 +140,17 @@ begin
   if auth.uid() is null then raise exception 'يجب تسجيل الدخول'; end if;
   if not exists(select 1 from public.marriage_members where user_id=auth.uid() and status='approved') then raise exception 'العضوية غير مفعّلة'; end if;
   update public.marriage_contact_requests set read_at=now() where recipient_id=auth.uid() and read_at is null;
-  return query select c.id,c.request_id,(c.recipient_id=auth.uid()),coalesce(mp.nickname,'عضو مسجل'),coalesce(mp.avatar,'👤'),c.identity_revealed,c.message,c.status,c.created_at,d.age,d.city,coalesce(d.occupation,''),c.profile_viewed_at,c.read_at
+  return query select c.id,c.request_id,(c.recipient_id=auth.uid()),coalesce(mp.nickname,'عضو مسجل'),coalesce(mp.avatar,'👤'),
+    c.identity_revealed,c.message,c.status,c.created_at,coalesce(d.age,r.age),coalesce(d.city,d.residence_city,r.city),
+    coalesce(d.occupation,r.job,''),c.profile_viewed_at,c.read_at
   from public.marriage_contact_requests c
   left join public.marriage_member_profiles mp on mp.user_id=case when c.recipient_id=auth.uid() then c.sender_id else c.recipient_id end
   left join private.marriage_member_profile_details d on d.user_id=case when c.recipient_id=auth.uid() then c.sender_id else c.recipient_id end
+  left join lateral (
+    select age,city,job from public.marriage_requests
+    where member_id=case when c.recipient_id=auth.uid() then c.sender_id else c.recipient_id end
+    order by created_at desc limit 1
+  ) r on true
   where c.sender_id=auth.uid() or c.recipient_id=auth.uid() order by c.created_at desc;
 end;
 $$;
