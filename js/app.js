@@ -689,7 +689,7 @@ async function loadFeed(category) {
   box.innerHTML = '<div class="notice">جارٍ تحميل الطلبات...</div>';
 
   const fields = [
-    'id','member_id','gender','age','job','city','religion','hobbies','preferred_hobbies','education_level','education_specialty','request_photo_url','weight_kg','weight_accuracy','height_cm','height_accuracy',
+    'id','member_id','gender','age','job','city','religion','hobbies','preferred_hobbies','education_level','education_specialty','request_photo_url','weight_kg','weight_accuracy','height_cm','height_accuracy','wants_children','has_children','smoking_status',
     'preferred_religion','age_from','age_to','about','partner','marital_status',
     'preferred_partner_statuses','accepts_polygamy','contact_method','contact_phone','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
@@ -773,6 +773,8 @@ async function renderRequestCard(r) {
   const polygamyTag=r.gender==='female'&&r.accepts_polygamy===true?'<span class="marital-tag">تقبل التعدد</span>':'';
   const measureText=(value,accuracy,unit)=>value===null||value===undefined||value===''?'':(accuracy==='approximate'?'حوالي ':'')+Number(value).toLocaleString('en-US')+' '+unit+(accuracy==='exact'?' · دقيق':'');
   const measureTags=[r.weight_kg!==null&&r.weight_kg!==undefined?'<span class="measure-tag">الوزن: '+escapeHTML(measureText(r.weight_kg,r.weight_accuracy,'كغ'))+'</span>':'',r.height_cm!==null&&r.height_cm!==undefined?'<span class="measure-tag">الطول: '+escapeHTML(measureText(r.height_cm,r.height_accuracy,'سم'))+'</span>':''].join('');
+  const familyLabels={wants_children:{yes:'يرغب بالإنجاب',no:'لا يرغب بالإنجاب',depends:'الإنجاب حسب الظروف',prefer_not_to_say:'يفضل عدم الإجابة'},has_children:{yes:'لديه أطفال',no:'ليس لديه أطفال',prefer_not_to_say:'يفضل عدم الإجابة'},smoking_status:{smoker:'مدخن',non_smoker:'غير مدخن',prefer_not_to_say:'يفضل عدم الإجابة'}};
+  const familyTags=[r.wants_children,r.has_children,r.smoking_status].map((v,i)=>{const k=['wants_children','has_children','smoking_status'][i];return v&&familyLabels[k][v]?'<span class="measure-tag">'+familyLabels[k][v]+'</span>':'';}).join('');
   const vip = r.request_type === 'VIP';
   const theme = vip
     ? (r.gender === 'female' ? 'women-vip' : 'men-vip')
@@ -804,7 +806,7 @@ async function renderRequestCard(r) {
       ${renderAdminBadges(r)}
     </div>
     <div class="offer-details offer-preview">
-      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div><div class="request-card-tags">${measureTags}${(r.hobbies||[]).slice(0,5).map(v=>"<span>#"+escapeHTML(v)+"</span>").join("")}</div>
+      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div><div class="request-card-tags">${measureTags}${familyTags}${(r.hobbies||[]).slice(0,5).map(v=>"<span>#"+escapeHTML(v)+"</span>").join("")}</div>
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
@@ -872,6 +874,9 @@ function openRequestDetails(id) {
         ${row('المهنة', r.job)}
         ${row('الوزن',r.weight_kg!==null&&r.weight_kg!==undefined?measureText(r.weight_kg,r.weight_accuracy,'كغ'):'')}
         ${row('الطول',r.height_cm!==null&&r.height_cm!==undefined?measureText(r.height_cm,r.height_accuracy,'سم'):'')}
+        ${row('الرغبة بالإنجاب مستقبلاً',({yes:'نعم',no:'لا',depends:'حسب الظروف',prefer_not_to_say:'أفضل عدم الإجابة'})[r.wants_children]||'')}
+        ${row('الأطفال من زواج سابق',({yes:'نعم',no:'لا',prefer_not_to_say:'أفضل عدم الإجابة'})[r.has_children]||'')}
+        ${row('التدخين',({smoker:'مدخن',non_smoker:'غير مدخن',prefer_not_to_say:'أفضل عدم الإجابة'})[r.smoking_status]||'')}
         ${row('المستوى الدراسي', ({primary:'ابتدائي',preparatory:'إعدادي',secondary:'ثانوي',university:'جامعي'})[r.education_level]||'')}
         ${row('الاختصاص الجامعي',r.education_specialty)}
         ${row('الوضع المادي', r.financial_level)}
@@ -1319,6 +1324,7 @@ async function submitMarriageRequest(event) {
     hobbies,preferred_hobbies:preferredHobbies,
     weight_kg:values.weight_kg?Number(values.weight_kg):null,weight_accuracy:values.weight_kg?values.weight_accuracy:null,
     height_cm:values.height_cm?Number(values.height_cm):null,height_accuracy:values.height_cm?values.height_accuracy:null,
+    wants_children:values.wants_children||null,has_children:values.has_children||null,smoking_status:values.smoking_status||null,
     education_level:values.education_level||null,
     education_specialty:values.education_level==='university'?(values.education_specialty||'').trim()||null:null,
     request_photo_url:values.request_photo_url||null,
