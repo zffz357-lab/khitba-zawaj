@@ -55,9 +55,6 @@ $function$;
 
 revoke all on function public.marriage_enforce_request_category() from public, anon, authenticated;
 
--- Allow members to check their own active package; existing RLS limits rows to owner/admin.
-grant select on public.marriage_vip_subscriptions to authenticated;
-
 drop trigger if exists marriage_enforce_request_category on public.marriage_requests;
 create trigger marriage_enforce_request_category
 before insert or update of member_id, gender, request_type
