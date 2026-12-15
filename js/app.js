@@ -343,7 +343,7 @@ function updateLoginButton() {
     menu.className = 'member-account-menu';
     
     menu.innerHTML = `
-      <div class="member-menu-heading"><span class="member-menu-avatar">♡</span><span><b>مساحتك الخاصة</b><small class="member-menu-caption">إدارة حسابك بسهولة</small></span></div>
+      <div class="member-menu-heading"><span class="member-menu-avatar member-menu-signet" aria-hidden="true"><i></i></span><span><b>مساحتك الخاصة</b><small class="member-menu-caption">إدارة حسابك بسهولة</small></span></div>
       <button type="button" class="member-menu-item" data-action="profile"><span>♙</span><b>إعدادات الحساب</b><i>›</i></button>
       <button type="button" class="member-menu-item" data-action="requests"><span>▤</span><b>طلباتي</b><i>›</i></button>
       <button type="button" class="member-menu-item" data-action="new-request"><span>＋</span><b>إضافة طلب زواج</b><i>›</i></button>

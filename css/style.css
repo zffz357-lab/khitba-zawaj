@@ -1941,3 +1941,179 @@ body.auth-state-pending .top-actions #marriageAccountMenuBtn{
   animation:none!important;transition:none!important;
  }
 }
+
+
+/* Royal tactile menus: account panel + add-request experience */
+#marriageAccountMenu.member-account-menu{
+  width:min(340px,calc(100vw - 22px))!important;
+  padding:13px!important;
+  border:1px solid #d6b66f!important;
+  border-radius:23px!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,#f6e8c85c,transparent 36%),
+    linear-gradient(150deg,#fffefa 0%,#f4f6fb 54%,#fffaf0 100%)!important;
+  box-shadow:0 22px 58px #101d3540,0 0 0 1px #fff inset,0 0 20px #d8b86b28!important;
+  isolation:isolate;
+}
+#marriageAccountMenu:before{
+  content:"";position:absolute;inset:0 12% auto;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#d8b86b,#fff1c8,#d8b86b,transparent);
+  opacity:.9;
+}
+.member-menu-heading{
+  position:relative;gap:12px;padding:10px 8px 15px!important;margin-bottom:9px!important;
+  border-bottom:1px solid #dfd3b9!important;
+}
+.member-menu-heading b{font-size:13px!important;color:#1b3153}
+.member-menu-heading small{font-size:10px!important;color:#858b98}
+.member-menu-avatar,.member-menu-signet{
+  width:43px!important;height:43px!important;border-radius:15px!important;
+  display:grid;place-items:center;position:relative;flex:none;
+  color:#fff!important;font-size:0!important;
+  background:linear-gradient(145deg,#172b4d,#39577d 58%,#a17a3c)!important;
+  border:1px solid #d9bd7a;box-shadow:0 5px 15px #172b5238,inset 0 1px 0 #ffffff60;
+}
+.member-menu-signet:before,.member-menu-signet:after{
+  content:"";position:absolute;width:18px;height:18px;border:2px solid #f4d58c;border-radius:50%;
+  transform:rotate(-35deg);box-shadow:0 0 8px #f4d58c65;
+}
+.member-menu-signet:after{transform:translate(6px,-2px) rotate(35deg);border-color:#fff0c4}
+.member-menu-signet i{position:absolute;width:7px;height:7px;top:7px;right:9px;background:#fff2c6;transform:rotate(45deg);box-shadow:0 0 8px #ffe6a0}
+.member-menu-item{
+  position:relative!important;overflow:hidden!important;isolation:isolate;
+  min-height:53px;margin:6px 0;padding:9px 10px!important;gap:11px!important;
+  border:1px solid #e8e1d3!important;border-radius:15px!important;
+  color:#263b5d!important;
+  background:linear-gradient(110deg,#fff 0%,#f8f7f3 55%,#fff 100%)!important;
+  box-shadow:0 3px 9px #172b520b,inset 0 1px 0 #fff;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .25s ease,filter .2s ease!important;
+}
+.member-menu-item:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 20%,#fff8df 49%,transparent 72%);
+  background-size:220% 100%;background-position:140% 0;opacity:0;
+}
+.member-menu-item>span{
+  width:34px!important;height:34px!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#fff0c9,#d7b36d)!important;color:#62491d!important;
+  border:1px solid #dfc58e;box-shadow:0 3px 9px #8e6a2820,inset 0 1px 0 #fff;
+  font-size:18px!important;
+}
+.member-menu-item>b{font-size:12px!important;font-weight:900!important}
+.member-menu-item>i{font-size:22px!important;color:#a27e43!important}
+.member-menu-item:hover,.member-menu-item:focus-visible{
+  transform:translateY(-2px)!important;border-color:#d4b16b!important;
+  box-shadow:0 8px 18px #172b521b,0 0 12px #d8b86b24!important;filter:brightness(1.02);
+}
+.member-menu-item:hover:before,.member-menu-item:focus-visible:before{opacity:.9;animation:royalMenuShine .9s ease}
+.member-menu-item:active{transform:translateY(1px) scale(.975)!important;box-shadow:inset 0 3px 8px #172b5220!important}
+.member-account-menu.gender-male .member-menu-item>span{background:linear-gradient(145deg,#e5f2ff,#8bb9e5)!important;color:#174a7a!important;border-color:#a9cbea}
+.member-account-menu.gender-female .member-menu-item>span{background:linear-gradient(145deg,#fff0f7,#e9a9c7)!important;color:#8d3c65!important;border-color:#e8b6cf}
+.member-account-menu .member-menu-logout{
+  border-color:#efd9d8!important;background:linear-gradient(110deg,#fffafa,#fff1f0)!important;color:#9b424b!important;
+}
+.member-account-menu .member-menu-logout>span{background:linear-gradient(145deg,#ffe6e5,#e8aaaa)!important;color:#9c3d48!important;border-color:#edc1c1}
+.member-menu-divider{height:1px!important;margin:10px 5px!important;background:linear-gradient(90deg,transparent,#d9c79e,transparent)!important}
+@keyframes royalMenuShine{from{background-position:140% 0}to{background-position:-140% 0}}
+
+#requestModal .wide-modal{
+  width:min(100%,690px)!important;max-height:calc(100dvh - 24px)!important;
+  padding:24px!important;border:1px solid #d8bd83!important;border-radius:25px!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,#f4e4c850,transparent 34%),
+    linear-gradient(155deg,#fffefa 0%,#f7f8fb 58%,#fffaf1 100%)!important;
+  box-shadow:0 28px 80px #101d3555,0 0 0 1px #fff inset!important;
+  position:relative;isolation:isolate;
+}
+#requestModal .wide-modal:before{
+  content:"";position:absolute;top:0;left:12%;right:12%;height:3px;border-radius:0 0 8px 8px;
+  background:linear-gradient(90deg,transparent,#d2aa5f,#fff0bf,#d2aa5f,transparent);
+}
+#requestModal .modal-symbol{
+  width:58px;height:58px;margin:2px auto 10px;display:grid;place-items:center;
+  border:1px solid #d8bd83;border-radius:19px;
+  color:#f8e6b5;font-size:0;
+  background:radial-gradient(circle at 35% 25%,#47658c,#1b3154 62%,#111f37);
+  box-shadow:0 8px 20px #172b5230,0 0 17px #d8b86b38,inset 0 1px 0 #ffffff65;
+}
+#requestModal .modal-symbol:before{
+  content:"";width:25px;height:25px;border:2px solid #f4d58c;border-radius:50%;
+  box-shadow:inset 0 0 0 3px #1b3154,0 0 10px #f4d58c70;
+  transform:rotate(-35deg);
+}
+#requestModal .modal-symbol:after{
+  content:"";position:absolute;width:8px;height:8px;margin:-33px 0 0 25px;
+  background:linear-gradient(135deg,#fff5c9,#c79b4b);transform:rotate(45deg);
+  box-shadow:0 0 10px #ffe6a0;border-radius:2px;
+}
+#requestModal .wide-modal>h2{color:#1c3153;font-size:22px;font-weight:950;margin:4px 0 6px}
+#requestModal .wide-modal>p{color:#747f91;font-size:11px;line-height:1.8;margin:0 0 17px}
+#requestModal .form-grid{
+  gap:12px;padding:15px;border:1px solid #e7dfd0;border-radius:19px;
+  background:linear-gradient(145deg,#ffffffd9,#f7f8fbdd);
+  box-shadow:inset 0 1px 0 #fff,0 6px 18px #172b5208;
+}
+#requestModal .form-grid>label,#requestModal .full-field>label{
+  display:block;margin:0!important;color:#354966;font-size:11px;font-weight:900;
+}
+#requestModal .form-grid input,#requestModal .form-grid select,#requestModal .form-grid textarea,
+#requestModal .wide-modal>label select,#requestModal .wide-modal>label input{
+  width:100%;min-height:44px;margin-top:7px;padding:10px 12px;
+  border:1px solid #d9dfe8;border-radius:12px;
+  background:linear-gradient(180deg,#fff,#fbfcfe);color:#263b59;
+  font:inherit;font-size:12px;box-shadow:0 2px 6px #172b5208,inset 0 1px 0 #fff;
+  transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+#requestModal .form-grid textarea{min-height:94px;resize:vertical;line-height:1.8}
+#requestModal .form-grid input:focus,#requestModal .form-grid select:focus,#requestModal .form-grid textarea:focus,
+#requestModal .wide-modal>label select:focus,#requestModal .wide-modal>label input:focus{
+  outline:none;border-color:#c5a15e;box-shadow:0 0 0 3px #d8b86b2b,0 5px 14px #172b5210;
+  transform:translateY(-1px);
+}
+#requestModal .form-grid input::placeholder,#requestModal .form-grid textarea::placeholder{color:#a1a8b4}
+#requestModal .form-grid small{display:block;margin-top:6px;color:#7a8493;font-size:9px;line-height:1.7}
+#requestModal .form-grid .notice{
+  padding:12px 14px;border:1px solid #e6d5ad;border-radius:13px;
+  background:linear-gradient(110deg,#fff8e8,#fffdf7);color:#735a2d;line-height:1.8;
+}
+#requestModal .wide-modal>.notice{
+  border:1px solid #e6d5ad;background:linear-gradient(110deg,#fff8e8,#fffdf7);
+  color:#735a2d;border-radius:13px;line-height:1.8;
+}
+#requestModal .wide-modal .primary-btn.full{
+  min-height:49px;margin-top:15px;border:1px solid #d6b66e;border-radius:15px;
+  background:linear-gradient(115deg,#176c55,#13866b 48%,#0d594d);
+  color:#fffdf4;font-size:13px;font-weight:950;letter-spacing:.1px;
+  box-shadow:0 7px 19px #0b765333,inset 0 1px 0 #ffffff55,0 0 0 1px #e7d29a55;
+  position:relative;overflow:hidden;transition:transform .2s,box-shadow .25s,filter .2s;
+}
+#requestModal .wide-modal .primary-btn.full:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 20%,#ffffffa0 49%,transparent 72%);
+  background-size:220% 100%;background-position:140% 0;
+}
+#requestModal .wide-modal .primary-btn.full:hover{
+  transform:translateY(-2px);filter:brightness(1.06);
+  box-shadow:0 10px 24px #0b76534a,0 0 14px #47c9a24a;
+}
+#requestModal .wide-modal .primary-btn.full:hover:before{animation:royalMenuShine .9s ease}
+#requestModal .wide-modal .primary-btn.full:active{transform:translateY(1px) scale(.99)}
+#requestModal .close{
+  width:34px;height:34px;left:13px;top:12px;border:1px solid #e4dccb;border-radius:11px;
+  background:linear-gradient(145deg,#fff,#f4f0e7);color:#6e7787;line-height:1;
+  box-shadow:0 3px 9px #172b5210;
+}
+#requestModal .wide-modal>label{color:#354966;font-size:11px;font-weight:900}
+@media(max-width:700px){
+  #marriageAccountMenu.member-account-menu{width:min(330px,calc(100vw - 18px))!important;padding:11px!important}
+  .member-menu-item{min-height:49px!important;padding:8px 9px!important}
+  #requestModal .wide-modal{padding:19px 14px!important;border-radius:21px!important}
+  #requestModal .form-grid{padding:11px;gap:10px}
+  #requestModal .form-grid input,#requestModal .form-grid select,#requestModal .form-grid textarea{min-height:42px}
+  #requestModal .modal-symbol{width:52px;height:52px;border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .member-menu-item,#requestModal .form-grid input,#requestModal .form-grid select,#requestModal .form-grid textarea,
+  #requestModal .wide-modal .primary-btn.full{transition:none!important}
+  .member-menu-item:hover:before{animation:none!important}
+}
