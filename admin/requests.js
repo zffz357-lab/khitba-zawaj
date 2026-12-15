@@ -80,6 +80,13 @@
           <label>المهنة<input id="raJob" required></label>
           <label>المدينة<input id="raCity" required></label>
           <label>نوع الطلب<select id="raType"><option value="عادي">عادي — إضافة يدوية</option><option value="VIP">VIP</option></select></label>
+          <label>اسم العرض على البطاقة<input id="raDisplayName" maxlength="24"></label>
+          <label>الرمز الشخصي<input id="raDisplayAvatar" maxlength="12"></label>
+          <label>مسار الصورة الشخصية<input id="raPhotoPath" placeholder="مسار صورة التخزين — اختياري"></label>
+          <label>الشهادة<select id="raEducation"><option value="">غير محدد</option><option>ابتدائي</option><option>إعدادي</option><option>ثانوي</option><option>جامعي</option></select></label>
+          <label>الاختصاص الجامعي<input id="raEducationSpecialty" maxlength="100"></label>
+          <label>الهوايات<select id="raHobbies" multiple size="5"><option>كرة القدم</option><option>كرة السلة</option><option>التنس</option><option>السباحة</option><option>المشي</option><option>الركض</option><option>ركوب الدراجة</option><option>اللياقة البدنية</option><option>تمارين النادي</option><option>السفر</option><option>التصوير</option><option>الرسم</option><option>الموسيقى</option><option>قراءة الكتب</option><option>قراءة الروايات</option><option>قراءة القصص</option><option>الطبخ</option><option>الألعاب الإلكترونية</option><option>الشطرنج</option><option>مشاهدة الأفلام</option><option>مشاهدة المسلسلات</option><option>الاسترخاء</option><option>التطوع والعمل الخيري</option><option>تعلم اللغات</option></select></label>
+          <label>هوايات الشريك<select id="raPreferredHobbies" multiple size="5"><option>كرة القدم</option><option>كرة السلة</option><option>التنس</option><option>السباحة</option><option>المشي</option><option>الركض</option><option>ركوب الدراجة</option><option>اللياقة البدنية</option><option>تمارين النادي</option><option>السفر</option><option>التصوير</option><option>الرسم</option><option>الموسيقى</option><option>قراءة الكتب</option><option>قراءة الروايات</option><option>قراءة القصص</option><option>الطبخ</option><option>الألعاب الإلكترونية</option><option>الشطرنج</option><option>مشاهدة الأفلام</option><option>مشاهدة المسلسلات</option><option>الاسترخاء</option><option>التطوع والعمل الخيري</option><option>تعلم اللغات</option></select></label>
           <label>الطائفة<input id="raReligion"></label>
           <label>الطائفة المطلوبة<input id="raPreferred"></label>
           <label>العمر المطلوب من<input id="raFrom" type="number" min="18"></label>
