@@ -1350,7 +1350,7 @@ async function submitMarriageRequest(event) {
   button.disabled = true;
   button.textContent = 'جارٍ حفظ الطلب...';
   showMessage('جارٍ حفظ طلبك داخل التطبيق...');
-  let uploadedPhotoPath=null;
+  let uploadedPhotoPath=null,requestCreated=false;
   try {
     if(photoFile){
       const ext=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';
@@ -1361,6 +1361,7 @@ async function submitMarriageRequest(event) {
     }
     const {data:createdRequest,error} = await marriageDB.from('marriage_requests').insert(payload).select('id').single();
     if (error) throw error;
+    requestCreated=true;
     if (contactMethod === 'admin') {
       const {error:privateContactError} = await marriageDB.rpc('marriage_save_private_request_contact', {
         p_request_id: createdRequest.id,
@@ -1383,7 +1384,7 @@ async function submitMarriageRequest(event) {
       button.textContent = 'حفظ الطلب وإرساله للمراجعة';
     }, 1800);
   } catch (error) {
-    if(uploadedPhotoPath) await marriageDB.storage.from('marriage-request-photos').remove([uploadedPhotoPath]);
+    if(uploadedPhotoPath&&!requestCreated) await marriageDB.storage.from('marriage-request-photos').remove([uploadedPhotoPath]);
     showMessage('تعذر حفظ الطلب: ' + (error.message || 'خطأ غير معروف'), true);
     button.disabled = false;
     button.textContent = 'حفظ الطلب وإرساله للمراجعة';
