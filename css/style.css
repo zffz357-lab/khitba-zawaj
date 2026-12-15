@@ -1865,3 +1865,79 @@ body.auth-state-pending .top-actions #marriageAccountMenuBtn{
 @media(prefers-reduced-motion:reduce){
   .topbar,.topbar:before{animation:none!important}
 }
+
+
+/* Jewel-like action buttons: add request + member account */
+.top-actions .top-action-add,
+.top-actions .top-action-login,
+.top-actions .member-account-trigger{
+ position:relative;isolation:isolate;overflow:hidden;min-height:43px;padding:0 17px;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;
+ font:inherit;font-size:12px;font-weight:900;letter-spacing:.1px;cursor:pointer;
+ transform:translateZ(0);transition:transform .22s ease,filter .22s ease,box-shadow .3s ease;
+}
+.top-actions .top-action-add{
+ color:#fffdf4;border:1px solid #d6b66e;
+ background:linear-gradient(120deg,#176c55 0%,#13866b 48%,#0d594d 100%);
+ box-shadow:0 5px 16px #0b76532e,inset 0 1px 0 #ffffff45,0 0 0 1px #e7d29a55;
+ animation:addButtonPulse 4.8s ease-in-out infinite;
+}
+.top-actions .top-action-login,.top-actions .member-account-trigger{
+ color:#fff8e8;border:1px solid #d9bd7a;
+ background:linear-gradient(120deg,#142746 0%,#263e68 48%,#432d55 100%);
+ box-shadow:0 5px 17px #192e542e,inset 0 1px 0 #ffffff40,0 0 0 1px #f0d99b42;
+ animation:accountButtonPulse 5.2s ease-in-out infinite;
+}
+.top-actions .member-account-trigger.gender-male{
+ color:#fff8e8;border-color:#c8b16e;background:linear-gradient(120deg,#142746,#263e68 52%,#432d55);
+}
+.top-actions .member-account-trigger.gender-female{
+ color:#fff8e8;border-color:#e1b5cb;background:linear-gradient(120deg,#54213f,#873e66 52%,#492b55);
+}
+.top-actions .top-action-add:before,.top-actions .top-action-login:before,.top-actions .member-account-trigger:before{
+ content:"";position:absolute;z-index:-1;inset:-1px;border-radius:inherit;
+ background:linear-gradient(108deg,transparent 12%,#ffffff00 35%,#ffffffa8 49%,#ffffff00 63%,transparent 86%);
+ background-size:230% 100%;animation:actionButtonShimmer 4.6s ease-in-out infinite;pointer-events:none;
+}
+.top-actions .top-action-add:after,.top-actions .top-action-login:after,.top-actions .member-account-trigger:after{
+ content:"";position:absolute;inset:1px;border-radius:inherit;border:1px solid #ffffff25;pointer-events:none;
+}
+.top-actions .member-account-trigger .member-trigger-icon{
+ color:#f9e5ad;background:#ffffff19;box-shadow:inset 0 1px 2px #ffffff30,0 0 10px #f4d58c20;
+}
+.top-actions .member-account-trigger .member-trigger-chevron{color:#f9e5ad;opacity:.9}
+.top-actions .top-action-add:hover,.top-actions .top-action-login:hover,.top-actions .member-account-trigger:hover{
+ transform:translateY(-2px) scale(1.025);filter:brightness(1.08);
+}
+.top-actions .top-action-add:active,.top-actions .top-action-login:active,.top-actions .member-account-trigger:active{
+ transform:translateY(1px) scale(.98);
+}
+@keyframes actionButtonShimmer{
+ 0%,48%{background-position:140% 0;opacity:.15}
+ 68%{opacity:.9}
+ 100%{background-position:-140% 0;opacity:.15}
+}
+@keyframes addButtonPulse{
+ 0%,100%{box-shadow:0 5px 16px #0b76532e,inset 0 1px 0 #ffffff45,0 0 0 1px #e7d29a35}
+ 50%{box-shadow:0 7px 21px #0b76534a,inset 0 1px 0 #ffffff55,0 0 13px #47c9a25c}
+}
+@keyframes accountButtonPulse{
+ 0%,100%{box-shadow:0 5px 17px #192e542e,inset 0 1px 0 #ffffff40,0 0 0 1px #f0d99b30}
+ 50%{box-shadow:0 7px 23px #192e5445,inset 0 1px 0 #ffffff55,0 0 14px #d8b86c60}
+}
+@media(max-width:700px){
+ .top-actions .top-action-add,.top-actions .top-action-login,.top-actions .member-account-trigger{
+  min-height:35px;padding:0 9px;gap:4px;font-size:9px;
+ }
+}
+@media(max-width:360px){
+ .top-actions .top-action-add,.top-actions .top-action-login,.top-actions .member-account-trigger{
+  min-height:32px;padding:0 7px;font-size:8px;gap:3px;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .top-actions .top-action-add,.top-actions .top-action-login,.top-actions .member-account-trigger,
+ .top-actions .top-action-add:before,.top-actions .top-action-login:before,.top-actions .member-account-trigger:before{
+  animation:none!important;transition:none!important;
+ }
+}
