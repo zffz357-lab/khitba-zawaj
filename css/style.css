@@ -2252,3 +2252,11 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .support-privacy-note{font-size:10px;line-height:1.8}
 .support-success{border:1px solid #2c9b70;color:#18784f}
 .footer-support-link{display:block;margin:7px auto 0;border:0;background:transparent;color:#9a7b48;font:inherit;font-size:10px;text-decoration:underline}
+
+
+.card-preview-section{max-width:1120px;margin:35px auto;padding:0 12px}
+.demo-preview-banner{display:flex;flex-direction:column;gap:4px;padding:15px 17px;margin-bottom:17px;border:1px dashed #c59d58;border-radius:15px;background:#fff9eb;color:#795b27}
+.demo-preview-banner b{font-size:14px}.demo-preview-banner span{font-size:11px;line-height:1.8}
+.demo-preview-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#requestDetailsModal .demo-details-note{width:min(100% - 30px,680px);margin:14px auto 0;padding:10px 13px;border-radius:12px;background:#fff5df;color:#805d20;font-size:11px;text-align:center}
+@media(max-width:700px){.demo-preview-grid{grid-template-columns:1fr}}
