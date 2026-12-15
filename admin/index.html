@@ -41,7 +41,7 @@ button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:bol
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
 <button class="primary" style="width:100%" onclick="login()">دخول لوحة الإدارة</button>
-<button class="secondary" style="width:100%;margin-top:8px" onclick="registerAdmin()">إنشاء حساب المدير لأول مرة</button>
+<p class="muted">حسابات الإدارة تُنشأ وتُفعّل مسبقاً من مالك النظام. لا يوجد تسجيل مدير مفتوح للعامة.</p>
 <div id="loginMsg" class="message hidden"></div>
 </section>
 
@@ -126,28 +126,12 @@ async function login(){
  if(!email||!password)return msg('loginMsg','أدخل البريد وكلمة المرور.');
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error)return msg('loginMsg','تعذر تسجيل الدخول: '+error.message);
- const {data:claimed,error:claimError}=await db.rpc('marriage_claim_admin_invite');
- if(claimError||!claimed){await db.auth.signOut();return msg('loginMsg','هذا البريد غير مدعو لإدارة التطبيق.');}
  const {data:admin,error:adminError}=await db.from('marriage_admins')
    .select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(adminError||!admin){
    await db.auth.signOut();
    return msg('loginMsg','هذا الحساب غير مسجل كمدير في التطبيق.');
  }
- document.getElementById('login').classList.add('hidden');
- document.getElementById('dashboard').classList.remove('hidden');
- await loadAll();
-}
-async function registerAdmin(){
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
- if(!email||!password)return msg('loginMsg','أدخل البريد وكلمة المرور أولاً.');
- if(password.length<6)return msg('loginMsg','كلمة المرور يجب ألا تقل عن 6 أحرف.');
- const {data,error}=await db.auth.signUp({email,password});
- if(error)return msg('loginMsg','تعذر إنشاء الحساب: '+error.message);
- if(!data.session)return msg('loginMsg','تم إنشاء الحساب. أكمل تأكيد البريد إذا طُلب منك، ثم ارجع وسجّل الدخول.');
- const {data:claimed,error:claimError}=await db.rpc('marriage_claim_admin_invite');
- if(claimError||!claimed){await db.auth.signOut();return msg('loginMsg','هذا البريد غير مدعو لإدارة التطبيق.');}
  document.getElementById('login').classList.add('hidden');
  document.getElementById('dashboard').classList.remove('hidden');
  await loadAll();
@@ -355,7 +339,6 @@ async function grantSubscription(){
 (async()=>{
  const {data}=await db.auth.getSession();
  if(data.session){
-  const {data:claimed}=await db.rpc('marriage_claim_admin_invite');
   const {data:admin}=await db.from('marriage_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
   if(admin){
    document.getElementById('login').classList.add('hidden');
