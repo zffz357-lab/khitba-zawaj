@@ -2267,3 +2267,17 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 /* Automatic request category helper */
 .request-type-hint{margin:8px 0 12px;padding:11px 14px;border:1px solid #e6d8b8;border-radius:13px;background:linear-gradient(125deg,#fffaf0,#f4f0e6);color:#6e5830;font-size:11px;line-height:1.8}
 #requestTypeLabel[hidden],#requestTypeHint[hidden]{display:none!important}
+
+
+/* Marital status and partner preference chips */
+.preference-field{padding:13px;border:1px solid #e8dfce;border-radius:15px;background:linear-gradient(145deg,#fffdf8,#f8f5ee)}
+.preference-heading{display:block;margin-bottom:9px;color:#253653;font-size:12px;font-weight:900}
+.preference-chips,.marital-tags{display:flex;flex-wrap:wrap;gap:7px}
+.preference-chip{display:inline-flex!important;align-items:center;gap:7px;margin:0!important;padding:8px 12px;border:1px solid #dfd5c2;border-radius:999px;background:#fff;color:#31415e!important;font-size:11px!important;cursor:pointer;transition:.2s}
+.preference-chip:has(input:checked){border-color:#bd9b5c;background:linear-gradient(120deg,#f8efd9,#fff);box-shadow:0 4px 12px #b99b6220;color:#785a28!important}
+.preference-chip input{width:auto!important;margin:0!important;accent-color:#a9874b}
+.preference-field small{display:block;margin-top:8px;color:#8b8b8b;font-size:10px}
+.marital-tag{display:inline-flex;padding:4px 9px;border:1px solid #d9c69e;border-radius:999px;background:#fbf5e8;color:#765c2c;font-size:10px;font-weight:900}
+.marital-tags{margin-bottom:7px}
+#requestPolygamyField{grid-column:1/-1}
+#requestPolygamyField select{width:100%}
