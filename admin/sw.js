@@ -1,4 +1,4 @@
-const CACHE = "khitba-admin-pwa-v7";
+const CACHE = "khitba-admin-pwa-v8";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/app.svg", "./contact-requests.js?v=20261208-3"];
 
 self.addEventListener("install", event => {
