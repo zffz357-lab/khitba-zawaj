@@ -227,7 +227,7 @@
         '<span>♡ '+x._likes+' إعجاب</span> · <span>مشاهدات: '+x._views+'</span>'+
         '<div><button class="dark" data-private-contact="'+x.id+'">رقم الاتصال السري</button>'+
         '<button class="purple" data-edit="'+x.id+'">تعديل</button>'+
-        (x.gender==='male' ? '<button class="'+(x.request_type==='VIP'?'green':'purple')+'" data-type="'+x.id+'" data-next-type="'+(x.request_type==='VIP'?'عادي':'VIP')+'">'+(x.request_type==='VIP'?'إرجاع إلى عادي':'ترقية إلى VIP')+'</button>' : (x.request_type==='VIP'?'<span style="color:#b45b91;font-weight:bold">النساء VIP دائماً</span>':'<span style="color:#9673a8">طلب نسائي عادي — إضافة يدوية</span>'))+
+        '<button class="'+(x.request_type==='VIP'?'green':'purple')+'" data-type="'+x.id+'" data-next-type="'+(x.request_type==='VIP'?'عادي':'VIP')+'">'+(x.request_type==='VIP'?'إرجاع إلى مجاني':'ترقية إلى VIP')+'</button>'+
         '<button class="'+(x.banner_enabled?'dark':'green')+'" data-banner="'+x.id+'">'+(x.banner_enabled?'إيقاف البنر':'تفعيل البنر')+'</button>'+
         '<button class="green" data-pub="'+x.id+'">'+(x.is_published?'إيقاف النشر':'نشر')+'</button>'+
         '<button class="purple" data-likes="'+x.id+'">معرفة أصحاب الإعجاب</button>'+
@@ -439,12 +439,12 @@
   }
   async function changeType(id,nextType){
     const x=requests.find(r=>r.id===id);if(!x)return;
-    if(x.gender!=='male')return alert('لا يمكن تغيير تصنيف طلبات النساء من هنا.');
     if(!['VIP','عادي'].includes(nextType))return;
+    const ownerLabel=x.gender==='female'?'طلب المرأة':'طلب الرجل';
     const message=nextType==='VIP'
-      ? 'تأكيد ترقية طلب الرجل إلى قسم VIP؟'
-      : 'تأكيد إرجاع طلب الرجل إلى القسم العادي؟';
-    if(!confirm(message+'\nسيبقى الطلب نفسه مع إعجاباته ومشاهداته وبنره.'))return;
+      ? 'تأكيد نقل '+ownerLabel+' إلى قسم VIP؟'
+      : 'تأكيد نقل '+ownerLabel+' إلى القسم المجاني؟';
+    if(!confirm(message+'\\nسيبقى الطلب نفسه مع إعجاباته ومشاهداته وبنره.'))return;
     const {error}=await db.from('marriage_requests')
       .update({request_type:nextType}).eq('id',id);
     if(error)return alert('تعذر تغيير التصنيف: '+error.message);

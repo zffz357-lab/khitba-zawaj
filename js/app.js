@@ -473,21 +473,20 @@ async function loadMarriageProfile() {
     console.warn('تعذر تحميل الاسم المستعار',error.message);
     return;
   }
-  const detailsResult = await marriageDB.rpc('marriage_get_my_profile_details');
+  const detailsResult = await marriageDB.rpc('marriage_get_my_profile_details_v2');
   if (detailsResult.error) console.warn('تعذر تحميل تفاصيل الملف الشخصي',detailsResult.error.message);
-  const details = Array.isArray(detailsResult.data) ? detailsResult.data[0] : detailsResult.data;
+  const details = detailsResult.data || {};
   marriageProfile = {...(data || {}),...(details || {})};
 }
 
 function updateProfileCompletion(form) {
-  const fields = ['nickname','avatar','residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio'];
-  const weights = {nickname:15,avatar:5,residence_country:10,residence_city:10,origin_city:10,occupation:15,annual_income_range:15,profile_bio:20};
-  let score=0;
+  const fields = ['nickname','avatar','age','city','marital_status','education_level','education_specialty','height_cm','weight_kg','wants_children','has_children','smoking_status','religion','financial_level','residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio','hobbies_text'];
+  let completed=0;
   for (const name of fields) {
-    const value=form.elements[name]?.value;
-    if (String(value||'').trim()) score+=weights[name]||0;
+    const value=name==='avatar'?form.elements.avatar?.value:form.elements[name]?.value;
+    if (String(value||'').trim()) completed++;
   }
-  const percent=Math.min(100,score);
+  const percent=Math.round((completed/fields.length)*100);
   const label=document.getElementById('profileCompletionPercent');
   const bar=document.getElementById('profileCompletionBar');
   const hint=document.getElementById('profileCompletionHint');
@@ -510,8 +509,13 @@ async function openMarriageProfile() {
   const form = document.getElementById('marriageProfileForm');
   if (!form) return;
   form.elements.nickname.value = marriageProfile?.nickname || '';
-  for (const field of ['residence_country','residence_city','origin_city','occupation','annual_income_range','annual_income_currency','profile_bio']) {
-    if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] || '';
+  for (const field of ['age','city','marital_status','education_level','education_specialty','height_cm','height_accuracy','weight_kg','weight_accuracy','wants_children','has_children','smoking_status','religion','financial_level','residence_country','residence_city','origin_city','occupation','annual_income_range','annual_income_currency','profile_bio']) {
+    if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] ?? '';
+  }
+  if (form.elements.hobbies_text) form.elements.hobbies_text.value = Array.isArray(marriageProfile?.hobbies) ? marriageProfile.hobbies.join('، ') : '';
+  if (form.elements.marital_status) {
+    const marriedOption=form.elements.marital_status.querySelector('[data-male-only]');
+    if (marriedOption) marriedOption.hidden = marriageMember.gender !== 'male';
   }
   form.oninput = () => updateProfileCompletion(form);
   form.onchange = () => updateProfileCompletion(form);
@@ -557,6 +561,14 @@ async function saveMarriageProfile(event) {
   }
 
   const button = form.querySelector('[type="submit"]');
+  if (form.elements.height_cm.value && !form.elements.height_accuracy.value) {
+    document.getElementById('marriageProfileMessage').textContent='حدد إذا كان الطول دقيقاً أو تقريبياً.';
+    return;
+  }
+  if (form.elements.weight_kg.value && !form.elements.weight_accuracy.value) {
+    document.getElementById('marriageProfileMessage').textContent='حدد إذا كان الوزن دقيقاً أو تقريبياً.';
+    return;
+  }
   button.disabled = true;
   button.textContent = 'جارٍ الحفظ...';
 
@@ -564,6 +576,21 @@ async function saveMarriageProfile(event) {
     user_id: marriageUser.id,
     nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,
     avatar,
+    age:form.elements.age.value || null,
+    city:form.elements.city.value.trim(),
+    marital_status:form.elements.marital_status.value || null,
+    education_level:form.elements.education_level.value || null,
+    education_specialty:form.elements.education_specialty.value.trim(),
+    height_cm:form.elements.height_cm.value || null,
+    height_accuracy:form.elements.height_cm.value ? form.elements.height_accuracy.value || null : null,
+    weight_kg:form.elements.weight_kg.value || null,
+    weight_accuracy:form.elements.weight_kg.value ? form.elements.weight_accuracy.value || null : null,
+    wants_children:form.elements.wants_children.value || null,
+    has_children:form.elements.has_children.value || null,
+    smoking_status:form.elements.smoking_status.value || null,
+    religion:form.elements.religion.value.trim(),
+    financial_level:form.elements.financial_level.value.trim(),
+    hobbies:form.elements.hobbies_text.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,5),
     residence_country:form.elements.residence_country.value.trim(),
     residence_city:form.elements.residence_city.value.trim(),
     origin_city:form.elements.origin_city.value.trim(),
@@ -579,15 +606,8 @@ async function saveMarriageProfile(event) {
     avatar:profileValues.avatar,
     updated_at:new Date().toISOString()
   }, {onConflict:'user_id'});
-  const detailsSave = error ? {error} : await marriageDB.rpc('marriage_save_my_profile_details',{
-    p_residence_country:profileValues.residence_country,
-    p_residence_city:profileValues.residence_city,
-    p_origin_city:profileValues.origin_city,
-    p_occupation:profileValues.occupation,
-    p_annual_income_range:profileValues.annual_income_range,
-    p_annual_income_currency:profileValues.annual_income_currency,
-    p_profile_bio:profileValues.profile_bio,
-    p_share_income:profileValues.share_income
+  const detailsSave = error ? {error} : await marriageDB.rpc('marriage_save_my_profile_details_v2',{
+    p_details:profileValues
   });
   const saveError = detailsSave.error;
 
@@ -603,7 +623,7 @@ async function saveMarriageProfile(event) {
 
   marriageProfile = {...(marriageProfile||{}),...profileValues,nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,avatar};
   updateProfileCompletion(form);
-  message.textContent = 'تم حفظ اسمك المستعار والرمز بنجاح.';
+  message.textContent = 'تم حفظ ملفك الشخصي بنجاح.';
   message.className = 'notice profile-success';
   setTimeout(() => closeModal('marriageProfileModal'), 900);
 }
@@ -704,7 +724,7 @@ function selectCategory(category) {
 
 function categoryConfig(category) {
   if (category === 'women') return {
-    gender:'female', type:'VIP', title:'عروض النساء VIP'
+    gender:'female', type:'all', title:'طلبات النساء'
   };
   if (category === 'men') return {
     gender:'male', type:'VIP', title:'عروض الرجال VIP'
@@ -748,13 +768,20 @@ async function loadFeed(category) {
     'banner_until','starts_at','ends_at','created_at'
   ].join(',');
 
-  const {data,error} = await marriageDB.from('marriage_requests')
-    .select(fields)
-    .eq('is_published',true)
-    .eq('gender',cfg.gender)
-    .eq('request_type',cfg.type)
-    .order('banner_priority',{ascending:false})
-    .order('created_at',{ascending:false});
+  let data=null,error=null;
+  if (category === 'women') {
+    const result = await marriageDB.rpc('marriage_women_feed');
+    data=result.data;error=result.error;
+  } else {
+    const result = await marriageDB.from('marriage_requests')
+      .select(fields)
+      .eq('is_published',true)
+      .eq('gender',cfg.gender)
+      .eq('request_type',cfg.type)
+      .order('banner_priority',{ascending:false})
+      .order('created_at',{ascending:false});
+    data=result.data;error=result.error;
+  }
 
   if (error) {
     box.innerHTML = '<div class="notice">تعذر تحميل الطلبات: ' +
@@ -790,6 +817,20 @@ async function loadFeed(category) {
 
 
 async function renderRequestCard(r) {
+  if (r.is_vip_teaser === true) {
+    return `<article class="offer-card real-offer women-vip vip-teaser-card" data-age="${Number(r.age)||''}">
+      <div class="offer-top">
+        <div class="vip-teaser-photo ${r.has_photo?'has-photo':''}"><span class="vip-teaser-blur">👤</span><small>${r.has_photo?'الصورة محجوبة':'ملف VIP'}</small></div>
+        <div class="offer-info">
+          <span class="offer-kind">✦ فرصة توافق من قسم VIP</span>
+          <h3>${escapeHTML(r.display_name||'شخص من VIP')} · ${Number(r.age)||'—'} سنة</h3>
+          <p>بقية المعلومات متاحة للمشتركين فقط</p>
+        </div>
+      </div>
+      <div class="vip-teaser-locked"><span>🔒 التفاصيل والصورة مخفية</span></div>
+      <div class="offer-footer"><button class="details-button vip-teaser-cta" onclick="openModal('vipModal')">⭐ فعّل VIP لعرض التفاصيل والتقدم</button></div>
+    </article>`;
+  }
   const [likesResult,likedResult] = await Promise.all([
     marriageDB.rpc('marriage_request_like_count',{p_request_id:r.id}),
     marriageDB.rpc('marriage_user_liked_request',{p_request_id:r.id})
@@ -880,6 +921,23 @@ function openRequestDetails(id) {
   const isOwner = !!(marriageUser && r.member_id === marriageUser.id);
 
   let modal = document.getElementById('requestDetailsModal');
+  if (r.is_vip_teaser === true) {
+    if (!modal) {
+      modal=document.createElement('div');modal.id='requestDetailsModal';modal.className='modal-backdrop';document.body.appendChild(modal);
+    }
+    modal.innerHTML=`<article class="modal request-details-modal vip-teaser-details">
+      <div class="details-sticky-head"><button type="button" class="details-back-button marriage-universal-back" onclick="closeModal('requestDetailsModal')">‹ رجوع إلى البطاقات</button><span>فرصة من VIP</span></div>
+      <button type="button" class="close" onclick="closeModal('requestDetailsModal')" aria-label="إغلاق">×</button>
+      <div class="modal-symbol">✦</div><span class="details-type">فرصة VIP</span>
+      <h2>${escapeHTML(r.display_name||'شخص من VIP')} · ${Number(r.age)||'—'} سنة</h2>
+      <div class="vip-teaser-photo-large"><span class="vip-teaser-blur">👤</span><b>${r.has_photo?'الصورة الشخصية محجوبة':'الملف الشخصي محجوب'}</b></div>
+      <p class="details-subtitle">هذا الملف ضمن قسم VIP. الاسم والعمر فقط ظاهرين حالياً، وبقية التفاصيل محمية.</p>
+      <div class="vip-teaser-locked"><span>🔒 لا يمكن إرسال طلب تعارف قبل تفعيل VIP.</span></div>
+      <button type="button" class="primary-btn full" onclick="closeModal('requestDetailsModal');openModal('vipModal')">⭐ فعّل VIP لعرض التفاصيل وإرسال طلب التعارف</button>
+    </article>`;
+    modal.classList.add('show');
+    return;
+  }
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'requestDetailsModal';
