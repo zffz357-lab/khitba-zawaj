@@ -182,6 +182,9 @@
         if(answerError||!ok){alert('تعذر تحديث طلب التعارف: '+(answerError?.message||'لم يعد الطلب بانتظار الرد'));b.disabled=false;return}
         const row=rows.find(x=>x.id===b.dataset.id);if(row)row.status=b.dataset.answer;
         render();refreshUnreadBadge();
+        if(b.dataset.answer==='accepted'&&row){
+          window.dispatchEvent(new CustomEvent('marriage:open-chat',{detail:{id:row.id,title:row.other_label||'محادثة خاصة'}}));
+        }
       });
       box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>window.dispatchEvent(new CustomEvent('marriage:open-chat',{detail:{id:b.dataset.chat,title:b.dataset.title}})));
     };
