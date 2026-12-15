@@ -802,7 +802,7 @@ async function renderRequestCard(r) {
       ${renderAdminBadges(r)}
     </div>
     <div class="offer-details offer-preview">
-      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div>
+      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div><div class="request-card-tags">${(r.hobbies||[]).slice(0,5).map(v=>"<span>#"+escapeHTML(v)+"</span>").join("")}</div>
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
