@@ -889,18 +889,13 @@ async function renderBanners(requests,viewerGender) {
     (!r.banner_until || new Date(r.banner_until).getTime()>now)
   ).sort((a,b)=>(Number(b.banner_priority)||0)-(Number(a.banner_priority)||0));
 
-  let packageBanners=[];
-  const {data,error}=await marriageDB.from('marriage_admin_settings')
-    .select('setting_value')
-    .eq('setting_key','package_banners')
-    .maybeSingle();
-
-  if(!error && data?.setting_value){
-    try { packageBanners=JSON.parse(data.setting_value); }
-    catch(_) { packageBanners=[]; }
-  }
-
-  if(!Array.isArray(packageBanners)) packageBanners=[];
+  // Public clients must read the published banner projection, not the
+  // admin-only settings table. The admin panel syncs these rows on every save.
+  const {data:packageBannersData,error:packageBannersError}=await marriageDB
+    .from('marriage_public_banners')
+    .select('id,title,description,audience,color,mode,starts_at,ends_at,active,updated_at')
+    .order('updated_at',{ascending:false});
+  let packageBanners=packageBannersError ? [] : (packageBannersData || []);
 
   packageBanners=packageBanners.filter(b=>
     (b.audience==='all' || b.audience===viewerGender) &&
