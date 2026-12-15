@@ -851,6 +851,7 @@ function openRequestDetails(id) {
       <h2>${r.gender === 'female' ? 'طلب تعارف جاد' : 'طلب زواج جاد'}</h2>
       <p class="details-subtitle">معلومات الطلب المنشور والمعتمد من إدارة خدمة</p>
 
+      ${r.request_photo_url ? '<img class="details-request-photo" src="'+escapeHTML(r.request_photo_url)+'" alt="صورة صاحب الطلب">' : ''}
       <div class="details-profile-head">
         <div class="details-avatar">${r.gender === 'female' ? '♀' : '♂'}</div>
         <div>
