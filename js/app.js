@@ -1060,7 +1060,7 @@ function normalizeMarriageContactPhone(value) {
 function updateContactFields() {
   const form = document.getElementById('marriageRequestForm');
   if (!form) return;
-  const method = form.elements.contact?.value || 'admin';
+  const method = form.elements.contact?.value || 'direct';
   const privateBox = document.getElementById('privateContactField');
   const publicBox = document.getElementById('publicContactField');
   const privateInput = form.elements.private_contact_phone;
@@ -1116,7 +1116,7 @@ async function submitMarriageRequest(event) {
     showMessage('تحقق من مجال العمر المطلوب؛ يجب أن يكون منطقياً وبين 18 و90.', true);
     return;
   }
-  const contactMethod = values.contact || 'admin';
+  const contactMethod = values.contact || 'direct';
   const chosenPhone = normalizeMarriageContactPhone(contactMethod === 'admin' ? values.private_contact_phone || '' : values.contact_phone || '');
   if (chosenPhone.replace(/\D/g, '').length < 7) {
     showMessage(contactMethod === 'admin' ? 'يرجى إدخال رقم هاتفك السري بشكل صحيح.' : contactMethod === 'guardian' ? 'يرجى إدخال رقم هاتف ولي الأمر بشكل صحيح.' : 'يرجى إدخال رقم هاتفك للتواصل المباشر بشكل صحيح.', true);
