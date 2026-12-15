@@ -1302,6 +1302,15 @@ async function submitMarriageRequest(event) {
     return;
   }
 
+  if(!marriageProfile?.nickname){showMessage('ثبّت الاسم المستعار والرمز من إعدادات حسابي قبل نشر الطلب.',true);return;}
+  const hobbies=Array.from(form.querySelectorAll('[name="hobbies"]:checked')).map(x=>x.value);
+  const preferredHobbies=Array.from(form.querySelectorAll('[name="preferred_hobbies"]:checked')).map(x=>x.value);
+  if(hobbies.length>5||preferredHobbies.length>5){showMessage('الحد الأقصى 5 هاشتاغات لكل قسم.',true);return;}
+  const educationLevel=values.education_level||null;
+  const educationSpecialty=educationLevel==='جامعي'?(values.education_specialty||'').trim()||null:null;
+  const photoFile=form.elements.request_photo?.files?.[0]||null;
+  if(photoFile&&(!/^image\/(jpeg|png|webp)$/.test(photoFile.type)||photoFile.size>5*1024*1024)){showMessage('الصورة يجب أن تكون JPG أو PNG أو WEBP وألا يتجاوز حجمها 5 ميغابايت.',true);return;}
+
   const activeMaleVip = marriageMember.gender === 'male' ? await hasActiveMaleVipPosting() : false;
   const payload = {
     member_id: marriageUser.id,
@@ -1318,6 +1327,10 @@ async function submitMarriageRequest(event) {
     marital_status: maritalStatus,
     preferred_partner_statuses: preferredStatuses,
     accepts_polygamy: acceptsPolygamy,
+    display_name: marriageProfile.nickname,
+    display_avatar: marriageProfile.avatar || null,
+    hobbies,preferred_hobbies:preferredHobbies,
+    education_level:educationLevel,education_specialty:educationSpecialty,
     contact_method: contactMethod === 'guardian' ? 'التواصل مع ولي الأمر' : contactMethod === 'direct' ? 'الاتصال المباشر' : 'عن طريق إدارة التطبيق',
     contact_phone: contactMethod === 'admin' ? null : chosenPhone,
     request_type: marriageMember.gender === 'female' ? 'VIP' :
@@ -1331,7 +1344,15 @@ async function submitMarriageRequest(event) {
   button.disabled = true;
   button.textContent = 'جارٍ حفظ الطلب...';
   showMessage('جارٍ حفظ طلبك داخل التطبيق...');
+  let uploadedPhotoPath=null;
   try {
+    if(photoFile){
+      const ext=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';
+      uploadedPhotoPath=marriageUser.id+'/'+crypto.randomUUID()+'.'+ext;
+      const {error:uploadError}=await marriageDB.storage.from('marriage-request-photos').upload(uploadedPhotoPath,photoFile,{contentType:photoFile.type,upsert:false});
+      if(uploadError)throw uploadError;
+      payload.photo_path=uploadedPhotoPath;
+    }
     const {data:createdRequest,error} = await marriageDB.from('marriage_requests').insert(payload).select('id').single();
     if (error) throw error;
     if (contactMethod === 'admin') {
@@ -1342,6 +1363,10 @@ async function submitMarriageRequest(event) {
       if (privateContactError) throw new Error('تم إنشاء الطلب لكن تعذر حفظ رقم الاتصال السري: ' + privateContactError.message);
     }
     form.reset();
+    configureRequestHobbyFields();
+    document.getElementById('requestPhotoPreview').hidden=true;
+    document.getElementById('requestPhotoPreview').innerHTML='';
+    document.getElementById('educationSpecialtyField').hidden=true;
     updateContactFields();
     showMessage('تم حفظ طلبك بنجاح. أصبح الآن بانتظار مراجعة الإدارة، ولن يظهر للآخرين قبل الموافقة.');
     button.textContent = 'تم إرسال الطلب';
@@ -1352,6 +1377,7 @@ async function submitMarriageRequest(event) {
       button.textContent = 'حفظ الطلب وإرساله للمراجعة';
     }, 1800);
   } catch (error) {
+    if(uploadedPhotoPath) await marriageDB.storage.from('marriage-request-photos').remove([uploadedPhotoPath]);
     showMessage('تعذر حفظ الطلب: ' + (error.message || 'خطأ غير معروف'), true);
     button.disabled = false;
     button.textContent = 'حفظ الطلب وإرساله للمراجعة';
