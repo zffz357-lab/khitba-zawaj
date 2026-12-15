@@ -513,7 +513,6 @@ async function openMarriageProfile() {
   for (const field of ['residence_country','residence_city','origin_city','occupation','annual_income_range','annual_income_currency','profile_bio']) {
     if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] || '';
   }
-  updateProfileCompletion(form);
   form.oninput = () => updateProfileCompletion(form);
   form.onchange = () => updateProfileCompletion(form);
 
@@ -525,6 +524,8 @@ async function openMarriageProfile() {
       <span>${avatar}</span>
     </label>
   `).join('');
+  if (form.elements.share_income) form.elements.share_income.checked = marriageProfile?.share_income === true;
+  updateProfileCompletion(form);
 
   const message = document.getElementById('marriageProfileMessage');
   const changedAt=marriageProfile?.nickname_changed_at ? new Date(marriageProfile.nickname_changed_at).getTime() : 0;
