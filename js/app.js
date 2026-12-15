@@ -487,8 +487,9 @@ function updateProfileCompletion(form) {
     if (String(value||'').trim()) completed++;
   }
   if(form.querySelector('[name="preferred_partner_statuses"]:checked'))completed++;
-  if(marriageMember.gender==='female'&&form.elements.accepts_polygamy.checked)completed++;
-  const percent=Math.round((completed/(fields.length+2))*100);
+  if(marriageMember.gender==='female')completed++;
+  const total=fields.length+1+(marriageMember.gender==='female'?1:0);
+  const percent=Math.round((completed/total)*100);
   const label=document.getElementById('profileCompletionPercent');
   const bar=document.getElementById('profileCompletionBar');
   const hint=document.getElementById('profileCompletionHint');
@@ -578,6 +579,10 @@ async function saveMarriageProfile(event) {
   }
 
   const button = form.querySelector('[type="submit"]');
+  if (marriageMember.gender==='female' && form.querySelector('[name="preferred_partner_statuses"][value="married"]:checked') && !form.elements.accepts_polygamy.checked) {
+    document.getElementById('marriageProfileMessage').textContent='إذا اخترتِ قبول الرجل المتزوج، لازم تفعّلي خيار قبول التعدد أيضاً.';
+    return;
+  }
   if (form.elements.preferred_age_min.value && form.elements.preferred_age_max.value && Number(form.elements.preferred_age_min.value)>Number(form.elements.preferred_age_max.value)) {
     document.getElementById('marriageProfileMessage').textContent='الحد الأدنى لعمر الشريك لا يمكن أن يكون أكبر من الحد الأعلى.';
     return;
