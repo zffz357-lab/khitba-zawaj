@@ -473,21 +473,20 @@ async function loadMarriageProfile() {
     console.warn('تعذر تحميل الاسم المستعار',error.message);
     return;
   }
-  const detailsResult = await marriageDB.rpc('marriage_get_my_profile_details');
+  const detailsResult = await marriageDB.rpc('marriage_get_my_profile_details_v2');
   if (detailsResult.error) console.warn('تعذر تحميل تفاصيل الملف الشخصي',detailsResult.error.message);
-  const details = Array.isArray(detailsResult.data) ? detailsResult.data[0] : detailsResult.data;
+  const details = detailsResult.data || {};
   marriageProfile = {...(data || {}),...(details || {})};
 }
 
 function updateProfileCompletion(form) {
-  const fields = ['nickname','avatar','residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio'];
-  const weights = {nickname:15,avatar:5,residence_country:10,residence_city:10,origin_city:10,occupation:15,annual_income_range:15,profile_bio:20};
-  let score=0;
+  const fields = ['nickname','avatar','age','city','marital_status','education_level','education_specialty','height_cm','weight_kg','wants_children','has_children','smoking_status','religion','financial_level','residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio','hobbies_text'];
+  let completed=0;
   for (const name of fields) {
-    const value=form.elements[name]?.value;
-    if (String(value||'').trim()) score+=weights[name]||0;
+    const value=name==='avatar'?form.elements.avatar?.value:form.elements[name]?.value;
+    if (String(value||'').trim()) completed++;
   }
-  const percent=Math.min(100,score);
+  const percent=Math.round((completed/fields.length)*100);
   const label=document.getElementById('profileCompletionPercent');
   const bar=document.getElementById('profileCompletionBar');
   const hint=document.getElementById('profileCompletionHint');
@@ -510,8 +509,13 @@ async function openMarriageProfile() {
   const form = document.getElementById('marriageProfileForm');
   if (!form) return;
   form.elements.nickname.value = marriageProfile?.nickname || '';
-  for (const field of ['residence_country','residence_city','origin_city','occupation','annual_income_range','annual_income_currency','profile_bio']) {
-    if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] || '';
+  for (const field of ['age','city','marital_status','education_level','education_specialty','height_cm','height_accuracy','weight_kg','weight_accuracy','wants_children','has_children','smoking_status','religion','financial_level','residence_country','residence_city','origin_city','occupation','annual_income_range','annual_income_currency','profile_bio']) {
+    if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] ?? '';
+  }
+  if (form.elements.hobbies_text) form.elements.hobbies_text.value = Array.isArray(marriageProfile?.hobbies) ? marriageProfile.hobbies.join('، ') : '';
+  if (form.elements.marital_status) {
+    const marriedOption=form.elements.marital_status.querySelector('[data-male-only]');
+    if (marriedOption) marriedOption.hidden = marriageMember.gender !== 'male';
   }
   form.oninput = () => updateProfileCompletion(form);
   form.onchange = () => updateProfileCompletion(form);
@@ -564,6 +568,21 @@ async function saveMarriageProfile(event) {
     user_id: marriageUser.id,
     nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,
     avatar,
+    age:form.elements.age.value || null,
+    city:form.elements.city.value.trim(),
+    marital_status:form.elements.marital_status.value || null,
+    education_level:form.elements.education_level.value || null,
+    education_specialty:form.elements.education_specialty.value.trim(),
+    height_cm:form.elements.height_cm.value || null,
+    height_accuracy:form.elements.height_cm.value ? form.elements.height_accuracy.value || null : null,
+    weight_kg:form.elements.weight_kg.value || null,
+    weight_accuracy:form.elements.weight_kg.value ? form.elements.weight_accuracy.value || null : null,
+    wants_children:form.elements.wants_children.value || null,
+    has_children:form.elements.has_children.value || null,
+    smoking_status:form.elements.smoking_status.value || null,
+    religion:form.elements.religion.value.trim(),
+    financial_level:form.elements.financial_level.value.trim(),
+    hobbies:form.elements.hobbies_text.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,5),
     residence_country:form.elements.residence_country.value.trim(),
     residence_city:form.elements.residence_city.value.trim(),
     origin_city:form.elements.origin_city.value.trim(),
@@ -579,15 +598,8 @@ async function saveMarriageProfile(event) {
     avatar:profileValues.avatar,
     updated_at:new Date().toISOString()
   }, {onConflict:'user_id'});
-  const detailsSave = error ? {error} : await marriageDB.rpc('marriage_save_my_profile_details',{
-    p_residence_country:profileValues.residence_country,
-    p_residence_city:profileValues.residence_city,
-    p_origin_city:profileValues.origin_city,
-    p_occupation:profileValues.occupation,
-    p_annual_income_range:profileValues.annual_income_range,
-    p_annual_income_currency:profileValues.annual_income_currency,
-    p_profile_bio:profileValues.profile_bio,
-    p_share_income:profileValues.share_income
+  const detailsSave = error ? {error} : await marriageDB.rpc('marriage_save_my_profile_details_v2',{
+    p_details:profileValues
   });
   const saveError = detailsSave.error;
 
@@ -603,7 +615,7 @@ async function saveMarriageProfile(event) {
 
   marriageProfile = {...(marriageProfile||{}),...profileValues,nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,avatar};
   updateProfileCompletion(form);
-  message.textContent = 'تم حفظ اسمك المستعار والرمز بنجاح.';
+  message.textContent = 'تم حفظ ملفك الشخصي بنجاح.';
   message.className = 'notice profile-success';
   setTimeout(() => closeModal('marriageProfileModal'), 900);
 }
