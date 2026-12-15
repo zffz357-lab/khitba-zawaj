@@ -243,6 +243,29 @@ skip.addEventListener('click',end);setTimeout(play,clash);
     </label>
     <div class="profile-avatar-title">اختر الرمز الشخصي</div>
     <div id="marriageAvatarChoices" class="marriage-avatar-grid"></div>
+    <div class="profile-completion-panel" style="margin:14px 0;padding:14px;border:1px solid rgba(198,160,76,.35);border-radius:16px;background:rgba(16,35,65,.045)">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>اكتمال ملفك الشخصي</b><strong id="profileCompletionPercent">0%</strong></div>
+      <div style="height:9px;background:rgba(100,110,130,.16);border-radius:20px;overflow:hidden;margin:9px 0"><div id="profileCompletionBar" style="height:100%;width:0%;background:linear-gradient(90deg,#b58b3b,#e5cb83);border-radius:20px;transition:width .35s"></div></div>
+      <small id="profileCompletionHint">أكمل معلوماتك لتحسين جودة التوافق.</small>
+    </div>
+    <div class="profile-extra-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label class="profile-field">بلد الإقامة<input name="residence_country" maxlength="80" placeholder="مثلاً: سوريا"></label>
+      <label class="profile-field">مدينة الإقامة<input name="residence_city" maxlength="80" placeholder="المدينة الحالية"></label>
+      <label class="profile-field">مكان الأصل / المنشأ<input name="origin_city" maxlength="100" placeholder="المدينة أو البلد الأصلي"></label>
+      <label class="profile-field">المهنة الحالية<input name="occupation" maxlength="100" placeholder="المهنة أو مجال العمل"></label>
+      <label class="profile-field" style="grid-column:1/-1">المدخول السنوي التقريبي
+        <select name="annual_income_range">
+          <option value="">لم أحدد</option><option value="prefer_not">أفضل عدم الإفصاح</option>
+          <option value="under_5000">أقل من 5,000</option><option value="5000_15000">5,000 – 15,000</option>
+          <option value="15000_30000">15,000 – 30,000</option><option value="30000_60000">30,000 – 60,000</option>
+          <option value="60000_plus">أكثر من 60,000</option>
+        </select>
+        <select name="annual_income_currency" aria-label="عملة المدخول"><option value="USD">دولار أمريكي</option><option value="SYP">ليرة سورية</option><option value="EUR">يورو</option><option value="TRY">ليرة تركية</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="other">عملة أخرى</option></select>
+        <small>المدخول تقريبي، ولا نطلب منك رقماً دقيقاً.</small>
+      </label>
+      <label class="profile-field" style="grid-column:1/-1">نبذة تعريفية<textarea name="profile_bio" maxlength="700" rows="3" placeholder="اكتب نبذة مختصرة عن نفسك..."></textarea></label>
+      <label style="grid-column:1/-1;display:flex;align-items:center;gap:9px;font-size:13px"><input type="checkbox" name="share_income"> أسمح بإظهار نطاق مدخولي عند عرض ملفي بطلب تعارف</label>
+    </div>
     <div id="marriageProfileMessage" class="notice">
       هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. يمكنك تغييره مرة كل 15 يوماً فقط. للتغيير قبل انتهاء المدة، تواصل مع الإدارة.
     </div>
@@ -320,7 +343,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-31"></script>
+<script src="js/app.js?v=20261215-32"></script>
 <script src="js/support-center.js?v=20261215-2"></script>
 <script src="js/card-preview.js?v=20261215-3"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
