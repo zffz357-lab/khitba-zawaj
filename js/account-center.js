@@ -118,7 +118,7 @@
     ].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
     return '<div class="ac-profile-grid">'+rows.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+
       (rows.length?'':'<p class="ac-empty">لم يضف العضو تفاصيل إضافية بعد.</p>')+
-      '</div><p class="ac-notice">رقم الهاتف ومعلومات الاتصال الخاصة لا تظهر ضمن الملف التعريفي.</p>';
+      '</div><p class="ac-notice">نسبة التوافق مبدئية وتعتمد على المعلومات المتاحة، وليست حكماً نهائياً. رقم الهاتف ومعلومات الاتصال الخاصة لا تظهر ضمن الملف التعريفي.</p>';
   }
 
   function subscribeUnreadUpdates(){
