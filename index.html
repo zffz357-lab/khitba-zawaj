@@ -225,6 +225,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <label>العمر المطلوب من / إلى<div class="age-range"><input name="age_from" type="number" min="18" placeholder="من"><input name="age_to" type="number" min="18" placeholder="إلى"></div></label>
 <label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
 <label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
+<label class="full-field">رقم هاتف حقيقي للتواصل<input name="private_contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required minlength="7" maxlength="30" placeholder="+963 9XXXXXXXX"><small>هذا الرقم سري، ولن يظهر لأي عضو أو زائر، وسيكون متاحاً لأدمن التطبيق فقط.</small></label>
 <label>طريقة التواصل<select name="contact"><option>عن طريق إدارة التطبيق</option><option>عن طريق ولي الأمر</option><option>مباشر بعد موافقة الطرفين</option></select></label>
 <div class="notice form-notice">يُحفظ طلبك داخل التطبيق أولاً، ثم تراجعه الإدارة وتتواصل معك بشأن النشر والرسوم عند الحاجة.</div>
 </div>
@@ -247,7 +248,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-2"></script>
+<script src="js/app.js?v=20261215-3"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
 <script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-2").catch(error=>console.warn("PWA:",error)));</script>
