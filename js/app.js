@@ -1175,8 +1175,9 @@ async function configureMaritalFields() {
     const married=choices.querySelector('[data-partner-status="married"]');
     if(married){married.disabled=polygamy.value!=='true';if(married.disabled)married.checked=false;}
   };
+  polygamy.onchange();
 }
-function configureRequestTypeControl() {
+async function configureRequestTypeControl() {
   const label=document.getElementById('requestTypeLabel');
   const select=document.querySelector('#marriageRequestForm [name="request_type"]');
   const hint=document.getElementById('requestTypeHint');
