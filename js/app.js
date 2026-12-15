@@ -695,7 +695,7 @@ async function loadFeed(category) {
   const fields = [
     'id','member_id','gender','age','job','city','religion',
     'preferred_religion','age_from','age_to','about','partner','marital_status',
-    'preferred_partner_statuses','accepts_polygamy','contact_method','contact_phone','financial_level','request_type','admin_badge',
+    'preferred_partner_statuses','accepts_polygamy','display_name','display_avatar','photo_path','hobbies','preferred_hobbies','education_level','education_specialty','contact_method','contact_phone','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
     'banner_until','starts_at','ends_at','created_at'
   ].join(',');
@@ -788,16 +788,17 @@ async function renderRequestCard(r) {
       .maybeSingle();
     publicProfile = data || null;
   }
-  const displayName = publicProfile?.nickname
-    ? escapeHTML(publicProfile.nickname)
-    : (r.gender === 'female' ? 'عضوة' : 'عضو');
-  const displayAvatar = publicProfile?.avatar ||
-    (r.gender === 'female' ? '♀' : '♂');
+  const displayName = r.display_name ? escapeHTML(r.display_name) : (publicProfile?.nickname ? escapeHTML(publicProfile.nickname) : (r.gender === 'female' ? 'عضوة' : 'عضو'));
+  const displayAvatar = r.display_avatar || publicProfile?.avatar || (r.gender === 'female' ? '♀' : '♂');
+  const photoUrl = r.photo_path ? marriageDB.storage.from('marriage-request-photos').getPublicUrl(r.photo_path).data.publicUrl : '';
+  const hobbyTags=(r.hobbies||[]).map(v=>'<span class="request-hobby-tag">#'+escapeHTML(v)+'</span>').join('');
+  const wantedHobbyTags=(r.preferred_hobbies||[]).map(v=>'<span class="request-hobby-tag wanted">#'+escapeHTML(v)+'</span>').join('');
+  const educationTag=r.education_level?'<span class="marital-tag">'+escapeHTML(r.education_level)+(r.education_specialty?' · '+escapeHTML(r.education_specialty):'')+'</span>':'';
 
   return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
     data-age="${r.age}" data-job="${escapeHTML(r.job||'')}">
     <div class="offer-top">
-      <div class="avatar">${displayAvatar}</div>
+      <div class="avatar">${photoUrl?'<img class="request-card-photo" src="'+escapeHTML(photoUrl)+'" alt="الصورة الشخصية لصاحب الطلب">':displayAvatar}</div>
       <div class="offer-info">
         <span class="offer-kind">${vip?'✦ عرض VIP':'طلب زواج عادي'}</span>
         <h3>${displayName} · ${r.age} سنة</h3>
@@ -806,7 +807,8 @@ async function renderRequestCard(r) {
       ${renderAdminBadges(r)}
     </div>
     <div class="offer-details offer-preview">
-      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div>
+      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}${educationTag}</div>
+      ${hobbyTags||wantedHobbyTags?'<div class="request-hobby-tags">'+hobbyTags+wantedHobbyTags+'</div>':''}
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
@@ -870,6 +872,10 @@ function openRequestDetails(id) {
         ${row('العمر', `${r.age} سنة`)}
         ${row('المدينة', r.city)}
         ${row('المهنة', r.job)}
+        ${row('الشهادة',r.education_level)}
+        ${row('الاختصاص الجامعي',r.education_specialty)}
+        ${row('الهوايات',(r.hobbies||[]).join('، '))}
+        ${row('هوايات الشريك المفضّل',(r.preferred_hobbies||[]).join('، '))}
         ${row('الوضع المادي', r.financial_level)}
         ${row('الطائفة', r.religion)}
       </div>
