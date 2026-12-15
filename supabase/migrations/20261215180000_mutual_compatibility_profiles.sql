@@ -126,7 +126,9 @@ begin
  if v_sender is null then raise exception 'طلب التعارف غير موجود'; end if;
  select gender into v_sender_gender from public.marriage_members where user_id=v_sender and status='approved';
  select gender into v_recipient_gender from public.marriage_members where user_id=v_recipient and status='approved';
- if v_sender_gender is null or v_recipient_gender is null then raise exception 'العضوية غير مفعّلة'; end if;
+ if v_sender_gender is null or v_recipient_gender is null then
+  return jsonb_build_object('score',null,'factors','{}'::jsonb,'note','معلومات غير كافية لحساب التوافق حالياً.');
+ end if;
  select * into s from private.marriage_member_profile_details where user_id=v_sender;
  select * into r from private.marriage_member_profile_details where user_id=v_recipient;
  a1:=null; a2:=null;
