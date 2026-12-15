@@ -110,27 +110,7 @@ const btn=document.createElement('button');btn.type='button';btn.className='ghos
   <div id="categoryFeedHost"></div>
 </section>
 
-<section class="vip-banner-stage" aria-label="مساحات بنرات VIP">
-  <div class="vip-banner-stage-heading">
-    <span class="eyebrow purple">مساحات العروض المميزة</span>
-    <h2>عروض VIP المختارة</h2>
-    <p>مساحات ثابتة للعروض المميزة، تتجدد عند إضافة بنرات جديدة.</p>
-  </div>
-  <div class="vip-banner-grid">
-    <button class="vip-banner-slot women-banner-slot" type="button" onclick="selectCategory('women')">
-      <span class="vip-banner-orbit" aria-hidden="true">✦</span>
-      <span class="vip-banner-topline"><span>✿ عضوية VIP النسائية</span><b>01</b></span>
-      <strong>عروض نسائية<br>بلمسة استثنائية</strong>
-      <span class="vip-banner-bottom"><span>مساحة مخصصة للبنرات النسائية</span><b>اكتشف العروض ←</b></span>
-    </button>
-    <button class="vip-banner-slot men-banner-slot" type="button" onclick="selectCategory('men')">
-      <span class="vip-banner-orbit" aria-hidden="true">✧</span>
-      <span class="vip-banner-topline"><span>♛ عضوية VIP الرجالية</span><b>02</b></span>
-      <strong>اختيارات رجالية<br>بمستوى مميز</strong>
-      <span class="vip-banner-bottom"><span>مساحة مخصصة للبنرات الرجالية</span><b>اكتشف العروض ←</b></span>
-    </button>
-  </div>
-</section>
+
 
 <section class="direct-marriage-contact" id="direct-marriage-contact">
   <div class="direct-contact-icon">💌</div>
@@ -166,27 +146,7 @@ const btn=document.createElement('button');btn.type='button';btn.className='ghos
 <section class="section list-section" id="listSection">
 <div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">طلبات الزواج العادية</h2></div><span class="count" id="resultCount">0 طلب</span></div>
 
-<div class="marriage-filters" aria-label="تصفية طلبات الزواج">
-  <label>المحافظة
-    <select id="cityFilter" onchange="applyFilters()">
-      <option value="">كل المحافظات</option>
-    </select>
-  </label>
-  <label>العمر
-    <select id="ageFilter" onchange="applyFilters()">
-      <option value="">كل الأعمار</option>
-      <option value="18-25">18–25 سنة</option>
-      <option value="26-35">26–35 سنة</option>
-      <option value="36-45">36–45 سنة</option>
-      <option value="46-60">46–60 سنة</option>
-      <option value="61-90">61–90 سنة</option>
-    </select>
-  </label>
-  <label class="marriage-job-filter">المهنة
-    <input id="jobFilter" type="search" placeholder="ابحث حسب المهنة..." oninput="applyFilters()">
-  </label>
-  <button type="button" class="marriage-filter-reset" onclick="resetMarriageFilters()">مسح التصفية</button>
-</div>
+
 
 <div class="cards" id="offerCards"></div>
 <p class="empty-message" id="emptyMessage">لا توجد طلبات منشورة حالياً في هذا القسم.</p>
