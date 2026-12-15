@@ -836,6 +836,7 @@ function openRequestDetails(id) {
   const row = (label, value) => value
     ? `<div class="detail-row"><b>${label}</b><span>${escapeHTML(String(value))}</span></div>`
     : '';
+  const measureText=(value,accuracy,unit)=>value===null||value===undefined||value===''?'':(accuracy==='approximate'?'حوالي ':'')+Number(value).toLocaleString('en-US')+' '+unit+(accuracy==='exact'?' (بالضبط)':'');
 
   const ageRange = r.age_from || r.age_to
     ? `${r.age_from || 'غير محدد'} إلى ${r.age_to || 'غير محدد'}`
