@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261215-25">
+<link rel="stylesheet" href="css/style.css?v=20261215-26">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -181,13 +181,28 @@ skip.addEventListener('click',end);setTimeout(play,clash);
     <div><span>✓</span><b>مراجعة قبل النشر</b><small>طلبات الزواج تخضع لمراجعة الإدارة</small></div>
     <div><span>♡</span><b>تواصل مباشر</b><small>نحن هنا للمساعدة والرد على استفساراتك</small></div>
   </div>
-  <a class="owner-contact-button" href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AE%D8%B7%D8%A8%D8%A9%20%D9%88%D8%B2%D9%88%D8%A7%D8%AC" target="_blank" rel="noopener">
-    <span>تواصل مع صاحب التطبيق مباشرة</span><span aria-hidden="true">✆</span>
-  </a>
+  <button class="owner-contact-button support-open-button" type="button" onclick="openSupportCenter()">
+    <span>تواصل مع الدعم الفني</span><span aria-hidden="true">✉</span>
+  </button>
+  <a class="support-secondary-whatsapp" href="https://wa.me/963932054064" target="_blank" rel="noopener">واتساب مباشر كخيار إضافي</a>
 </section>
+<div class="modal-backdrop" id="supportCenterModal"><form class="modal support-center-modal" id="supportCenterForm" onsubmit="submitSupportMessage(event)">
+  <button type="button" class="close" onclick="closeSupportCenter()" aria-label="إغلاق">×</button>
+  <div class="modal-symbol">✉</div><span class="support-kicker">نحن هنا لمساعدتك</span><h2>تواصل مع الدعم الفني</h2>
+  <p>أرسل استفسارك أو شكواك مباشرة إلى إدارة التطبيق. ستصل رسالتك إلى لوحة الإدارة.</p>
+  <label>اسمك<input name="sender_name" required minlength="2" maxlength="80" placeholder="الاسم أو الاسم المستعار"></label>
+  <label>وسيلة للتواصل معك<input name="contact" required minlength="3" maxlength="120" placeholder="رقم هاتف أو بريد إلكتروني"></label>
+  <label>موضوع الرسالة<select name="subject" required><option value="">اختر الموضوع</option><option>مشكلة في الحساب أو التسجيل</option><option>شكوى أو بلاغ</option><option>مشكلة في طلب زواج</option><option>مشكلة في الدردشة</option><option>اقتراح أو استفسار</option><option>موضوع آخر</option></select></label>
+  <label>تفاصيل الرسالة<textarea name="message" required minlength="10" maxlength="3000" rows="5" placeholder="اشرح لنا المشكلة أو طلبك بالتفصيل..."></textarea></label>
+  <div class="notice support-privacy-note">ستظهر الرسالة ووسيلة التواصل في لوحة الإدارة للمخولين فقط.</div>
+  <div id="supportCenterFeedback" class="notice" hidden role="status"></div>
+  <button type="submit" class="primary-btn full" id="supportCenterSubmit">إرسال إلى الدعم الفني</button>
+</form></div>
+
 <footer class="official-footer">
   <b>خطبة وزواج</b>
   <span>من تطوير 5EDMA</span>
+  <button type="button" class="footer-support-link" onclick="openSupportCenter()">الدعم الفني والشكاوى</button>
   <small lang="en" dir="ltr">Made in Latakia</small>
 </footer>
 
@@ -299,9 +314,11 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 <script src="js/home-banners.js?v=20261209-3"></script>
-<script src="js/app.js?v=20261215-9"></script>
+<script src="js/app.js?v=20261215-10"></script>
+<script src="js/support-center.js?v=20261215-1"></script>
+<script src="js/card-preview.js?v=20261215-1"></script>
 <script src="js/account-center.js?v=20261209-4"></script>
 <script src="js/private-chat.js?v=20261208-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-10").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261215-11").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>

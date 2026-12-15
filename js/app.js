@@ -7,6 +7,7 @@ let marriageUser = null;
 let marriageMember = null;
 let currentCategory = 'free';
 let currentRequests = [];
+let requestDetailsScrollY = 0;
 let authMode = 'login';
 let marriagePhoneInput = null;
 
@@ -601,6 +602,10 @@ function openModal(id) {
 }
 function closeModal(id) {
   document.getElementById(id)?.classList.remove('show');
+  if (id === 'requestDetailsModal') {
+    const restoreY = requestDetailsScrollY;
+    setTimeout(() => window.scrollTo({top:restoreY,behavior:'auto'}), 30);
+  }
 }
 
 function ensureCategoryWorkspace() {
@@ -795,6 +800,8 @@ async function renderRequestCard(r) {
 function openRequestDetails(id) {
   const r = currentRequests.find(item => String(item.id) === String(id));
   if (!r) return;
+  requestDetailsScrollY = window.scrollY || 0;
+  const isOwner = !!(marriageUser && r.member_id === marriageUser.id);
 
   let modal = document.getElementById('requestDetailsModal');
   if (!modal) {
@@ -817,7 +824,8 @@ function openRequestDetails(id) {
 
   modal.innerHTML = `
     <article class="modal request-details-modal">
-      <button type="button" class="close" onclick="closeModal('requestDetailsModal')">×</button>
+      <div class="details-sticky-head"><button type="button" class="details-back-button marriage-universal-back" onclick="closeModal('requestDetailsModal')">‹ رجوع إلى البطاقات</button><span>تفاصيل الطلب</span></div>
+      <button type="button" class="close" onclick="closeModal('requestDetailsModal')" aria-label="إغلاق">×</button>
       <div class="modal-symbol">${r.gender === 'female' ? '♀' : '♂'}</div>
       <span class="details-type">${escapeHTML(typeLabel)}</span>
       <h2>${r.gender === 'female' ? 'طلب تعارف جاد' : 'طلب زواج جاد'}</h2>
@@ -861,14 +869,45 @@ function openRequestDetails(id) {
       </div>
       ${(() => {
         const digits = normalizeMarriageContactPhone(r.contact_phone).replace(/\D/g, '');
-        return digits.length >= 7 ? '<div class="public-contact-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">' +
-          '<a class="primary-btn" style="flex:1;min-width:120px;text-align:center" href="https://wa.me/' + digits + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
-          '<a class="primary-btn" style="flex:1;min-width:120px;text-align:center" href="tel:+' + digits + '">اتصال</a></div>' : '';
+        return digits.length >= 7 ? '<div class="public-contact-actions detail-contact-actions">' +
+          '<a class="detail-whatsapp" href="https://wa.me/' + digits + '" target="_blank" rel="noopener noreferrer">واتساب</a>' +
+          '<a class="detail-call" href="tel:+' + digits + '">اتصال مباشر</a></div>' : '';
       })()}
+      ${!isOwner ? '<section class="detail-inapp-contact"><h3>تواصل داخل الموقع</h3><p>أرسل طلب تواصل خاص. بعد موافقة صاحب الطلب، تصبح الدردشة متاحة بينكما.</p><button type="button" class="detail-chat-button" onclick="startProfileContact(\''+String(r.id)+'\')">💬 طلب تواصل ودردشة</button><div id="detailContactFeedback" role="status"></div></section>' : ''}
+      <div class="details-bottom-back"><button type="button" onclick="closeModal('requestDetailsModal')">رجوع إلى البطاقات</button></div>
     </article>
   `;
 
   modal.classList.add('show');
+}
+
+async function startProfileContact(requestId) {
+  const request = currentRequests.find(item => String(item.id) === String(requestId));
+  const feedback = document.getElementById('detailContactFeedback');
+  if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
+    openModal('loginModal');
+    if (feedback) feedback.textContent = 'سجّل الدخول وانتظر موافقة الإدارة لإرسال طلب تواصل.';
+    return;
+  }
+  if (!request || !request.member_id || request.member_id === marriageUser.id) return;
+  const message = prompt('اكتب رسالة طلب التواصل (5 أحرف على الأقل):');
+  if (message === null) return;
+  if (message.trim().length < 5 || message.trim().length > 600) {
+    if (feedback) feedback.textContent = 'يجب أن تكون الرسالة بين 5 و600 حرف.';
+    return;
+  }
+  const button = document.querySelector('.detail-chat-button');
+  if (button) { button.disabled = true; button.textContent = 'جارٍ إرسال الطلب...'; }
+  const {error} = await marriageDB.from('marriage_contact_requests').insert({
+    request_id:request.id, sender_id:marriageUser.id, recipient_id:request.member_id, message:message.trim()
+  });
+  if (error) {
+    if (feedback) feedback.textContent = error.code === '23505' ? 'لديك طلب تواصل سابق مع هذا العضو.' : 'تعذر إرسال الطلب: '+error.message;
+    if (button) { button.disabled = false; button.textContent = '💬 طلب تواصل ودردشة'; }
+    return;
+  }
+  if (feedback) feedback.textContent = 'تم إرسال طلب التواصل. ستظهر الدردشة بعد موافقة الطرف الآخر.';
+  if (button) { button.disabled = true; button.textContent = '✓ تم إرسال الطلب'; }
 }
 
 async function toggleLike(id) {
