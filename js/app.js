@@ -787,13 +787,13 @@ async function renderRequestCard(r) {
   const displayName = publicProfile?.nickname
     ? escapeHTML(publicProfile.nickname)
     : (r.gender === 'female' ? 'عضوة' : 'عضو');
-  const displayAvatar = publicProfile?.avatar ||
-    (r.gender === 'female' ? '♀' : '♂');
+  const displayAvatar = publicProfile?.avatar || (r.gender === 'female' ? '♀' : '♂');
+  const avatarMarkup=r.request_photo_url ? '<img class="offer-photo" src="'+escapeHTML(r.request_photo_url)+'" alt="الصورة الشخصية" loading="lazy">' : '<div class="avatar">'+displayAvatar+'</div>';
 
   return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
     data-age="${r.age}" data-job="${escapeHTML(r.job||'')}">
     <div class="offer-top">
-      <div class="avatar">${displayAvatar}</div>
+      ${avatarMarkup}
       <div class="offer-info">
         <span class="offer-kind">${vip?'✦ عرض VIP':'طلب زواج عادي'}</span>
         <h3>${displayName} · ${r.age} سنة</h3>
