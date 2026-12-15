@@ -79,6 +79,11 @@
           <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
           <label>المهنة<input id="raJob" required></label>
           <label>المدينة<input id="raCity" required></label>
+          <label>هوايات صاحب الطلب (افصل بفاصلة)<input id="raHobbies" placeholder="كرة القدم، القراءة"></label>
+          <label>هوايات الشريك المطلوبة (افصل بفاصلة)<input id="raPreferredHobbies" placeholder="الطبخ، السفر"></label>
+          <label>المستوى الدراسي<select id="raEducation"><option value="">غير محدد</option><option value="primary">ابتدائي</option><option value="preparatory">إعدادي</option><option value="secondary">ثانوي</option><option value="university">جامعي</option></select></label>
+          <label>الاختصاص الجامعي<input id="raSpecialty"></label>
+          <label>رابط صورة الطلب<input id="raPhotoUrl" type="url"></label>
           <label>نوع الطلب<select id="raType"><option value="عادي">عادي — إضافة يدوية</option><option value="VIP">VIP</option></select></label>
           <label>الطائفة<input id="raReligion"></label>
           <label>الطائفة المطلوبة<input id="raPreferred"></label>
@@ -140,7 +145,7 @@
     const [m,r,notes,allMembers,subscriptions] = await Promise.all([
       db.from('marriage_members').select('user_id,phone,gender,status')
         .eq('status','approved'),
-      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,marital_status,preferred_partner_statuses,accepts_polygamy,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
+      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,marital_status,preferred_partner_statuses,accepts_polygamy,hobbies,preferred_hobbies,education_level,education_specialty,request_photo_url,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
       db.rpc('marriage_admin_request_notes'),
       db.from('marriage_members').select('status'),
       db.from('marriage_vip_subscriptions').select('id,active,ends_at,payment_status')
@@ -316,6 +321,7 @@
     const set=(id,v)=>el(id).value=v??'';
     set('raId',x.id);set('raOwner',x.member_id);set('raGender',x.gender);
     set('raAge',x.age);set('raJob',x.job);set('raCity',x.city);
+    set('raHobbies',(x.hobbies||[]).join(', '));set('raPreferredHobbies',(x.preferred_hobbies||[]).join(', '));set('raEducation',x.education_level);set('raSpecialty',x.education_specialty);set('raPhotoUrl',x.request_photo_url);
     set('raMaritalStatus',x.marital_status);
     Array.from(el('raPreferredStatuses').options).forEach(o=>o.selected=(x.preferred_partner_statuses||[]).includes(o.value));
     el('raAcceptsPolygamy').checked=!!x.accepts_polygamy;syncAdminMaritalOptions();
@@ -376,6 +382,7 @@
         :'أدخل رقم الاتصال المباشر أو رقم ولي الأمر بشكل صحيح.';
     const selectedPartnerStatuses=Array.from(el('raPreferredStatuses').selectedOptions).map(o=>o.value);
     if(!el('raMaritalStatus').value)return el('raMessage').textContent='حدد الحالة الاجتماعية لصاحب الطلب.';
+    if(el('raHobbies').value.split(',').filter(x=>x.trim()).length>5||el('raPreferredHobbies').value.split(',').filter(x=>x.trim()).length>5)return el('raMessage').textContent='الحد الأقصى خمس هوايات في كل حقل.';
     if(!selectedPartnerStatuses.length)return el('raMessage').textContent='حدد الحالة الاجتماعية المناسبة للشريك.';
     if(el('raGender').value==='female' && selectedPartnerStatuses.includes('married') && !el('raAcceptsPolygamy').checked)
       return el('raMessage').textContent='اختيار رجل متزوج يتطلب تفعيل قبول التعدد.';
@@ -388,6 +395,10 @@
       marital_status:el('raMaritalStatus').value||null,
       preferred_partner_statuses:selectedPartnerStatuses,
       accepts_polygamy:el('raAcceptsPolygamy').checked,
+      hobbies:el('raHobbies').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5),
+      preferred_hobbies:el('raPreferredHobbies').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5),
+      education_level:el('raEducation').value||null,education_specialty:el('raEducation').value==='university'?el('raSpecialty').value.trim()||null:null,
+      request_photo_url:el('raPhotoUrl').value.trim()||null,
       contact_method:contactMethod,
       contact_phone:contactMethod==='عن طريق إدارة التطبيق'?null:publicPhone,
       financial_level:el('raFinancial').value,
