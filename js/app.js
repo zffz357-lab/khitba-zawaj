@@ -561,6 +561,14 @@ async function saveMarriageProfile(event) {
   }
 
   const button = form.querySelector('[type="submit"]');
+  if (form.elements.height_cm.value && !form.elements.height_accuracy.value) {
+    document.getElementById('marriageProfileMessage').textContent='حدد إذا كان الطول دقيقاً أو تقريبياً.';
+    return;
+  }
+  if (form.elements.weight_kg.value && !form.elements.weight_accuracy.value) {
+    document.getElementById('marriageProfileMessage').textContent='حدد إذا كان الوزن دقيقاً أو تقريبياً.';
+    return;
+  }
   button.disabled = true;
   button.textContent = 'جارٍ الحفظ...';
 
