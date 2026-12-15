@@ -204,6 +204,8 @@
         '<b>'+(x.gender==='male'?'رجل':'امرأة')+' · '+esc(x.age)+' سنة · '+esc(x.city)+'</b>'+
         '<p>'+esc(x.job)+' · '+esc(x.request_type)+' · '+(x.is_published?'منشور':'متوقف')+'</p>'+
         '<p class="muted">صاحب الطلب: '+esc(owner?.phone||'غير معروف')+'</p>'+
+        '<p class="muted">طريقة التواصل: '+esc(x.contact_method||'غير محددة')+
+          (x.contact_phone?' · رقم التواصل: '+esc(x.contact_phone):' · الرقم محفوظ سرياً أو غير متوفر')+'</p>'+
         '<p>'+esc((x.about||'').slice(0,160))+'</p>'+
         '<p>البنر: '+(x.banner_enabled?'مفعّل':'متوقف')+' · '+(x.banner_mode==='static'?'ثابت':x.banner_mode==='carousel'?'متحرك':'بدون')+' · الأولوية: '+Number(x.banner_priority||0)+'</p>'+
         '<p>انتهاء التثبيت: '+(x.banner_until?new Date(x.banner_until).toLocaleString('ar'):'غير محدد')+'</p>'+
