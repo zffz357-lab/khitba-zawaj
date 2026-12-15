@@ -86,7 +86,9 @@ function setAuthMode(mode) {
   document.getElementById('authSubheading').textContent = registering
     ? 'خطوات بسيطة لإنشاء حسابك الخاص'
     : 'سجّل دخولك وتابع رحلتك بكل خصوصية';
-  document.getElementById('password').autocomplete = registering ? 'new-password' : 'current-password';
+  const passwordInput = document.getElementById('password');
+  passwordInput.autocomplete = registering ? 'new-password' : 'current-password';
+  passwordInput.minLength = registering ? 8 : 6;
   registerOnly.hidden = !registering;
   radios.forEach(x => {
     x.required = registering;
@@ -144,8 +146,11 @@ async function submitAuth(event) {
     const phone = normalizePhone(document.getElementById('phone').value);
     if (!isValidInternationalPhone(phone))
       throw new Error('اختر رمز بلدك واكتب رقم الهاتف بشكل صحيح، بدون الصفر الأول.');
-    if (password.length < 6)
-      throw new Error('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+    const minimumPasswordLength = authMode === 'register' ? 8 : 6;
+    if (password.length < minimumPasswordLength)
+      throw new Error(authMode === 'register'
+        ? 'لإنشاء حساب جديد، يجب ألا تقل كلمة المرور عن 8 أحرف.'
+        : 'كلمة المرور يجب ألا تقل عن 6 أحرف.');
 
     if (authMode === 'register') {
       const gender = document.querySelector('input[name="gender"]:checked')?.value;
