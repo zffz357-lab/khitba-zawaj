@@ -466,14 +466,17 @@ let marriageProfile = null;
 async function loadMarriageProfile() {
   if (!marriageDB || !marriageUser) return;
   const {data,error} = await marriageDB.from('marriage_member_profiles')
-    .select('nickname,avatar,nickname_changed_at,residence_country,residence_city,origin_city,occupation,annual_income_range,profile_bio')
+    .select('nickname,avatar,nickname_changed_at')
     .eq('user_id',marriageUser.id)
     .maybeSingle();
   if (error) {
     console.warn('تعذر تحميل الاسم المستعار',error.message);
     return;
   }
-  marriageProfile = data || null;
+  const detailsResult = await marriageDB.rpc('marriage_get_my_profile_details');
+  if (detailsResult.error) console.warn('تعذر تحميل تفاصيل الملف الشخصي',detailsResult.error.message);
+  const details = Array.isArray(detailsResult.data) ? detailsResult.data[0] : detailsResult.data;
+  marriageProfile = {...(data || {}),...(details || {})};
 }
 
 function updateProfileCompletion(form) {
@@ -566,16 +569,31 @@ async function saveMarriageProfile(event) {
     occupation:form.elements.occupation.value.trim(),
     annual_income_range:form.elements.annual_income_range.value || null,
     profile_bio:form.elements.profile_bio.value.trim(),
-    updated_at: new Date().toISOString()
+    share_income:form.elements.share_income.checked
   };
-  const {error} = await marriageDB.from('marriage_member_profiles').upsert(profileValues, {onConflict:'user_id'});
+  const {error} = await marriageDB.from('marriage_member_profiles').upsert({
+    user_id:marriageUser.id,
+    nickname:profileValues.nickname,
+    avatar:profileValues.avatar,
+    updated_at:new Date().toISOString()
+  }, {onConflict:'user_id'});
+  const detailsSave = error ? {error} : await marriageDB.rpc('marriage_save_my_profile_details',{
+    p_residence_country:profileValues.residence_country,
+    p_residence_city:profileValues.residence_city,
+    p_origin_city:profileValues.origin_city,
+    p_occupation:profileValues.occupation,
+    p_annual_income_range:profileValues.annual_income_range,
+    p_profile_bio:profileValues.profile_bio,
+    p_share_income:profileValues.share_income
+  });
+  const saveError = detailsSave.error;
 
   button.disabled = false;
   button.textContent = 'حفظ التعديلات';
 
   const message = document.getElementById('marriageProfileMessage');
-  if (error) {
-    message.textContent = 'تعذر الحفظ: ' + error.message;
+  if (saveError) {
+    message.textContent = 'تعذر الحفظ: ' + saveError.message;
     message.className = 'notice profile-error';
     return;
   }
