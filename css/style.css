@@ -2132,3 +2132,85 @@ body.auth-state-pending .top-actions #marriageAccountMenuBtn{
 .terms-version{color:#9299a5;font-size:9px}
 .terms-modal>.primary-btn{flex:none;margin-top:8px}
 @media(max-width:520px){.terms-modal{padding:21px 17px 15px;border-radius:20px}.terms-content{font-size:10px;line-height:1.85}}
+
+
+/* Guest journey hero — compact royal finish */
+main>.hero{
+  min-height:252px;
+  margin:25px auto 0;
+  padding:29px 4.5%;
+  border:1px solid #c9ab70;
+  border-radius:23px;
+  background:
+    radial-gradient(ellipse at 12% 0%,#ffffff20,transparent 38%),
+    radial-gradient(ellipse at 92% 100%,#d7b36d25,transparent 36%),
+    linear-gradient(118deg,#142744 0%,#1d3b63 52%,#294d78 100%);
+  box-shadow:0 14px 34px #14274420,0 0 0 1px #ffffff38 inset,inset 0 1px 0 #ffffff60;
+  isolation:isolate;
+}
+main>.hero:before{
+  content:"";
+  position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(108deg,transparent 23%,#ffffff0b 42%,#f6dfad20 50%,#ffffff08 57%,transparent 76%);
+  background-size:240% 100%;background-position:140% 0;
+  animation:guestHeroGleam 8s ease-in-out infinite;
+}
+main>.hero:after{
+  content:"";position:absolute;inset:7px;z-index:0;pointer-events:none;border:1px solid #ffffff12;border-radius:17px;
+}
+main>.hero .hero-content{max-width:490px;z-index:1}
+main>.hero .eyebrow{display:inline-flex;align-items:center;gap:7px;color:#f0d7a2;font-size:11px;letter-spacing:.35px}
+main>.hero .eyebrow:before{content:"";width:17px;height:1px;background:linear-gradient(90deg,transparent,#e6c77e)}
+main>.hero h1{font-size:clamp(29px,4.2vw,40px);line-height:1.28;margin:9px 0;color:#fff9ed;text-shadow:0 3px 14px #07172b55}
+main>.hero h1 span{color:#f0d59a}
+main>.hero p{max-width:440px;margin:8px 0 12px;color:#e4eaf3;font-size:13px;line-height:1.85}
+main>.hero .primary-btn{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:42px;padding:9px 21px;margin-top:5px;
+  border:1px solid #f1d69b;border-radius:13px;
+  background:linear-gradient(115deg,#d9bd7d 0%,#f5e4b7 42%,#c9a45e 100%);
+  color:#182b49;font-size:12px;font-weight:950;
+  box-shadow:0 7px 17px #07172b55,0 0 15px #e6c77e38,inset 0 1px 0 #fff9e8;
+  transition:transform .22s ease,box-shadow .25s ease,filter .22s ease;
+}
+main>.hero .primary-btn:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 18%,#ffffffc9 49%,transparent 77%);
+  background-size:230% 100%;background-position:140% 0;
+}
+main>.hero .primary-btn:hover{
+  transform:translateY(-2px);filter:brightness(1.05);
+  box-shadow:0 10px 22px #07172b66,0 0 19px #e6c77e66,inset 0 1px 0 #fff;
+}
+main>.hero .primary-btn:hover:before{animation:guestHeroButtonShine .9s ease}
+main>.hero .primary-btn:active{transform:translateY(1px) scale(.98)}
+main>.hero .hero-art{
+  z-index:1;width:205px;height:185px;flex:0 0 205px;
+  border:1px solid #e8cc8c70;
+  background:radial-gradient(circle at 50% 42%,#e8c98725,transparent 68%),linear-gradient(145deg,#ffffff0c,#ffffff03);
+  box-shadow:0 0 28px #d8b86b16,inset 0 1px 0 #ffffff20;
+}
+main>.hero .ring{font-size:78px;filter:drop-shadow(0 8px 14px #0007)}
+main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:.2px}
+@keyframes guestHeroGleam{0%,65%,100%{background-position:140% 0}82%{background-position:-140% 0}}
+@keyframes guestHeroButtonShine{from{background-position:140% 0}to{background-position:-140% 0}}
+@media(max-width:700px){
+  main>.hero{min-height:0;margin:16px 10px 0;padding:23px 20px;border-radius:20px;gap:12px}
+  main>.hero .hero-content{max-width:100%}
+  main>.hero h1{font-size:clamp(25px,7vw,32px);margin:7px 0}
+  main>.hero p{font-size:11px;line-height:1.75;max-width:100%;margin:6px 0 9px}
+  main>.hero .hero-art{width:112px;height:112px;flex:0 0 112px}
+  main>.hero .ring{font-size:49px}
+  main>.hero .art-caption{bottom:7px;font-size:8px;white-space:nowrap}
+  main>.hero .primary-btn{min-height:39px;padding:8px 16px;font-size:11px}
+}
+@media(max-width:390px){
+  main>.hero{padding:19px 15px;gap:7px}
+  main>.hero .hero-art{width:88px;height:88px;flex-basis:88px}
+  main>.hero .ring{font-size:40px}
+  main>.hero .art-caption{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  main>.hero:before{animation:none}
+  main>.hero .primary-btn{transition:none}
+}
