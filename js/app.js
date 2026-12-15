@@ -203,6 +203,9 @@ async function submitAuth(event) {
       setAuthGenderTheme(member.gender);
       updateLoginButton();
       authMessage('تم إنشاء حسابك بنجاح. طلب العضوية الآن بانتظار موافقة الإدارة.');
+      // Once signup succeeds, close the welcome/login panel and let the member
+      // continue into the site. updateLoginButton() above hides the intro hero.
+      window.setTimeout(() => closeModal('loginModal'), 1400);
       return;
     }
 
