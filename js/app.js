@@ -756,6 +756,9 @@ async function renderRequestCard(r) {
 
   const maritalLabels = {single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'};
   const maritalTag = r.marital_status ? `<span class="marital-tag">${escapeHTML(maritalLabels[r.marital_status]||r.marital_status)}</span>` : '';
+  const preferenceLabels={any:'لا يهمني',single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'};
+  const preferenceTag=(r.preferred_partner_statuses||[]).length ? `<span class="marital-tag">يقبل: ${escapeHTML((r.preferred_partner_statuses||[]).map(v=>preferenceLabels[v]||v).join('، '))}</span>` : '';
+  const polygamyTag=r.gender==='female'&&r.accepts_polygamy===true?'<span class="marital-tag">تقبل التعدد</span>':'';
   const vip = r.request_type === 'VIP';
   const theme = vip
     ? (r.gender === 'female' ? 'women-vip' : 'men-vip')
@@ -787,7 +790,7 @@ async function renderRequestCard(r) {
       ${renderAdminBadges(r)}
     </div>
     <div class="offer-details offer-preview">
-      <div class="marital-tags">${maritalTag}</div>
+      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div>
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
