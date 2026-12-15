@@ -95,15 +95,16 @@
   }
   function profileDetailsHtml(p){
     const rows=[
+      ['الجنس',p.gender==='male'?'رجل':p.gender==='female'?'امرأة':null],
       ['العمر',p.age?String(p.age)+' سنة':null],
       ['المدينة',p.city],['بلد الإقامة',p.residence_country],['مدينة الإقامة',p.residence_city],
-      ['الأصل والمنشأ',p.origin_city],['المهنة',p.occupation],['الحالة الاجتماعية',profileValueLabel(p.marital_status)],
-      ['التعليم',profileValueLabel(p.education_level)],['الاختصاص',p.education_specialty],
+      ['الأصل والمنشأ',p.origin_city],['المهنة',p.occupation],['الحالة الاجتماعية',p.marital_status?profileValueLabel(p.marital_status):null],
+      ['التعليم',p.education_level?profileValueLabel(p.education_level):null],['الاختصاص',p.education_specialty],
       ['الطول',p.height_cm?(p.height_cm+' سم · '+profileValueLabel(p.height_accuracy)):null],
       ['الوزن',p.weight_kg?(p.weight_kg+' كغ · '+profileValueLabel(p.weight_accuracy)):null],
       ['المدخول السنوي',p.annual_income_range?(profileValueLabel(p.annual_income_range)+' '+(p.annual_income_currency||'')):null],
-      ['الأطفال مستقبلاً',profileValueLabel(p.wants_children)],['أطفال حالياً',profileValueLabel(p.has_children)],
-      ['التدخين',profileValueLabel(p.smoking_status)],['الدين / المذهب',p.religion],
+      ['الأطفال مستقبلاً',p.wants_children?profileValueLabel(p.wants_children):null],['أطفال حالياً',p.has_children?profileValueLabel(p.has_children):null],
+      ['التدخين',p.smoking_status?profileValueLabel(p.smoking_status):null],['الدين / المذهب',p.religion],
       ['المستوى المادي',p.financial_level],['الهوايات',Array.isArray(p.hobbies)?p.hobbies.join('، '):null],
       ['نبذة شخصية',p.profile_bio]
     ].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
