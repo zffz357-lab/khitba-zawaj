@@ -1289,7 +1289,7 @@ async function submitMarriageRequest(event) {
   }
 
   const photoFile=form.elements.request_photo?.files?.[0];
-  if(photoFile){if(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>8*1024*1024){showMessage('الصورة يجب أن تكون JPG أو PNG أو WebP وألا يتجاوز حجمها 8 ميغابايت.',true);return;}const ext=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';const path=marriageUser.id+'/request-'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await marriageDB.storage.from('marriage-request-photos').upload(path,photoFile,{contentType:photoFile.type,upsert:false});if(uploadError){showMessage('تعذر رفع الصورة: '+uploadError.message,true);return;}values.request_photo_url=marriageDB.storage.from('marriage-request-photos').getPublicUrl(path).data.publicUrl;}
+  if(photoFile){if(!['image/jpeg','image/png','image/webp'].includes(photoFile.type)||photoFile.size>5*1024*1024){showMessage('الصورة يجب أن تكون JPG أو PNG أو WebP وألا يتجاوز حجمها 5 ميغابايت.',true);return;}const ext=photoFile.type==='image/png'?'png':photoFile.type==='image/webp'?'webp':'jpg';const path=marriageUser.id+'/request-'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await marriageDB.storage.from('marriage-request-photos').upload(path,photoFile,{contentType:photoFile.type,upsert:false});if(uploadError){showMessage('تعذر رفع الصورة: '+uploadError.message,true);return;}values.request_photo_url=marriageDB.storage.from('marriage-request-photos').getPublicUrl(path).data.publicUrl;}
   
   const activeMaleVip = marriageMember.gender === 'male' ? await hasActiveMaleVipPosting() : false;
   const payload = {
