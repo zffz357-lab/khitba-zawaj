@@ -511,6 +511,8 @@ async function openMarriageProfile() {
     if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] || '';
   }
   updateProfileCompletion(form);
+  form.oninput = () => updateProfileCompletion(form);
+  form.onchange = () => updateProfileCompletion(form);
 
   const choices = marriageAvatars[marriageMember.gender] || [];
   const selected = marriageProfile?.avatar || choices[0];
@@ -578,7 +580,8 @@ async function saveMarriageProfile(event) {
     return;
   }
 
-  marriageProfile = {...(marriageProfile||{}),nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,avatar};
+  marriageProfile = {...(marriageProfile||{}),...profileValues,nickname:form.elements.nickname.disabled?(marriageProfile?.nickname||nickname):nickname,avatar};
+  updateProfileCompletion(form);
   message.textContent = 'تم حفظ اسمك المستعار والرمز بنجاح.';
   message.className = 'notice profile-success';
   setTimeout(() => closeModal('marriageProfileModal'), 900);
