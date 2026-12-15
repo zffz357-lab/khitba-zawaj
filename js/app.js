@@ -1043,6 +1043,20 @@ async function openMyRequests() {
   }).join('');
 }
 
+function normalizeMarriageContactPhone(value) {
+  let raw = String(value || '').trim();
+  let digits = raw.replace(/\\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (!digits) return '';
+  // Syrian numbers work whether the user enters +963, 00963, 09..., or 9...
+  if (digits.startsWith('963')) return '+' + digits;
+  if (raw.startsWith('+') || raw.startsWith('00')) return '+' + digits;
+  if (digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.length === 9 && digits.startsWith('9')) return '+963' + digits;
+  if (digits.length >= 7 && digits.length <= 10) return '+963' + digits;
+  return '+' + digits;
+}
+
 function updateContactFields() {
   const form = document.getElementById('marriageRequestForm');
   if (!form) return;
@@ -1052,12 +1066,18 @@ function updateContactFields() {
   const privateInput = form.elements.private_contact_phone;
   const publicInput = form.elements.contact_phone;
   const publicLabel = document.getElementById('publicContactLabel');
+  const publicHint = document.getElementById('publicContactHint');
   const isAdmin = method === 'admin';
+  const isGuardian = method === 'guardian';
   if (privateBox) privateBox.hidden = !isAdmin;
   if (publicBox) publicBox.hidden = isAdmin;
   if (privateInput) privateInput.required = isAdmin;
   if (publicInput) publicInput.required = !isAdmin;
-  if (publicLabel) publicLabel.firstChild.textContent = method === 'guardian' ? 'رقم هاتف ولي الأمر' : 'رقم الهاتف للتواصل المباشر';
+  if (publicLabel) publicLabel.firstChild.textContent = isGuardian ? 'رقم هاتف ولي الأمر' : 'رقم هاتفك للتواصل المباشر';
+  if (publicHint) {
+    publicHint.hidden = !isGuardian;
+    publicHint.textContent = 'هذا الرقم رح يظهر ضمن بطاقة طلب الزواج.';
+  }
 }
 async function submitMarriageRequest(event) {
   event.preventDefault();
@@ -1097,7 +1117,7 @@ async function submitMarriageRequest(event) {
     return;
   }
   const contactMethod = values.contact || 'admin';
-  const chosenPhone = String(contactMethod === 'admin' ? values.private_contact_phone || '' : values.contact_phone || '').trim();
+  const chosenPhone = normalizeMarriageContactPhone(contactMethod === 'admin' ? values.private_contact_phone || '' : values.contact_phone || '');
   if (chosenPhone.replace(/\D/g, '').length < 7) {
     showMessage(contactMethod === 'admin' ? 'يرجى إدخال رقم هاتفك السري بشكل صحيح.' : contactMethod === 'guardian' ? 'يرجى إدخال رقم هاتف ولي الأمر بشكل صحيح.' : 'يرجى إدخال رقم هاتفك للتواصل المباشر بشكل صحيح.', true);
     return;
