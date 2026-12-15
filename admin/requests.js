@@ -76,7 +76,7 @@
           <label>الحالة الاجتماعية<select id="raMaritalStatus" required><option value="">غير محدد</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
           <label>الحالات المطلوبة بالشريك<select id="raPreferredStatuses" multiple size="5" required><option value="any">لا يهمني</option><option value="single">أعزب/عزباء</option><option value="divorced">مطلق/مطلقة</option><option value="widowed">أرمل/أرملة</option><option value="married">متزوج</option></select></label>
           <label id="raPolygamyLabel"><input id="raAcceptsPolygamy" type="checkbox" style="width:auto"> تقبل التعدد (للنساء)</label>
-          <label>العمر<input id="raAge" type="number" min="18" max="90" required></label>
+          <label>العمر<input id="raAge" type="number" min="18" max="90" required></label><label>الوزن (كغ)<input id="raWeight" type="number" min="25" max="350" step="0.1"></label><label>دقة الوزن<select id="raWeightAccuracy"><option value="">غير محدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label><label>الطول (سم)<input id="raHeight" type="number" min="100" max="250" step="0.1"></label><label>دقة الطول<select id="raHeightAccuracy"><option value="">غير محدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label>
           <label>المهنة<input id="raJob" required></label>
           <label>المدينة<input id="raCity" required></label>
           <label>هوايات صاحب الطلب (افصل بفاصلة)<input id="raHobbies" placeholder="كرة القدم، القراءة"></label>
@@ -145,7 +145,7 @@
     const [m,r,notes,allMembers,subscriptions] = await Promise.all([
       db.from('marriage_members').select('user_id,phone,gender,status')
         .eq('status','approved'),
-      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,marital_status,preferred_partner_statuses,accepts_polygamy,hobbies,preferred_hobbies,education_level,education_specialty,request_photo_url,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
+      db.from('marriage_requests').select('id,member_id,gender,age,job,city,religion,preferred_religion,age_from,age_to,about,partner,marital_status,preferred_partner_statuses,accepts_polygamy,hobbies,preferred_hobbies,education_level,education_specialty,request_photo_url,weight_kg,weight_accuracy,height_cm,height_accuracy,contact_method,contact_phone,financial_level,request_type,is_published,starts_at,ends_at,admin_badge,badge_color,card_theme,banner_mode,banner_priority,banner_until,created_at,updated_at,archived_at,banner_enabled').order('created_at',{ascending:false}),
       db.rpc('marriage_admin_request_notes'),
       db.from('marriage_members').select('status'),
       db.from('marriage_vip_subscriptions').select('id,active,ends_at,payment_status')
@@ -320,7 +320,7 @@
     const x=requests.find(r=>r.id===id); if(!x)return;
     const set=(id,v)=>el(id).value=v??'';
     set('raId',x.id);set('raOwner',x.member_id);set('raGender',x.gender);
-    set('raAge',x.age);set('raJob',x.job);set('raCity',x.city);
+    set('raAge',x.age);set('raWeight',x.weight_kg);set('raWeightAccuracy',x.weight_accuracy);set('raHeight',x.height_cm);set('raHeightAccuracy',x.height_accuracy);set('raJob',x.job);set('raCity',x.city);
     set('raHobbies',(x.hobbies||[]).join(', '));set('raPreferredHobbies',(x.preferred_hobbies||[]).join(', '));set('raEducation',x.education_level);set('raSpecialty',x.education_specialty);set('raPhotoUrl',x.request_photo_url);
     set('raMaritalStatus',x.marital_status);
     Array.from(el('raPreferredStatuses').options).forEach(o=>o.selected=(x.preferred_partner_statuses||[]).includes(o.value));
@@ -380,6 +380,10 @@
       return el('raMessage').textContent=contactMethod==='عن طريق إدارة التطبيق'
         ?'أدخل رقم الاتصال السري للإدارة بشكل صحيح.'
         :'أدخل رقم الاتصال المباشر أو رقم ولي الأمر بشكل صحيح.';
+    const weight=el('raWeight').value?Number(el('raWeight').value):null;
+    const height=el('raHeight').value?Number(el('raHeight').value):null;
+    if(weight!==null&&(!Number.isFinite(weight)||weight<25||weight>350||!['exact','approximate'].includes(el('raWeightAccuracy').value)))return el('raMessage').textContent='أدخل وزناً بين 25 و350 كغ وحدد دقته.';
+    if(height!==null&&(!Number.isFinite(height)||height<100||height>250||!['exact','approximate'].includes(el('raHeightAccuracy').value)))return el('raMessage').textContent='أدخل طولاً بين 100 و250 سم وحدد دقته.';
     const selectedPartnerStatuses=Array.from(el('raPreferredStatuses').selectedOptions).map(o=>o.value);
     if(!el('raMaritalStatus').value)return el('raMessage').textContent='حدد الحالة الاجتماعية لصاحب الطلب.';
     if(el('raHobbies').value.split(',').filter(x=>x.trim()).length>5||el('raPreferredHobbies').value.split(',').filter(x=>x.trim()).length>5)return el('raMessage').textContent='الحد الأقصى خمس هوايات في كل حقل.';
@@ -388,7 +392,8 @@
       return el('raMessage').textContent='اختيار رجل متزوج يتطلب تفعيل قبول التعدد.';
     const payload={
       member_id:owner.user_id,gender:el('raGender').value,
-      age,job:el('raJob').value.trim(),
+      age,weight_kg:el('raWeight').value?Number(el('raWeight').value):null,weight_accuracy:el('raWeight').value?el('raWeightAccuracy').value:null,
+      height_cm:el('raHeight').value?Number(el('raHeight').value):null,height_accuracy:el('raHeight').value?el('raHeightAccuracy').value:null,job:el('raJob').value.trim(),
       city:el('raCity').value.trim(),request_type:el('raType').value,
       religion:el('raReligion').value,preferred_religion:el('raPreferred').value,
       age_from:ageFrom,age_to:ageTo,
