@@ -592,6 +592,7 @@ function openModal(id) {
     return;
   }
   if (id === 'requestModal' && marriageMember) {
+    configureMaritalFields();
     const gender = document.querySelector('#marriageRequestForm [name="gender"]');
     if (gender) {
       gender.value = marriageMember.gender === 'male' ? 'رجل' : 'امرأة';
@@ -677,8 +678,8 @@ async function loadFeed(category) {
 
   const fields = [
     'id','member_id','gender','age','job','city','religion',
-    'preferred_religion','age_from','age_to','about','partner',
-    'contact_method','contact_phone','financial_level','request_type','admin_badge',
+    'preferred_religion','age_from','age_to','about','partner','marital_status',
+    'preferred_partner_statuses','accepts_polygamy','contact_method','contact_phone','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
     'banner_until','starts_at','ends_at','created_at'
   ].join(',');
@@ -753,6 +754,8 @@ async function renderRequestCard(r) {
       `<span class="owner-stats">مشاهداتك: ${Number(stats.views_count||0)}</span>`;
   }
 
+  const maritalLabels = {single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'};
+  const maritalTag = r.marital_status ? `<span class="marital-tag">${escapeHTML(maritalLabels[r.marital_status]||r.marital_status)}</span>` : '';
   const vip = r.request_type === 'VIP';
   const theme = vip
     ? (r.gender === 'female' ? 'women-vip' : 'men-vip')
@@ -784,6 +787,7 @@ async function renderRequestCard(r) {
       ${renderAdminBadges(r)}
     </div>
     <div class="offer-details offer-preview">
+      <div class="marital-tags">${maritalTag}</div>
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
@@ -843,6 +847,7 @@ function openRequestDetails(id) {
       <div class="details-group">
         <h3>معلومات صاحب الطلب</h3>
         ${row('الجنس', genderLabel)}
+        ${row('الحالة الاجتماعية', ({single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'})[r.marital_status] || '')}
         ${row('العمر', `${r.age} سنة`)}
         ${row('المدينة', r.city)}
         ${row('المهنة', r.job)}
@@ -854,6 +859,8 @@ function openRequestDetails(id) {
         <h3>مواصفات الشريك المطلوب</h3>
         ${row('الطائفة المطلوبة', r.preferred_religion)}
         ${row('العمر المطلوب', ageRange)}
+        ${row('الحالة الاجتماعية المطلوبة', (r.preferred_partner_statuses||[]).map(v=>({any:'لا يهمني',single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'}[v]||v)).join('، '))}
+        ${r.gender==='female' ? row('قبول التعدد',r.accepts_polygamy===true?'نعم، أقبل الزواج برجل متزوج':'لا أقبل التعدد') : ''}
         <div class="details-paragraph">
           <b>نبذة عن صاحب الطلب</b>
           <p>${escapeHTML(r.about || 'لم تتم إضافة نبذة.')}</p>
@@ -1145,7 +1152,31 @@ async function hasActiveMaleVipPosting() {
   return !!data?.length;
 }
 
-async function configureRequestTypeControl() {
+async function configureMaritalFields() {
+  const form=document.getElementById('marriageRequestForm');
+  if(!form || !marriageMember)return;
+  const gender=marriageMember.gender;
+  const own=form.elements.marital_status;
+  const choices=document.getElementById('partnerStatusChoices');
+  const polygamy=document.getElementById('requestPolygamy');
+  own.innerHTML=gender==='male'
+    ? '<option value="">اختر حالتك الاجتماعية</option><option value="single">أعزب</option><option value="divorced">مطلق</option><option value="widowed">أرمل</option><option value="married">متزوج</option>'
+    : '<option value="">اختاري حالتك الاجتماعية</option><option value="single">عزباء</option><option value="divorced">مطلقة</option><option value="widowed">أرملة</option>';
+  const options=gender==='male'?[['any','لا يهمني'],['single','عزباء'],['divorced','مطلقة'],['widowed','أرملة']]:[['any','لا يهمني'],['single','أعزب'],['divorced','مطلق'],['widowed','أرمل'],['married','متزوج']];
+  choices.innerHTML=options.map(([value,label])=>'<label class="preference-chip"><input type="checkbox" name="preferred_partner_statuses" value="'+value+'" data-partner-status="'+value+'"><span>'+label+'</span></label>').join('');
+  document.getElementById('requestPolygamyField').hidden=gender!=='female';
+  polygamy.required=gender==='female';polygamy.value='';
+  choices.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{
+    const any=choices.querySelector('[value="any"]');
+    if(input.value==='any'&&input.checked)choices.querySelectorAll('input:not([value="any"])').forEach(x=>x.checked=false);
+    else if(input.checked&&any)any.checked=false;
+  }));
+  polygamy.onchange=()=>{
+    const married=choices.querySelector('[data-partner-status="married"]');
+    if(married){married.disabled=polygamy.value!=='true';if(married.disabled)married.checked=false;}
+  };
+}
+function configureRequestTypeControl() {
   const label=document.getElementById('requestTypeLabel');
   const select=document.querySelector('#marriageRequestForm [name="request_type"]');
   const hint=document.getElementById('requestTypeHint');
@@ -1202,6 +1233,12 @@ async function submitMarriageRequest(event) {
     showMessage('الجنس في الطلب يجب أن يطابق جنس حسابك المسجل.', true);
     return;
   }
+  const maritalStatus=values.marital_status;
+  const preferredStatuses=Array.from(form.querySelectorAll('[name="preferred_partner_statuses"]:checked')).map(x=>x.value);
+  const acceptsPolygamy=marriageMember.gender==='female' && values.accepts_polygamy==='true';
+  if(!maritalStatus||!preferredStatuses.length){showMessage('حدد حالتك الاجتماعية والحالات الاجتماعية التي تناسبك في الشريك.',true);return;}
+  if(marriageMember.gender==='female'&&!values.accepts_polygamy){showMessage('حددي موقفك من الزواج برجل متزوج.',true);return;}
+  if(marriageMember.gender==='female'&&preferredStatuses.includes('married')&&!acceptsPolygamy){showMessage('اختيار رجل متزوج يتطلب قبولك بالتعدد أولاً.',true);return;}
   if (!Number.isInteger(age) || age < 18 || age > 90) {
     showMessage('العمر يجب أن يكون بين 18 و90 سنة.', true);
     return;
@@ -1238,6 +1275,9 @@ async function submitMarriageRequest(event) {
     age_to: ageTo,
     about: values.about.trim(),
     partner: values.partner.trim(),
+    marital_status: maritalStatus,
+    preferred_partner_statuses: preferredStatuses,
+    accepts_polygamy: acceptsPolygamy,
     contact_method: contactMethod === 'guardian' ? 'التواصل مع ولي الأمر' : contactMethod === 'direct' ? 'الاتصال المباشر' : 'عن طريق إدارة التطبيق',
     contact_phone: contactMethod === 'admin' ? null : chosenPhone,
     request_type: marriageMember.gender === 'female' ? 'VIP' :
