@@ -689,7 +689,7 @@ async function loadFeed(category) {
   box.innerHTML = '<div class="notice">جارٍ تحميل الطلبات...</div>';
 
   const fields = [
-    'id','member_id','gender','age','job','city','religion','hobbies','preferred_hobbies','education_level','education_specialty','request_photo_url',
+    'id','member_id','gender','age','job','city','religion','hobbies','preferred_hobbies','education_level','education_specialty','request_photo_url','weight_kg','weight_accuracy','height_cm','height_accuracy',
     'preferred_religion','age_from','age_to','about','partner','marital_status',
     'preferred_partner_statuses','accepts_polygamy','contact_method','contact_phone','financial_level','request_type','admin_badge',
     'badge_color','card_theme','banner_mode','banner_priority','banner_enabled',
@@ -771,6 +771,8 @@ async function renderRequestCard(r) {
   const preferenceLabels={any:'لا يهمني',single:'أعزب/عزباء',divorced:'مطلق/مطلقة',widowed:'أرمل/أرملة',married:'متزوج'};
   const preferenceTag=(r.preferred_partner_statuses||[]).length ? `<span class="marital-tag">يقبل: ${escapeHTML((r.preferred_partner_statuses||[]).map(v=>preferenceLabels[v]||v).join('، '))}</span>` : '';
   const polygamyTag=r.gender==='female'&&r.accepts_polygamy===true?'<span class="marital-tag">تقبل التعدد</span>':'';
+  const measureText=(value,accuracy,unit)=>value===null||value===undefined||value===''?'':(accuracy==='approximate'?'حوالي ':'')+Number(value).toLocaleString('en-US')+' '+unit+(accuracy==='exact'?' · دقيق':'');
+  const measureTags=[r.weight_kg!==null&&r.weight_kg!==undefined?'<span class="measure-tag">الوزن: '+escapeHTML(measureText(r.weight_kg,r.weight_accuracy,'كغ'))+'</span>':'',r.height_cm!==null&&r.height_cm!==undefined?'<span class="measure-tag">الطول: '+escapeHTML(measureText(r.height_cm,r.height_accuracy,'سم'))+'</span>':''].join('');
   const vip = r.request_type === 'VIP';
   const theme = vip
     ? (r.gender === 'female' ? 'women-vip' : 'men-vip')
@@ -802,7 +804,7 @@ async function renderRequestCard(r) {
       ${renderAdminBadges(r)}
     </div>
     <div class="offer-details offer-preview">
-      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div><div class="request-card-tags">${(r.hobbies||[]).slice(0,5).map(v=>"<span>#"+escapeHTML(v)+"</span>").join("")}</div>
+      <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div><div class="request-card-tags">${measureTags}${(r.hobbies||[]).slice(0,5).map(v=>"<span>#"+escapeHTML(v)+"</span>").join("")}</div>
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
@@ -834,6 +836,7 @@ function openRequestDetails(id) {
   const row = (label, value) => value
     ? `<div class="detail-row"><b>${label}</b><span>${escapeHTML(String(value))}</span></div>`
     : '';
+  const measureText=(value,accuracy,unit)=>value===null||value===undefined||value===''?'':(accuracy==='approximate'?'حوالي ':'')+Number(value).toLocaleString('en-US')+' '+unit+(accuracy==='exact'?' (بالضبط)':'');
 
   const ageRange = r.age_from || r.age_to
     ? `${r.age_from || 'غير محدد'} إلى ${r.age_to || 'غير محدد'}`
@@ -867,6 +870,8 @@ function openRequestDetails(id) {
         ${row('العمر', `${r.age} سنة`)}
         ${row('المدينة', r.city)}
         ${row('المهنة', r.job)}
+        ${row('الوزن',r.weight_kg!==null&&r.weight_kg!==undefined?measureText(r.weight_kg,r.weight_accuracy,'كغ'):'')}
+        ${row('الطول',r.height_cm!==null&&r.height_cm!==undefined?measureText(r.height_cm,r.height_accuracy,'سم'):'')}
         ${row('المستوى الدراسي', ({primary:'ابتدائي',preparatory:'إعدادي',secondary:'ثانوي',university:'جامعي'})[r.education_level]||'')}
         ${row('الاختصاص الجامعي',r.education_specialty)}
         ${row('الوضع المادي', r.financial_level)}
@@ -1259,6 +1264,10 @@ async function submitMarriageRequest(event) {
     showMessage('الجنس في الطلب يجب أن يطابق جنس حسابك المسجل.', true);
     return;
   }
+  const weight=values.weight_kg?Number(values.weight_kg):null;
+  const height=values.height_cm?Number(values.height_cm):null;
+  if(weight!==null&&(!Number.isFinite(weight)||weight<25||weight>350||!['exact','approximate'].includes(values.weight_accuracy))){showMessage('أدخل وزناً بين 25 و350 كغ وحدد إن كان دقيقاً أم تقريبياً.',true);return;}
+  if(height!==null&&(!Number.isFinite(height)||height<100||height>250||!['exact','approximate'].includes(values.height_accuracy))){showMessage('أدخل طولاً بين 100 و250 سم وحدد إن كان دقيقاً أم تقريبياً.',true);return;}
   const maritalStatus=values.marital_status;
   const preferredStatuses=Array.from(form.querySelectorAll('[name="preferred_partner_statuses"]:checked')).map(x=>x.value);
   const acceptsPolygamy=marriageMember.gender==='female' && values.accepts_polygamy==='true';
@@ -1308,6 +1317,8 @@ async function submitMarriageRequest(event) {
     preferred_partner_statuses: preferredStatuses,
     accepts_polygamy: acceptsPolygamy,
     hobbies,preferred_hobbies:preferredHobbies,
+    weight_kg:values.weight_kg?Number(values.weight_kg):null,weight_accuracy:values.weight_kg?values.weight_accuracy:null,
+    height_cm:values.height_cm?Number(values.height_cm):null,height_accuracy:values.height_cm?values.height_accuracy:null,
     education_level:values.education_level||null,
     education_specialty:values.education_level==='university'?(values.education_specialty||'').trim()||null:null,
     request_photo_url:values.request_photo_url||null,
