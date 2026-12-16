@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261216-4">
+<link rel="stylesheet" href="css/style.css?v=20261216-5">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -73,6 +73,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 
 <header class="topbar">
 <a class="brand official-brand" href="#" aria-label="خطبة وزواج"><span class="brand-icon">💍</span><span class="official-brand-copy"><b>خطبة وزواج</b><small lang="en" dir="ltr">5etbe w Zawaj</small></span></a>
+<div id="siteClockTop" class="site-clock" aria-label="الوقت والتاريخ" hidden></div>
 <div class="top-actions">
 <button class="ghost-btn top-action-add" onclick="openModal('requestModal')">＋ إضافة طلب</button>
 <button class="login-btn top-action-login" onclick="openModal('loginModal')">دخول / حساب جديد</button>
@@ -204,6 +205,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
   <span>من تطوير 5EDMA</span>
   <button type="button" class="footer-support-link" onclick="openSupportCenter()">الدعم الفني والشكاوى</button>
   <small lang="en" dir="ltr">Made in Latakia</small>
+  <div id="siteClockFooter" class="site-clock site-clock-footer" aria-label="الوقت والتاريخ" hidden></div>
 </footer>
 
 <div class="modal-backdrop auth-backdrop" id="loginModal">
@@ -385,6 +387,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script src="js/card-preview.js?v=20261216-1"></script>
 <script src="js/account-center.js?v=20261216-6"></script>
 <script src="js/private-chat.js?v=20261216-3"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261216-10").catch(error=>console.warn("PWA:",error)));</script>
+<script src="js/site-clock.js?v=20261216-1"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261216-11").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
