@@ -854,9 +854,13 @@ async function signMarriageRequestPhotos(rows) {
 }
 
 function compatibilitySummaryMarkup(score,factors) {
-  if(score===null||score===undefined)return '';
   const labels={age:'العمر',marital:'الحالة الاجتماعية',religion:'الدين',children:'تفضيلات الإنجاب',hobbies:'الهوايات',location:'المدينة ومكان الإقامة'};
+  const weights={age:25,marital:20,religion:15,children:15,hobbies:15,location:10};
   const entries=Object.entries(factors||{}).filter(([,v])=>v&&v.score!==null&&v.score!==undefined);
+  const coverage=Object.entries(weights).reduce((sum,[key,weight])=>sum+(factors?.[key]?.score!==null&&factors?.[key]?.score!==undefined?weight:0),0);
+  if(score===null||score===undefined){
+    return '<div class="ac-compat offer-compatibility"><b>نحتاج معلومات أكثر لحساب التوافق</b><small>أكمل بياناتك وتفضيلاتك في حسابي، وتأكد من اكتمال بيانات الطرف الآخر لتظهر أسباب التوافق.</small></div>';
+  }
   const names=items=>items.map(([key])=>labels[key]||key).join('، ');
   const strong=entries.filter(([,v])=>Number(v.score)>=80);
   const partial=entries.filter(([,v])=>Number(v.score)>0&&Number(v.score)<80);
@@ -867,7 +871,7 @@ function compatibilitySummaryMarkup(score,factors) {
   if(different.length)reasons.push('اختلاف في '+names(different));
   const explanation=reasons.length?reasons.join(' · '):'لا تتوفر بيانات كافية لشرح نقاط التوافق بعد.';
   const chips=entries.map(([key,value])=>'<span>'+escapeHTML(labels[key]||key)+': '+Number(value.score)+'%</span>').join('');
-  return '<div class="ac-compat offer-compatibility"><b>مدى التوافق المبدئي معك: '+Number(score)+'%</b><small>'+escapeHTML(explanation)+' · تمت المقارنة حسب البيانات المتاحة من الطرفين.</small>'+(chips?'<div class="ac-compat-factors">'+chips+'</div>':'')+'</div>';
+  return '<div class="ac-compat offer-compatibility"><b>مدى التوافق المبدئي معك: '+Number(score)+'%</b><small>'+escapeHTML(explanation)+' · المقارنة اعتمدت على '+coverage+'% من العوامل المتاحة من الطرفين.</small>'+(chips?'<div class="ac-compat-factors">'+chips+'</div>':'')+'</div>';
 }
 
 async function loadFeed(category) {
