@@ -78,6 +78,7 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <button type="button" onclick="scrollAdminTo('subscriptionMember')">الاشتراكات</button>
 <button type="button" onclick="scrollAdminTo('marriageRequestsAdmin')">طلبات الزواج</button>
 <button type="button" onclick="scrollAdminTo('marriageSettings')">إعدادات الموقع</button>
+<button type="button" onclick="scrollAdminTo('updateAnnouncementsAdmin')">التحديثات الجديدة</button>
 <button type="button" onclick="scrollAdminTo('marriageContactAdmin')">طلبات التواصل والمحادثات</button>
 <button type="button" onclick="scrollAdminTo('supportAdminPanel')">الدعم والشكاوى</button>
 </nav>
@@ -454,7 +455,7 @@ async function grantSubscription(){
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=20261216-4").catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=20261216-5").catch(console.error);
   });
 }
 </script>
