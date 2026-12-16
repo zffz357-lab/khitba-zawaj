@@ -5,16 +5,17 @@
 
 ## Current state
 
-- The linked Supabase project reports **47 applied migration records**.
-- The repository contains **42 SQL migration files**.
-- Only **10 version numbers match exactly** between the remote history and the local filenames.
+- The linked Supabase project reports **48 applied migration records**.
+- The repository contains **43 SQL migration files**.
+- Only **11 version numbers match exactly** between the remote history and the local filenames.
 - Several remote records appear to correspond to local files by migration name but use a different version number. There are also remote records with no matching local filename.
-- The five migrations added during the 2026-12-16 hardening pass are recorded in Supabase and have matching local files:
+- The six migrations added during the 2026-12-16 hardening pass are recorded in Supabase and have matching local files:
   - `20261216093719_revoke_anon_admin_settings_access`
   - `20261216093806_revoke_anon_access_to_private_tables`
   - `20261216093821_limit_anon_banner_access_to_read_only`
   - `20261216093908_consolidate_admin_rls_policies`
   - `20261216093926_remove_duplicate_member_insert_policy`
+  - `20261216094910_isolate_legacy_device_definer_helper`
 
 ## Important safety rule
 
