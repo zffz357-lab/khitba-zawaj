@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261216-6">
+<link rel="stylesheet" href="css/style.css?v=20261216-7">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -72,7 +72,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 </script>
 
 <header class="topbar">
-<a class="brand official-brand" href="#" aria-label="خطبة وزواج"><span class="brand-icon">💍</span><span class="official-brand-copy"><b>خطبة وزواج</b><small lang="en" dir="ltr">5etbe w Zawaj</small></span></a>
+<a class="brand official-brand" href="#" aria-label="خطبة وزواج"><span class="brand-icon brand-emblem-wrap"><svg class="brand-emblem" viewBox="0 0 56 56" role="img" aria-label="شعار خاتمين متداخلين"><defs><linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e8bf"/><stop offset=".52" stop-color="#c7a66a"/><stop offset="1" stop-color="#94703c"/></linearGradient></defs><g class="brand-ring brand-ring-a"><ellipse cx="22" cy="31" rx="12.5" ry="17" fill="none" stroke="url(#brandGold)" stroke-width="4"/></g><g class="brand-ring brand-ring-b"><ellipse cx="34" cy="31" rx="12.5" ry="17" fill="none" stroke="url(#brandGold)" stroke-width="4"/></g><path class="brand-diamond" d="M28 5 33 11 28 17 23 11Z" fill="#f3dba7" stroke="#b48b4e" stroke-width="1"/><path d="M28 17v4" stroke="#c7a66a" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="official-brand-copy"><b>خطبة وزواج</b><small lang="en" dir="ltr">5etbe w Zawaj</small></span></a>
 <div id="siteClockTop" class="site-clock" aria-label="الوقت والتاريخ" hidden></div>
 <div class="top-actions">
 <button class="ghost-btn top-action-add" onclick="openModal('requestModal')">＋ إضافة طلب</button>
@@ -388,6 +388,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script src="js/account-center.js?v=20261216-6"></script>
 <script src="js/private-chat.js?v=20261216-3"></script>
 <script src="js/site-clock.js?v=20261216-1"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261216-11").catch(error=>console.warn("PWA:",error)));</script>
+<script src="js/update-announcements.js?v=20261216-1"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261216-12").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>

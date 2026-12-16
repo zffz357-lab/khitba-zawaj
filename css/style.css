@@ -2437,3 +2437,21 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .topbar{z-index:5!important}
 .modal-backdrop{z-index:2000!important}
 .modal-backdrop.show{z-index:2000!important}
+
+
+/* Premium interlocking-rings brand mark */
+.official-brand{gap:11px}
+.brand-emblem-wrap{width:44px;height:44px;display:grid;place-items:center;position:relative;flex:0 0 44px;font-size:0;isolation:isolate;overflow:hidden;border-radius:50%}
+.brand-emblem{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 7px #c7a66a45);animation:brandFloat 3.8s ease-in-out infinite}
+.brand-ring{transform-box:fill-box;transform-origin:center}
+.brand-ring-a{animation:brandRingA 5.2s ease-in-out infinite}
+.brand-ring-b{animation:brandRingB 5.2s ease-in-out infinite}
+.brand-diamond{transform-origin:28px 11px;animation:brandSparkle 2.8s ease-in-out infinite}
+.brand-emblem-wrap:after{content:"";position:absolute;inset:2px;border-radius:50%;background:linear-gradient(115deg,transparent 35%,#fff9d980 49%,transparent 62%);transform:translateX(-130%);animation:brandShine 5.5s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+.official-brand-copy b{letter-spacing:.1px}
+@keyframes brandFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes brandRingA{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes brandRingB{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-3deg)}}
+@keyframes brandSparkle{0%,70%,100%{opacity:.82;filter:drop-shadow(0 0 0 #f6dfa9)}82%{opacity:1;filter:drop-shadow(0 0 5px #f6dfa9)}}
+@keyframes brandShine{0%,62%{transform:translateX(-130%)}82%,100%{transform:translateX(130%)}}
+@media(prefers-reduced-motion:reduce){.brand-emblem,.brand-ring-a,.brand-ring-b,.brand-diamond,.brand-emblem-wrap:after{animation:none}}
