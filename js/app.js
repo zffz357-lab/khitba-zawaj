@@ -711,6 +711,14 @@ async function logoutMarriageAccount() {
   }
 }
 
+function showOnlyMarriageModal(modal) {
+  if (!modal) return;
+  document.querySelectorAll('.modal-backdrop.show').forEach(open => {
+    if (open !== modal) open.classList.remove('show');
+  });
+  modal.classList.add('show');
+}
+
 function openModal(id) {
   closeMarriageAccountMenu();
   if (id === 'loginModal') {
@@ -727,7 +735,7 @@ function openModal(id) {
   }
   if ((id === 'requestModal' || id === 'vipModal') &&
       (!marriageMember || marriageMember.status !== 'approved')) {
-    document.getElementById('loginModal').classList.add('show');
+    showOnlyMarriageModal(document.getElementById('loginModal'));
     authMessage('هذا الخيار متاح بعد التسجيل وموافقة الإدارة.');
     return;
   }
@@ -741,7 +749,7 @@ function openModal(id) {
       gender.disabled = false;
     }
   }
-  document.getElementById(id)?.classList.add('show');
+  showOnlyMarriageModal(document.getElementById(id));
    if (id === 'requestModal') void configureRequestTypeControl();
 }
 function closeModal(id) {
