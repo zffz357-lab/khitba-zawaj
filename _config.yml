@@ -1,0 +1,7 @@
+# Keep application files public on GitHub Pages without publishing repository tooling.
+exclude:
+  - .github/
+  - scripts/
+  - supabase/
+  - README.md
+  - node_modules/
