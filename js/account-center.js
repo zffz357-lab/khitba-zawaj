@@ -3,6 +3,15 @@
   let unreadChannel = null;
   let senderStatusChannel = null;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const compatibilityWeights = {age:25,marital:20,religion:15,children:15,hobbies:15,location:10};
+  function compatibilityCoverage(factors){
+    if(!factors||typeof factors!=='object')return null;
+    const available=Object.entries(compatibilityWeights).reduce((sum,[key,weight])=>{
+      const score=factors[key]?.score;
+      return sum+(score!==null&&score!==undefined?weight:0);
+    },0);
+    return available>0?available:null;
+  }
   const statusLabel = {pending:'بانتظار الرد',accepted:'تم قبول طلب التواصل',declined:'تم رفض طلب التواصل',closed:'مغلق من الإدارة'};
   const style = document.createElement('style');
   style.textContent = `
@@ -31,7 +40,8 @@
     .ac-profile-grid>div{padding:8px;border-radius:10px;background:#fff}
     .ac-profile-grid small{display:block;color:#89909b;font-size:9px}
     .ac-profile-grid b{display:block;margin-top:4px;color:#31445f;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
-    .ac-compat{display:inline-flex;margin:7px 0;padding:5px 9px;border-radius:9px;background:#eef5f0;color:#426a4d;font-size:10px;font-weight:800}
+    .ac-compat{display:inline-flex;flex-direction:column;gap:3px;margin:7px 0;padding:7px 10px;border-radius:9px;background:#eef5f0;color:#426a4d;font-size:10px;font-weight:800}
+    .ac-compat small{display:block;color:#718174;font-size:9px;font-weight:500;line-height:1.6}
     @media(max-width:420px){.ac-profile-grid{grid-template-columns:1fr}}
     .gender-female .ac-stat b{color:#b24f7d}.gender-female .ac-tabs button.active{border-color:#e6b4ca;background:#fff0f6;color:#a94776}
     @media(max-width:520px){.ac-shell{padding:16px;border-radius:20px}.ac-stats{gap:5px}.ac-stat{padding:10px 4px}.ac-stat b{font-size:19px}}
@@ -127,7 +137,8 @@
       ['هوايات الشريك المفضلة',Array.isArray(p.preferred_hobbies)?p.preferred_hobbies.join('، '):null],
       ['قبول التعدد',p.gender==='female'?(p.accepts_polygamy?'نعم':'لا'):null],
       ['التوافق المبدئي',p.compatibility_score!==null&&p.compatibility_score!==undefined?(p.compatibility_score+'%'):null],
-      ['تفاصيل التوافق',p.compatibility_factors?Object.values(p.compatibility_factors).filter(x=>x&&x.score!==null).map(x=>x.label+': '+x.score+'%').join(' · '):null],
+      ['اكتمال بيانات التوافق',compatibilityCoverage(p.compatibility_factors)!==null?(compatibilityCoverage(p.compatibility_factors)+'% من عوامل المقارنة متوفرة'):null],
+      ['تفاصيل التوافق',p.compatibility_factors?Object.values(p.compatibility_factors).filter(x=>x&&x.score!==null&&x.score!==undefined).map(x=>x.label+': '+x.score+'%').join(' · '):null],
       ['نبذة شخصية',p.profile_bio]
     ].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
     return '<div class="ac-profile-grid">'+rows.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+
@@ -190,9 +201,11 @@
       (list.length?list.map(x=>{
         const state=statusLabel[x.status]||x.status;
         const preview=[x.other_age?('العمر '+x.other_age):'',x.other_city||'',x.other_job||''].filter(Boolean).join(' · ');
+        const coverage=compatibilityCoverage(x.compatibility_factors);
+        const coverageNote=coverage===null?'':'<small>توفرت بيانات '+coverage+'% من عوامل المقارنة؛ النسبة المبدئية لا تعني اكتمال الملف.</small>';
         const compatibility=x.compatibility_score===null||x.compatibility_score===undefined
-          ? '<div class="ac-compat">التوافق المبدئي يحتاج معلومات أكثر</div>'
-          : '<div class="ac-compat"><b>نسبة التوافق المبدئي: '+Number(x.compatibility_score)+'%</b><small>يعتمد على البيانات المتاحة ولا يمثل حكماً نهائياً.</small></div>';
+          ? '<div class="ac-compat">التوافق المبدئي يحتاج معلومات أكثر'+coverageNote+'</div>'
+          : '<div class="ac-compat"><b>نسبة التوافق المبدئي: '+Number(x.compatibility_score)+'%</b><small>يعتمد على البيانات المتاحة ولا يمثل حكماً نهائياً.</small>'+coverageNote+'</div>';
         const factorLabels={age:'العمر',marital:'الحالة الاجتماعية',religion:'الدين',children:'الإنجاب',hobbies:'الهوايات',location:'المدينة'};
         const factorItems=Object.entries(x.compatibility_factors||{}).filter(([,v])=>v&&v.score!==null&&v.score!==undefined).map(([k,v])=>'<span>'+esc(factorLabels[k]||v.label||k)+': '+Number(v.score)+'%</span>').join('');
         const factorHtml=factorItems?'<div class="ac-compat-factors">'+factorItems+'</div>':'';
