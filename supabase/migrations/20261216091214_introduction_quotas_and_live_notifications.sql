@@ -157,6 +157,7 @@ begin
 
  v_nickname:=nullif(btrim(p_details->>'nickname'),'');
  v_avatar:=nullif(p_details->>'avatar','');
+ if v_avatar is null then raise exception 'اختر رمزاً مناسباً لنوع حسابك'; end if;
  if v_nickname is null or char_length(v_nickname) not between 2 and 24 then
    raise exception 'الاسم المستعار يجب أن يكون بين حرفين و24 حرفاً';
  end if;
