@@ -156,28 +156,30 @@ function msg(id,text){
  el.textContent=text;el.classList.remove('hidden');
 }
 async function sendAdminPasswordReset(){
- const email=document.getElementById('email').value.trim();
+ const email=document.getElementById('email').value.trim().toLowerCase();
  if(!email)return msg('loginMsg','اكتب البريد الإلكتروني أولاً.');
+ if(email!=='zffz357@gmail.com')return msg('loginMsg','استعادة كلمة مرور لوحة الإدارة متاحة فقط للبريد الإداري المعتمد.');
  const redirectTo='https://5etba-w-zawaj.devs.li/admin/';
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
- if(error)return msg('loginMsg','تعذر إرسال رابط الاستعادة: '+error.message);
- msg('loginMsg','إذا كان البريد مسجلاً، سيصلك رابط استعادة. افتحه من نفس الجهاز لإكمال تغيير كلمة المرور.');
+ if(error)return msg('loginMsg','تعذر إرسال رابط الاستعادة. تحقق من إعدادات البريد وحاول مجدداً.');
+ msg('loginMsg','إذا كان البريد الإداري مسجلاً، ستصلك رسالة استعادة. افتح الرابط من نفس الجهاز لإكمال العملية.');
 }
 async function saveAdminPassword(){
  const password=document.getElementById('newAdminPassword').value;
  const confirmPassword=document.getElementById('confirmAdminPassword').value;
  if(password.length<6)return msg('loginMsg','كلمة المرور يجب ألا تقل عن 6 أحرف.');
  if(password!==confirmPassword)return msg('loginMsg','كلمتا المرور غير متطابقتين.');
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){await db.auth.signOut();return msg('loginMsg','انتهت صلاحية رابط الاستعادة. اطلب رابطاً جديداً.');}
+ const {data:admin,error:adminError}=await db.from('marriage_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(adminError||!admin){await db.auth.signOut();return msg('loginMsg','هذا الرابط لا يخص حساب مدير معتمداً. لم يتم تغيير كلمة المرور.');}
  const {error}=await db.auth.updateUser({password});
  if(error)return msg('loginMsg','تعذر تحديث كلمة المرور: '+error.message);
- const {data:{user}}=await db.auth.getUser();
- const {data:admin,error:adminError}=await db.from('marriage_admins').select('user_id').eq('user_id',user?.id).maybeSingle();
- if(adminError||!admin){await db.auth.signOut();return msg('loginMsg','تم تحديث كلمة المرور، لكن هذا الحساب ليس ضمن مديري التطبيق.');}
  document.getElementById('passwordRecovery').classList.add('hidden');
  document.getElementById('login').classList.add('hidden');
  document.getElementById('dashboard').classList.remove('hidden');
  await loadAll();
- alert('تم تحديث كلمة المرور بنجاح.');
+ alert('تم تحديث كلمة مرور المدير بنجاح.');
 }
 function scrollAdminTo(id){
  const node=document.getElementById(id);
