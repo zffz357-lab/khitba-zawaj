@@ -1,9 +1,9 @@
-const CACHE = "zawaj-public-pwa-v76";
+const CACHE = "zawaj-public-pwa-v77";
 const FILES = [
   "./",
   "./index.html",
   "./css/style.css?v=20261216-10",
-  "./js/app.js?v=20261216-9",
+  "./js/app.js?v=20261216-10",
   "./js/card-preview.js?v=20261216-1",
   "./js/home-banners.js?v=20261209-3",
   "./js/support-center.js?v=20261215-2",
