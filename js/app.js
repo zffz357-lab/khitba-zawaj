@@ -1752,11 +1752,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
     backdrop.classList.remove('show');
   }
   function goBack(backdrop){
-    const targetId=backdrop.dataset.marriageBackTarget;
-    const target=targetId?document.getElementById(targetId):null;
     const toMenu=backdrop.dataset.marriageBackToMenu==='1';
     closeCurrentModal(backdrop);
-    if(target && target!==backdrop){target.classList.add('show');lastActiveModal=target;return}
+    // Closing a popup ends that flow; never restore a previously closed popup.
     if(toMenu && typeof window.toggleMarriageAccountMenu==='function'){
       window.toggleMarriageAccountMenu();lastActiveModal=null;return
     }
@@ -1778,6 +1776,12 @@ document.addEventListener('DOMContentLoaded',async()=>{
     document.querySelectorAll('.modal-backdrop').forEach(addButton);
     const visible=visibleModals();
     const newest=visible[visible.length-1]||null;
+    // Keep exactly one visible popup, even when other scripts open modals directly.
+    visible.slice(0,-1).forEach(modal=>{
+      modal.classList.remove('show');
+      delete modal.dataset.marriageBackTarget;
+      delete modal.dataset.marriageBackToMenu;
+    });
     const floating=ensureFloatingBack();
     const workspace=document.getElementById('categoryWorkspace');
     const workspaceActive=!!(workspace && !workspace.hidden);

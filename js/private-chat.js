@@ -53,8 +53,17 @@
     head.querySelector('small').textContent='المحادثات التي تم قبول طلب التواصل فيها';
     head.querySelector('.pc-avatar').textContent='♡';
     setList(el,'<div class="pc-empty">جارٍ تحميل محادثاتك...</div>');
-    const {data,error}=await marriageDB.rpc('marriage_my_contact_requests');
-    if(error){setList(el,'<div class="pc-empty">تعذر تحميل المحادثات: '+esc(error.message)+'</div>');return}
+    let data=null,error=null;
+    try{
+      const response=await marriageDB.rpc('marriage_my_contact_requests_v3');
+      data=response.data;error=response.error;
+    }catch(loadError){error=loadError}
+    if(error){
+      console.error('تعذر تحميل المحادثات الخاصة:',error);
+      setList(el,'<div class="pc-empty">تعذر تحميل المحادثات حالياً.<br><button type="button" class="pc-open" data-retry-private>إعادة المحاولة</button></div>');
+      el.querySelector('[data-retry-private]')?.addEventListener('click',()=>openPrivateChats());
+      return;
+    }
     const rows=(data||[]).filter(x=>x.status==='accepted');
     if(!rows.length){setList(el,'<div class="pc-empty">لا توجد محادثات مفتوحة بعد.<br>عندما يقبل الطرف الآخر طلب التواصل، ستظهر المحادثة هنا.</div>');return}
     setList(el,rows.map(x=>'<article class="pc-row"><span class="pc-avatar">'+esc(x.other_avatar||'👤')+'</span><div class="pc-info"><b>'+esc(x.other_label||'عضو مسجل')+'</b><small>محادثة خاصة · '+new Date(x.created_at).toLocaleDateString('ar')+'</small></div><button class="pc-open" data-open="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'" data-avatar="'+esc(x.other_avatar||'👤')+'">فتح</button></article>').join(''));
