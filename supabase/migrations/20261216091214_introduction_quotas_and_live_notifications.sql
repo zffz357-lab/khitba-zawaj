@@ -125,7 +125,7 @@ set search_path = pg_catalog, public, private, auth, pg_temp
 as $$
 declare
  v_gender text; v_marital text; v_hobbies text[]; v_preferred_statuses text[]; v_preferred_hobbies text[];
- v_accepts_polygamy boolean:=false;
+ v_accepts_polygamy boolean:=false; v_nickname text; v_avatar text;
 begin
  if auth.uid() is null then raise exception 'يجب تسجيل الدخول'; end if;
  select gender into v_gender from public.marriage_members where user_id=auth.uid() and status='approved';
@@ -154,6 +154,23 @@ begin
  if v_gender='male' and 'married'=any(v_preferred_statuses) then raise exception 'حالة المتزوج غير متاحة ضمن تفضيلات الشريك لهذا الحساب'; end if;
  v_accepts_polygamy:=case when v_gender='female' then coalesce((p_details->>'accepts_polygamy')::boolean,false) else false end;
  if v_gender='female' and 'married'=any(v_preferred_statuses) and not v_accepts_polygamy then raise exception 'قبول المتزوج يتطلب الموافقة الصريحة على التعدد'; end if;
+
+ v_nickname:=nullif(btrim(p_details->>'nickname'),'');
+ v_avatar:=nullif(p_details->>'avatar','');
+ if v_nickname is null or char_length(v_nickname) not between 2 and 24 then
+   raise exception 'الاسم المستعار يجب أن يكون بين حرفين و24 حرفاً';
+ end if;
+ if v_gender='male' and v_avatar not in ('👨🏻','👨🏽‍🦱','🧑🏻','🧔🏻','👨🏼') then
+   raise exception 'رمز الحساب غير مناسب';
+ elsif v_gender='female' and v_avatar not in ('👩🏻','👩🏼','👩🏽‍🦱','🧕🏻','🧕🏽') then
+   raise exception 'رمز الحساب غير مناسب';
+ end if;
+
+ insert into public.marriage_member_profiles(user_id,nickname,avatar,updated_at)
+ values(auth.uid(),v_nickname,v_avatar,now())
+ on conflict(user_id) do update set
+   nickname=excluded.nickname,avatar=excluded.avatar,updated_at=now();
+
  insert into private.marriage_member_profile_details(
   user_id,age,city,residence_country,residence_city,origin_city,occupation,annual_income_range,annual_income_currency,share_income,profile_bio,
   marital_status,education_level,education_specialty,height_cm,height_accuracy,weight_kg,weight_accuracy,wants_children,has_children,smoking_status,
