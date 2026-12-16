@@ -7,3 +7,10 @@ on public.marriage_admin_settings
 for select
 to anon
 using (setting_key in ('timezone','clock_display','clock_position'));
+
+insert into public.marriage_admin_settings (setting_key,setting_value,updated_at)
+values
+ ('timezone','Asia/Damascus',now()),
+ ('clock_display','true',now()),
+ ('clock_position','top',now())
+on conflict (setting_key) do nothing;
