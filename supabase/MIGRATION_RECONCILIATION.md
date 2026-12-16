@@ -6,11 +6,11 @@
 
 ## Verified counts
 
-- Live Supabase migration ledger: **51 records**.
-- GitHub repository: **46 SQL migration files**.
+- Live Supabase migration ledger: **53 records**.
+- GitHub repository: **48 SQL migration files**.
 - Exact version-number overlap: **14 records**.
-- Live records without a local filename match: **16 records**.
-- Local migration files without a matching remote migration name: **13 files**.
+- Live records without a local filename match: **18 records**.
+- Local migration files without a matching remote migration name: **15 files**.
 - Some live records use the full local filename as their recorded name, and some remote names are repeated. Name similarity alone does not prove that SQL contents are identical.
 
 ## Live records without a matching local filename
@@ -32,6 +32,8 @@
 20261215173529 allow_admin_nickname_exception_management
 20261215173654 align_education_level_values_with_request_form
 20261215181038 profile_income_currency_fix
+20261216122404 admin_member_moderation_device_bans
+20261216122530 enforce_banned_devices_on_login
 ```
 
 ## Local files without a matching remote migration name
@@ -50,6 +52,8 @@
 20261216133000_secure_accepted_private_chat
 20261216140000_private_marriage_request_photos
 20261216150000_profile_rls_and_fk_indexes
+20261216180000_admin_member_moderation_device_bans
+20261216181000_enforce_banned_devices_on_login
 ```
 
 ## Safety status
