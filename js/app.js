@@ -480,7 +480,7 @@ async function loadMarriageProfile() {
 }
 
 function updateProfileCompletion(form) {
-  const fields = ['nickname','avatar','age','city','marital_status','education_level','education_specialty','height_cm','weight_kg','wants_children','has_children','smoking_status','religion','financial_level','residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio','hobbies_text'];
+  const fields = ['nickname','avatar','age','city','marital_status','education_level','education_specialty','height_cm','weight_kg','wants_children','has_children','smoking_status','religion','financial_level','residence_country','residence_city','origin_city','occupation','annual_income_range','profile_bio','hobbies_text','preferred_age_min','preferred_age_max','preferred_religion','preferred_hobbies_text'];
   let completed=0;
   for (const name of fields) {
     const value=name==='avatar'?form.elements.avatar?.value:form.elements[name]?.value;
@@ -513,6 +513,17 @@ async function openMarriageProfile() {
     if (form.elements[field]) form.elements[field].value = marriageProfile?.[field] ?? '';
   }
   if (form.elements.hobbies_text) form.elements.hobbies_text.value = Array.isArray(marriageProfile?.hobbies) ? marriageProfile.hobbies.join('، ') : '';
+  if (form.elements.preferred_age_min) form.elements.preferred_age_min.value = marriageProfile?.preferred_age_min ?? '';
+  if (form.elements.preferred_age_max) form.elements.preferred_age_max.value = marriageProfile?.preferred_age_max ?? '';
+  if (form.elements.preferred_religion) form.elements.preferred_religion.value = marriageProfile?.preferred_religion || '';
+  if (form.elements.preferred_hobbies_text) form.elements.preferred_hobbies_text.value = Array.isArray(marriageProfile?.preferred_hobbies) ? marriageProfile.preferred_hobbies.join('، ') : '';
+  if (form.elements.preferred_partner_statuses) {
+    const saved = Array.isArray(marriageProfile?.preferred_partner_statuses) ? marriageProfile.preferred_partner_statuses : [];
+    [...form.elements.preferred_partner_statuses.options].forEach(o => o.selected = saved.includes(o.value));
+  }
+  const polygamyField=document.getElementById('profilePolygamyField');
+  if(polygamyField){polygamyField.hidden=marriageMember.gender!=='female';form.elements.accepts_polygamy.checked=marriageProfile?.accepts_polygamy===true;}
+
   if (form.elements.marital_status) {
     const marriedOption=form.elements.marital_status.querySelector('[data-male-only]');
     if (marriedOption) marriedOption.hidden = marriageMember.gender !== 'male';
@@ -560,6 +571,11 @@ async function saveMarriageProfile(event) {
     return;
   }
 
+  const minPreferred=Number(form.elements.preferred_age_min.value||0), maxPreferred=Number(form.elements.preferred_age_max.value||0);
+  if(minPreferred&&maxPreferred&&minPreferred>maxPreferred){document.getElementById('marriageProfileMessage').textContent='الحد الأدنى لعمر الشريك يجب ألا يتجاوز الحد الأعلى.';return;}
+  const preferredStatuses=[...form.elements.preferred_partner_statuses.selectedOptions].map(o=>o.value);
+  const normalizedStatuses=preferredStatuses.includes('any')?['any']:preferredStatuses;
+  if(marriageMember.gender==='female'&&normalizedStatuses.includes('married')&&!form.elements.accepts_polygamy.checked){document.getElementById('marriageProfileMessage').textContent='اختيار الحالة «متزوج» يتطلب الموافقة الصريحة على التعدد.';return;}
   const button = form.querySelector('[type="submit"]');
   if (form.elements.height_cm.value && !form.elements.height_accuracy.value) {
     document.getElementById('marriageProfileMessage').textContent='حدد إذا كان الطول دقيقاً أو تقريبياً.';
@@ -598,7 +614,13 @@ async function saveMarriageProfile(event) {
     annual_income_range:form.elements.annual_income_range.value || null,
     annual_income_currency:form.elements.annual_income_currency.value || 'USD',
     profile_bio:form.elements.profile_bio.value.trim(),
-    share_income:form.elements.share_income.checked
+    share_income:form.elements.share_income.checked,
+    preferred_age_min:form.elements.preferred_age_min.value||null,
+    preferred_age_max:form.elements.preferred_age_max.value||null,
+    preferred_religion:form.elements.preferred_religion.value.trim(),
+    preferred_hobbies:form.elements.preferred_hobbies_text.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,5),
+    preferred_partner_statuses:normalizedStatuses,
+    accepts_polygamy:marriageMember.gender==='female'&&form.elements.accepts_polygamy.checked
   };
   const {error} = await marriageDB.from('marriage_member_profiles').upsert({
     user_id:marriageUser.id,
