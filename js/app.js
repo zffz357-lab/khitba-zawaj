@@ -808,8 +808,13 @@ async function signMarriageRequestPhotos(rows) {
   await Promise.all(rows.map(async row=>{
     const raw=String(row?.request_photo_url||'').trim();
     if(!raw)return;
+    const isStoragePath=raw.includes('/storage/v1/object/public/marriage-request-photos/')||raw.includes('/storage/v1/object/sign/marriage-request-photos/');
+    if(/^https?:\/\//i.test(raw)&&!isStoragePath){
+      if(!/^https:\/\//i.test(raw))row.request_photo_url=null;
+      return;
+    }
     const path=marriageRequestPhotoPath(raw);
-    if(!path)return; // Keep unrelated external image URLs unchanged.
+    if(!path){row.request_photo_url=null;return;}
     const {data,error}=await bucket.createSignedUrl(path,3600);
     row.request_photo_url=!error&&data?.signedUrl?data.signedUrl:null;
   }));
