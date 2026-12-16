@@ -210,6 +210,11 @@ drop policy if exists marriage_contact_requests_admin_manage on public.marriage_
 drop policy if exists marriage_contact_requests_read_parties on public.marriage_contact_requests;
 drop policy if exists marriage_contact_requests_sender_insert on public.marriage_contact_requests;
 
+drop policy if exists marriage_contact_requests_select_parties_or_admin on public.marriage_contact_requests;
+drop policy if exists marriage_contact_requests_insert_sender_or_admin on public.marriage_contact_requests;
+drop policy if exists marriage_contact_requests_admin_update on public.marriage_contact_requests;
+drop policy if exists marriage_contact_requests_admin_delete on public.marriage_contact_requests;
+
 create policy marriage_contact_requests_select_parties_or_admin
 on public.marriage_contact_requests
 for select to authenticated
