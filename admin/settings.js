@@ -131,6 +131,15 @@
         <div id="msPackages"></div>
       </div>
       <div class="ms-card">
+        <h3>🎯 حصص طلبات التعارف الشهرية</h3>
+        <p class="ms-muted">تحديد مستقل لطلبات التعارف العادية وطلبات VIP. اترك الحقل فارغاً لإلغاء الحد وجعل الإرسال مفتوحاً، واكتب 0 لإيقاف هذه الفئة تماماً. الحد يطبق لكل عضو خلال الشهر الحالي.</p>
+        <div class="ms-grid">
+          <div><label>الحد الشهري للطلبات العادية لكل عضو</label><input id="msIntroQuotaFree" type="number" min="0" max="1000" step="1" placeholder="فارغ = بلا حد"></div>
+          <div><label>الحد الشهري لطلبات VIP لكل عضو</label><input id="msIntroQuotaVip" type="number" min="0" max="1000" step="1" placeholder="فارغ = بلا حد"></div>
+        </div>
+        <button class="ms-save" id="msSaveIntroQuotas">حفظ حصص التعارف</button>
+      </div>
+      <div class="ms-card">
         <h3>📢 بنرات عروض الباقات</h3>
         <p class="ms-muted">إعلانات مستقلة للباقات، مع تحديد الجمهور واللون والحركة ومدة الظهور.</p>
         <input id="msBannerId" type="hidden">
@@ -184,6 +193,24 @@
     };
     clock();
     setInterval(clock,1000);
+
+    root.querySelector('#msIntroQuotaFree').value=settings.intro_quota_free_monthly ?? '';
+    root.querySelector('#msIntroQuotaVip').value=settings.intro_quota_vip_monthly ?? '';
+    root.querySelector('#msSaveIntroQuotas').onclick=async()=>{
+      const free=root.querySelector('#msIntroQuotaFree').value.trim();
+      const vip=root.querySelector('#msIntroQuotaVip').value.trim();
+      const valid=value=>value===''||(Number.isInteger(Number(value))&&Number(value)>=0&&Number(value)<=1000);
+      if(!valid(free)||!valid(vip))return status('أدخل أعداداً صحيحة من 0 إلى 1000، أو اترك الحقل فارغاً بلا حد.',true);
+      const now=new Date().toISOString();
+      const {error}=await db.from('marriage_admin_settings').upsert([
+        {setting_key:'intro_quota_free_monthly',setting_value:free,updated_at:now},
+        {setting_key:'intro_quota_vip_monthly',setting_value:vip,updated_at:now}
+      ],{onConflict:'setting_key'});
+      if(error)return status('تعذر حفظ الحصص: '+error.message,true);
+      settings.intro_quota_free_monthly=free;
+      settings.intro_quota_vip_monthly=vip;
+      status('تم حفظ حصص طلبات التعارف الشهرية.');
+    };
 
     let badgeData = [];
     try { badgeData = JSON.parse(settings.badges || 'null') || badges; }
