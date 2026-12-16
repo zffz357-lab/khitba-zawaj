@@ -12,6 +12,27 @@
     },0);
     return available>0?available:null;
   }
+  const compatibilityLabels={age:'العمر',marital:'الحالة الاجتماعية',religion:'الدين',children:'تفضيلات الإنجاب',hobbies:'الهوايات',location:'المدينة ومكان الإقامة'};
+  function compatibilityExplanation(factors){
+    const entries=Object.entries(factors||{}).filter(([,v])=>v&&v.score!==null&&v.score!==undefined);
+    const names=items=>items.map(([key])=>compatibilityLabels[key]||key).join('، ');
+    const strong=entries.filter(([,v])=>Number(v.score)>=80);
+    const partial=entries.filter(([,v])=>Number(v.score)>0&&Number(v.score)<80);
+    const different=entries.filter(([,v])=>Number(v.score)===0);
+    const reasons=[];
+    if(strong.length)reasons.push('توافق واضح في '+names(strong));
+    if(partial.length)reasons.push('توافق جزئي في '+names(partial));
+    if(different.length)reasons.push('اختلاف في '+names(different));
+    return reasons.length?reasons.join(' · '):'لا تتوفر بيانات كافية لشرح نقاط التوافق بعد.';
+  }
+  function compatibilityMarkup(score,factors){
+    const coverage=compatibilityCoverage(factors);
+    const coverageNote=coverage===null?'':' توفرت بيانات '+coverage+'% من عوامل المقارنة.';
+    if(score===null||score===undefined)return '<div class="ac-compat"><b>التوافق المبدئي يحتاج معلومات أكثر</b><small>'+esc(coverageNote.trim())+'</small></div>';
+    const chips=Object.entries(factors||{}).filter(([,v])=>v&&v.score!==null&&v.score!==undefined)
+      .map(([key,v])=>'<span>'+esc(compatibilityLabels[key]||key)+': '+Number(v.score)+'%</span>').join('');
+    return '<div class="ac-compat"><b>نسبة التوافق المبدئي: '+Number(score)+'%</b><small>'+esc(compatibilityExplanation(factors))+' · مقارنة حسب البيانات المتاحة من الطرفين.'+esc(coverageNote)+'</small></div>'+(chips?'<div class="ac-compat-factors">'+chips+'</div>':'');
+  }
   const statusLabel = {pending:'بانتظار الرد',accepted:'تم قبول طلب التواصل',declined:'تم رفض طلب التواصل',closed:'مغلق من الإدارة'};
   const style = document.createElement('style');
   style.textContent = `
@@ -138,7 +159,7 @@
       ['قبول التعدد',p.gender==='female'?(p.accepts_polygamy?'نعم':'لا'):null],
       ['التوافق المبدئي',p.compatibility_score!==null&&p.compatibility_score!==undefined?(p.compatibility_score+'%'):null],
       ['اكتمال بيانات التوافق',compatibilityCoverage(p.compatibility_factors)!==null?(compatibilityCoverage(p.compatibility_factors)+'% من عوامل المقارنة متوفرة'):null],
-      ['تفاصيل التوافق',p.compatibility_factors?Object.values(p.compatibility_factors).filter(x=>x&&x.score!==null&&x.score!==undefined).map(x=>x.label+': '+x.score+'%').join(' · '):null],
+      ['أسباب التوافق',p.compatibility_factors?compatibilityExplanation(p.compatibility_factors):null],
       ['نبذة شخصية',p.profile_bio]
     ].filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=='');
     return '<div class="ac-profile-grid">'+rows.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('')+
@@ -201,14 +222,7 @@
       (list.length?list.map(x=>{
         const state=statusLabel[x.status]||x.status;
         const preview=[x.other_age?('العمر '+x.other_age):'',x.other_city||'',x.other_job||''].filter(Boolean).join(' · ');
-        const coverage=compatibilityCoverage(x.compatibility_factors);
-        const coverageNote=coverage===null?'':'<small>توفرت بيانات '+coverage+'% من عوامل المقارنة؛ النسبة المبدئية لا تعني اكتمال الملف.</small>';
-        const compatibility=x.compatibility_score===null||x.compatibility_score===undefined
-          ? '<div class="ac-compat">التوافق المبدئي يحتاج معلومات أكثر'+coverageNote+'</div>'
-          : '<div class="ac-compat"><b>نسبة التوافق المبدئي: '+Number(x.compatibility_score)+'%</b><small>يعتمد على البيانات المتاحة ولا يمثل حكماً نهائياً.</small>'+coverageNote+'</div>';
-        const factorLabels={age:'العمر',marital:'الحالة الاجتماعية',religion:'الدين',children:'الإنجاب',hobbies:'الهوايات',location:'المدينة'};
-        const factorItems=Object.entries(x.compatibility_factors||{}).filter(([,v])=>v&&v.score!==null&&v.score!==undefined).map(([k,v])=>'<span>'+esc(factorLabels[k]||v.label||k)+': '+Number(v.score)+'%</span>').join('');
-        const factorHtml=factorItems?'<div class="ac-compat-factors">'+factorItems+'</div>':'';
+        const compatibility=compatibilityMarkup(x.compatibility_score,x.compatibility_factors);
         const profileButton=x.status==='pending'&&x.is_incoming
           ? '<div class="ac-actions"><button class="ac-btn light" data-profile="'+x.id+'">'+(x.profile_viewed_at?'عرض الملف مجدداً':'عرض الملف الكامل قبل الرد')+'</button></div>'
           : '';
@@ -218,7 +232,7 @@
             : '<p class="ac-notice">اعرض الملف التعريفي كاملاً أولاً، وبعدها بتقدر تقبل الطلب أو ترفضه.</p>')
           : '';
         return '<article class="ac-request"><div class="ac-request-head"><div style="display:flex;align-items:center;gap:9px"><span style="font-size:23px">'+esc(x.other_avatar||'👤')+'</span><div><h3>'+esc(x.other_label||'عضو مسجل')+'</h3><p>'+esc(preview||'ملف تعريفي')+'</p></div></div><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(state)+'</span></div>'+
-          '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+factorHtml+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
+          '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
           profileButton+(x.profileData?profileDetailsHtml(x.profileData):'')+responseActions+
           (x.status==='accepted'?'<div class="ac-actions"><button class="ac-btn" data-chat="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'">فتح المحادثة الخاصة</button></div>':'')+
           '</article>';
