@@ -1,24 +1,35 @@
 (() => {
   const URL='https://wjqconzpvuzmnmzsyebw.supabase.co';
   const KEY='sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF';
-  let db=null,started=false,activeChat=null,chatChannel=null;
+  let db=null,started=false,starting=false,activeChat=null,chatChannel=null;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function start(){
-    if(started||!window.supabase)return;
-    const dash=document.getElementById('dashboard');if(!dash||dash.classList.contains('hidden'))return;
-    db=window.supabase.createClient(URL,KEY);
-    const {data:{session}}=await db.auth.getSession();if(!session)return;
-    const {data:admin,error}=await db.from('marriage_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
-    if(error||!admin)return;
-    started=true;
-    const root=document.createElement('section');root.id='marriageContactAdmin';root.className='panel';
-    root.innerHTML='<h2>مراقبة المحادثات الخاصة</h2><p class="muted">تظهر هنا طلبات التواصل والمحادثات بعد قبولها. يمكن للإدارة مراجعة الرسائل وإغلاق المحادثة أو إيقاف الحساب عند وجود مخالفة.</p><div class="stats"><div class="stat"><b id="mcaPending">0</b>بانتظار الرد</div><div class="stat"><b id="mcaAccepted">0</b>محادثات مفتوحة</div><div class="stat"><b id="mcaClosed">0</b>مغلقة / مرفوضة</div></div><div id="mcaList">جارٍ التحميل...</div><div id="mcaChat" style="margin-top:16px"></div>';
-    dash.appendChild(root);
-    await load();
-    chatChannel=db.channel('admin-private-chat-monitor')
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_chat_messages',select:['id','contact_request_id','body','created_at']},payload=>{
-        if(activeChat&&payload.new?.contact_request_id===activeChat)loadChat(activeChat);
-      }).subscribe();
+    if(started||starting||!window.supabase)return;
+    const dash=document.getElementById('dashboard');
+    if(!dash||dash.classList.contains('hidden'))return;
+    starting=true;
+    try{
+      db=window.supabase.createClient(URL,KEY);
+      const {data:{session}}=await db.auth.getSession();
+      if(!session)return;
+      const {data:admin,error}=await db.from('marriage_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+      if(error||!admin)return;
+      if(document.getElementById('marriageContactAdmin')){started=true;return;}
+      // Set the guard before adding DOM: the old body-wide observer could
+      // launch several concurrent start() calls while these awaits resolved.
+      started=true;
+      const root=document.createElement('section');root.id='marriageContactAdmin';root.className='panel';
+      root.innerHTML='<h2>مراقبة المحادثات الخاصة</h2><p class="muted">تظهر هنا طلبات التواصل والمحادثات بعد قبولها. يمكن للإدارة مراجعة الرسائل وإغلاق المحادثة أو إيقاف الحساب عند وجود مخالفة.</p><div class="stats"><div class="stat"><b id="mcaPending">0</b>بانتظار الرد</div><div class="stat"><b id="mcaAccepted">0</b>محادثات مفتوحة</div><div class="stat"><b id="mcaClosed">0</b>مغلقة / مرفوضة</div></div><div id="mcaList">جارٍ التحميل...</div><div id="mcaChat" style="margin-top:16px"></div>';
+      dash.appendChild(root);
+      await load();
+      chatChannel=db.channel('admin-private-chat-monitor')
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_chat_messages',select:['id','contact_request_id','body','created_at']},payload=>{
+          if(activeChat&&payload.new?.contact_request_id===activeChat)loadChat(activeChat);
+        }).subscribe();
+    }catch(error){
+      started=false;
+      console.error('تعذر تشغيل مراقبة المحادثات:',error);
+    }finally{starting=false;}
   }
   async function load(){
     const box=document.getElementById('mcaList');
@@ -65,7 +76,10 @@
       '<button class="black" id="mcaCloseChatView">إخفاء سجل المحادثة</button></div>';
     document.getElementById('mcaCloseChatView').onclick=()=>{activeChat=null;box.innerHTML=''};
   }
-  const watch=new MutationObserver(()=>start().catch(e=>console.error('Private chat admin:',e)));
-  watch.observe(document.body,{childList:true,subtree:true,attributes:true});
-  start().catch(e=>console.error('Private chat admin:',e));
+  const dash=document.getElementById('dashboard');
+  if(dash){
+    const watch=new MutationObserver(()=>{if(!dash.classList.contains('hidden'))start();});
+    watch.observe(dash,{attributes:true,attributeFilter:['class']});
+  }
+  start();
 })();
