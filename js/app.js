@@ -507,6 +507,8 @@ async function openMarriageProfile() {
     authMessage('إعدادات الملف الشخصي متاحة بعد موافقة الإدارة.');
     return;
   }
+  // Switch immediately to profile settings so the request form never remains underneath.
+  showOnlyMarriageModal(document.getElementById('marriageProfileModal'));
   await loadMarriageProfile();
 
   const form = document.getElementById('marriageProfileForm');
@@ -1367,7 +1369,8 @@ async function openMyRequests() {
   }
   const modal = document.getElementById('marriageRequestsModal');
   const box = document.getElementById('marriageMyRequestsList');
-  modal.classList.add('show');
+  // Replace any currently open modal instead of stacking account screens.
+  showOnlyMarriageModal(modal);
   box.textContent = 'جارٍ تحميل طلباتك...';
   const {data,error} = await marriageDB.from('marriage_requests')
     .select('id,age,city,job,request_type,is_published,created_at,archived_at')
