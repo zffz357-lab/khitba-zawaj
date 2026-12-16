@@ -197,6 +197,14 @@ $$;
 revoke all on public.marriage_contact_requests from anon;
 grant select, insert, update, delete on public.marriage_contact_requests to authenticated;
 
+-- Restore only the table privileges needed by existing authenticated workflows.
+-- RLS remains the authority: members read only their own membership and permitted request rows;
+-- chat messages remain visible/insertable only to approved participants in accepted conversations.
+revoke all on public.marriage_chat_messages from anon;
+grant select, insert on public.marriage_chat_messages to authenticated;
+grant select on public.marriage_members to authenticated;
+grant select on public.marriage_requests to authenticated;
+
 -- Consolidate contact-request policies so each action has one clear authorization path.
 drop policy if exists marriage_contact_requests_admin_manage on public.marriage_contact_requests;
 drop policy if exists marriage_contact_requests_read_parties on public.marriage_contact_requests;
