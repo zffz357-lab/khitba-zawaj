@@ -1,6 +1,6 @@
 (() => {
   const db=window.supabase.createClient('https://wjqconzpvuzmnmzsyebw.supabase.co','sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF');
-  let channel=null;
+  let channel=null,started=false;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function ensurePanel(){
     let panel=document.getElementById('supportAdminPanel');if(panel)return panel;
@@ -27,7 +27,26 @@
     });
   }
   window.loadSupportAdmin=async function(){
-    ensurePanel();await load();if(channel)return;
-    channel=db.channel('marriage-support-admin').on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_support_messages'},payload=>{notify(payload.new?.sender_name);load()}).subscribe();
+    const dashboard=document.getElementById('dashboard');
+    if(started||!dashboard||dashboard.classList.contains('hidden'))return;
+    started=true;
+    try{
+      ensurePanel();await load();
+      if(!channel)channel=db.channel('marriage-support-admin')
+        .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_support_messages'},payload=>{notify(payload.new?.sender_name);load()})
+        .subscribe();
+    }catch(error){
+      started=false;
+      const panel=ensurePanel();
+      if(panel)panel.querySelector('#supportAdminList').textContent='تعذر تشغيل الدعم الفني: '+(error.message||error);
+    }
   };
+  const dashboard=document.getElementById('dashboard');
+  if(dashboard){
+    const observer=new MutationObserver(()=>{
+      if(!started&&!dashboard.classList.contains('hidden'))window.loadSupportAdmin().catch(console.error);
+    });
+    observer.observe(dashboard,{attributes:true,attributeFilter:['class']});
+    if(!dashboard.classList.contains('hidden'))window.loadSupportAdmin().catch(console.error);
+  }
 })();
