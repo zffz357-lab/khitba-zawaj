@@ -22,8 +22,10 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.message{padding:10px;border-radius:10px;background:#eef2f8;margin:10px 0;white-space:pre-wrap}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
 .stat{background:linear-gradient(145deg,#f7f8fb,#edf1f7);border:1px solid #e8ebf2;border-radius:14px;padding:14px;text-align:center}.stat b{display:block;font-size:24px;color:var(--navy);margin-bottom:4px}
-.member,.package{border:1px solid #e8ebf2;border-radius:14px;padding:14px;margin:10px 0;background:#fff}
-.member strong{font-size:16px;color:var(--navy)}.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.member,.package{border:1px solid #e8ebf2;border-radius:11px;padding:9px 10px;margin:6px 0;background:#fff}
+.member strong{font-size:13px;color:var(--navy)}.member .muted{font-size:10px;line-height:1.55}.member .actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.member .actions button{font-size:10px;padding:6px 8px;border-radius:8px;margin:0}
+#membersPager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 2px;color:var(--muted);font-size:11px}#membersPager button{font-size:11px;padding:6px 10px;margin:0}
+@media(max-width:600px){.member{padding:8px}.member strong{font-size:12px}.member .actions button{font-size:9px;padding:6px}.panel{padding:12px}}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 #login{max-width:440px;margin:35px auto}
 .admin-quick-nav{position:sticky;top:8px;z-index:20;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:11px;background:#fff;border:1px solid #e8ebf2;border-radius:16px;box-shadow:0 8px 24px #172b5212}
@@ -88,23 +90,23 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <div class="stat"><b id="pendingCount">0</b>بانتظار الموافقة</div>
 <div class="stat"><b id="approvedCount">0</b>مقبولون</div>
 <div class="stat"><b id="rejectedCount">0</b>مرفوضون</div>
-<div class="stat"><b id="suspendedCount">0</b>موقوفون</div>
+<div class="stat"><b id="suspendedCount">0</b>موقوفون</div><div class="stat"><b id="bannedCount">0</b>محظورون</div>
 </div>
 </div>
 
 <div class="panel">
 <h2>الأعضاء وطلبات التسجيل</h2>
 <div class="row">
-<select id="statusFilter" onchange="renderMembers()">
+<select id="statusFilter" onchange="memberFiltersChanged()">
 <option value="all">كل الحالات</option>
 <option value="pending">بانتظار الموافقة</option>
 <option value="approved">مقبول</option>
 <option value="rejected">مرفوض</option>
-<option value="suspended">موقوف</option>
+<option value="suspended">موقوف</option><option value="banned">محظور</option>
 </select>
-<input id="memberSearch" placeholder="بحث برقم الهاتف" oninput="renderMembers()">
+<input id="memberSearch" placeholder="بحث برقم الهاتف" oninput="memberSearchChanged()">
 </div>
-<div id="membersList">جارٍ تحميل الأعضاء...</div>
+<div id="membersList">جارٍ تحميل الأعضاء...</div><div id="membersPager"></div>
 </div>
 
 <div class="panel">
@@ -125,7 +127,7 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <div class="panel">
 <h2>منح اشتراك VIP لعضو</h2>
 <p class="muted">اختر عضواً مقبولاً وباقة، ثم سجّل الاشتراك بعد الاتفاق على الدفع.</p>
-<select id="subscriptionMember"><option value="">اختر العضو</option></select>
+<div class="row"><input id="subscriptionMemberSearch" placeholder="ابحث عن العضو برقم الهاتف"><button class="blue" type="button" onclick="searchSubscriptionMembers()">بحث عن العضو</button></div><select id="subscriptionMember"><option value="">ابحث عن العضو أولاً</option></select>
 <select id="subscriptionPackage"><option value="">اختر الباقة</option></select>
 <select id="paymentStatus">
 <option value="paid">مدفوع</option>
@@ -153,6 +155,7 @@ db.auth.onAuthStateChange((event) => {
  }
 });
 let members = [], packages = [], memberProfiles = [], memberSubscriptions = [];
+const MEMBER_PAGE_SIZE=30;let memberPage=0,memberTotal=0,memberSearchTimer=null;
 
 function msg(id,text){
  const el=document.getElementById(id);
@@ -221,96 +224,87 @@ async function loadAll(){
  await Promise.all([loadMembers(),loadPackages()]);
  if (typeof window.loadSupportAdmin === 'function') await window.loadSupportAdmin();
 }
+
+async function memberFiltersChanged(){memberPage=0;await loadMembers();}
+function memberSearchChanged(){clearTimeout(memberSearchTimer);memberSearchTimer=setTimeout(()=>{memberPage=0;loadMembers();},350);}
+async function changeMemberPage(delta){const pages=Math.max(1,Math.ceil(memberTotal/MEMBER_PAGE_SIZE));memberPage=Math.max(0,Math.min(pages-1,memberPage+delta));await loadMembers();}
 async function loadMembers(){
- const [mr,pr,sr] = await Promise.all([
-  db.from('marriage_members').select('user_id,phone,gender,status,vip_women_access,vip_men_access,created_at,reviewed_at,adult_confirmed,terms_version,terms_accepted_at').order('created_at',{ascending:false}),
-  db.from('marriage_member_profiles').select('user_id,nickname,avatar'),
-  db.from('marriage_vip_subscriptions').select('user_id,audience,ends_at,active,payment_status')
+ const filter=document.getElementById('statusFilter').value,q=document.getElementById('memberSearch').value.trim();
+ let query=db.from('marriage_members').select('user_id,phone,gender,status,vip_women_access,vip_men_access,created_at,reviewed_at,adult_confirmed,terms_version,terms_accepted_at',{count:'exact'}).order('created_at',{ascending:false}).range(memberPage*MEMBER_PAGE_SIZE,(memberPage+1)*MEMBER_PAGE_SIZE-1);
+ if(filter!=='all')query=query.eq('status',filter);if(q)query=query.ilike('phone','%'+q+'%');
+ const statuses=['all','pending','approved','rejected','suspended','banned'];
+ const statsQueries=statuses.map(status=>{let qx=db.from('marriage_members').select('user_id',{count:'exact',head:true});if(status!=='all')qx=qx.eq('status',status);return qx;});
+ const [mr,...stats]=await Promise.all([query,...statsQueries]);
+ if(mr.error){document.getElementById('membersList').textContent='تعذر تحميل الأعضاء: '+mr.error.message;return;}
+ memberTotal=mr.count||0;const pageRows=mr.data||[],ids=pageRows.map(m=>m.user_id);
+ let pr={data:[],error:null},sr={data:[],error:null},br={data:[],error:null};
+ if(ids.length)[pr,sr,br]=await Promise.all([
+  db.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids),
+  db.from('marriage_vip_subscriptions').select('user_id,audience,ends_at,active,payment_status').in('user_id',ids),
+  db.rpc('marriage_admin_device_ban_status',{p_user_ids:ids})
  ]);
- if(mr.error){
-  document.getElementById('membersList').textContent='تعذر تحميل الأعضاء: '+mr.error.message;
-  return;
- }
- memberProfiles = pr.error ? [] : (pr.data || []);
- memberSubscriptions = sr.error ? [] : (sr.data || []);
-
- const now = Date.now();
- members = (mr.data || []).map(m=>{
-  const profile = memberProfiles.find(x=>x.user_id===m.user_id);
-  const activeUntil = audience => memberSubscriptions
-   .filter(x=>x.user_id===m.user_id && x.audience===audience &&
-     x.active && ['paid','waived'].includes(x.payment_status) &&
-     new Date(x.ends_at).getTime()>now)
-   .sort((a,b)=>new Date(b.ends_at)-new Date(a.ends_at))[0]?.ends_at || null;
-
-  return {
-   ...m,
-   nickname:profile?.nickname || '',
-   avatar:profile?.avatar || '',
-   _vipWomenUntil:activeUntil('male'),
-   _vipMenUntil:activeUntil('female')
-  };
- });
-
- const count=s=>members.filter(m=>m.status===s).length;
- document.getElementById('allCount').textContent=members.length;
- document.getElementById('pendingCount').textContent=count('pending');
- document.getElementById('approvedCount').textContent=count('approved');
- document.getElementById('rejectedCount').textContent=count('rejected');
- document.getElementById('suspendedCount').textContent=count('suspended');
-
- const select=document.getElementById('subscriptionMember');
- select.innerHTML='<option value="">اختر العضو المقبول</option>';
- members.filter(m=>m.status==='approved').forEach(m=>{
-  const o=document.createElement('option');
-  o.value=m.user_id;
-  o.textContent=(m.nickname ? m.nickname+' — ' : '')+
-   (m.phone||'بدون رقم')+' — '+(m.gender==='male'?'رجل':'امرأة');
-  select.appendChild(o);
- });
+ memberProfiles=pr.error?[]:(pr.data||[]);memberSubscriptions=sr.error?[]:(sr.data||[]);
+ const bans=new Map((br.data||[]).map(x=>[x.user_id,!!x.is_banned])),now=Date.now();
+ members=pageRows.map(m=>{const p=memberProfiles.find(x=>x.user_id===m.user_id);
+  const until=a=>memberSubscriptions.filter(x=>x.user_id===m.user_id&&x.audience===a&&x.active&&['paid','waived'].includes(x.payment_status)&&new Date(x.ends_at).getTime()>now).sort((a,b)=>new Date(b.ends_at)-new Date(a.ends_at))[0]?.ends_at||null;
+  return {...m,nickname:p?.nickname||'',avatar:p?.avatar||'',_vipWomenUntil:until('male'),_vipMenUntil:until('female'),_deviceBanned:bans.get(m.user_id)||false};});
+ ['allCount','pendingCount','approvedCount','rejectedCount','suspendedCount','bannedCount'].forEach((id,i)=>document.getElementById(id).textContent=stats[i]?.count??'—');
  renderMembers();
 }
 function renderMembers(){
- const filter=document.getElementById('statusFilter').value;
- const q=document.getElementById('memberSearch').value.trim();
- const list=members.filter(m=>(filter==='all'||m.status===filter)&&
-  (!(q)||(m.phone||'').includes(q)||(m.nickname||'').includes(q)));
  const box=document.getElementById('membersList');
- if(!list.length){box.textContent='لا يوجد أعضاء مطابقون.';return}
-
- const vipInfo = until => until
-  ? 'مفعّل حتى '+new Date(until).toLocaleDateString('ar-SY')
-  : 'غير مفعّل';
-
- box.innerHTML=list.map(m=>{
-  const gender=m.gender==='male'?'رجل':'امرأة';
-  const status={pending:'بانتظار الموافقة',approved:'مقبول',rejected:'مرفوض',suspended:'موقوف'}[m.status]||m.status;
-  const womenActive=!!m._vipWomenUntil;
-  const menActive=!!m._vipMenUntil;
-
-  return `<div class="member">
-   <div style="display:flex;align-items:center;gap:10px">
-    ${m.avatar?`<span style="font-size:27px">${esc(m.avatar)}</span>`:''}
-    <div>
-     <strong>${esc(m.nickname||'بدون اسم مستعار')}</strong>
-     <div class="muted">${esc(m.phone||'بدون رقم')}</div>
-    </div>
-   </div>
-   <div class="muted">${gender} · الحالة: ${status} · تسجيل: ${new Date(m.created_at).toLocaleDateString('ar')}</div>
-   <div class="muted">تأكيد العمر: ${m.adult_confirmed?'مؤكد عند التسجيل':'غير مسجل'} · موافقة الشروط: ${m.terms_version?esc(m.terms_version)+' · '+(m.terms_accepted_at?new Date(m.terms_accepted_at).toLocaleDateString('ar'):''): 'غير مسجلة'}</div>
-   <div class="muted">VIP مشاهدة عروض النساء: ${vipInfo(m._vipWomenUntil)}</div>
-   <div class="muted">VIP مشاهدة عروض الرجال: ${vipInfo(m._vipMenUntil)}</div>
-   <div class="actions">
-    <button class="dark" onclick="adminChangeNickname('${m.user_id}')">تعديل الاسم المستعار</button>
-    <button class="green" onclick="setStatus('${m.user_id}','approved')">قبول</button>
-    <button class="red" onclick="setStatus('${m.user_id}','rejected')">رفض</button>
-    <button class="black" onclick="setStatus('${m.user_id}','suspended')">إيقاف</button>
-    <button class="pink" onclick="setVip('${m.user_id}','vip_women_access',${!womenActive})">${womenActive?'إلغاء VIP النساء':'منح VIP النساء'}</button>
-    <button class="blue" onclick="setVip('${m.user_id}','vip_men_access',${!menActive})">${menActive?'إلغاء VIP الرجال':'منح VIP الرجال'}</button>
-   </div>
-  </div>`;
+ if(!members.length)box.textContent='لا يوجد أعضاء مطابقون.';
+ else box.innerHTML=members.map(m=>{
+  const gender=m.gender==='male'?'رجل':'امرأة',status={pending:'بانتظار الموافقة',approved:'مقبول',rejected:'مرفوض',suspended:'موقوف',banned:'محظور'}[m.status]||m.status;
+  const vip=x=>x?'مفعّل حتى '+new Date(x).toLocaleDateString('ar-SY'):'غير مفعّل';
+  return `<div class="member"><div style="display:flex;align-items:center;gap:8px">${m.avatar?`<span style="font-size:21px">${esc(m.avatar)}</span>`:''}<div><strong>${esc(m.nickname||'بدون اسم مستعار')}</strong><div class="muted">${esc(m.phone||'بدون رقم')}</div></div></div>
+  <div class="muted">${gender} · الحالة: ${status} · التسجيل: ${new Date(m.created_at).toLocaleDateString('ar')}</div>
+  <div class="muted">تأكيد العمر: ${m.adult_confirmed?'مؤكد':'غير مؤكد'} · ${m.terms_version?'وافق على الشروط':'لم يسجل موافقة'}</div>
+  <div class="muted">VIP النساء: ${vip(m._vipWomenUntil)} · VIP الرجال: ${vip(m._vipMenUntil)}</div>
+  <div class="actions">
+   <button class="dark" onclick="adminChangeNickname('${m.user_id}')">تعديل الاسم</button><button class="green" onclick="setStatus('${m.user_id}','approved')">قبول</button><button class="red" onclick="setStatus('${m.user_id}','rejected')">رفض</button><button class="black" onclick="setStatus('${m.user_id}','suspended')">إيقاف مؤقت</button>
+   <button class="red" onclick="setMemberBan('${m.user_id}','${esc(m.nickname||m.phone||'العضو')}',${m.status==='banned'?'false':'true'})">${m.status==='banned'?'رفع الحظر':'حظر الحساب'}</button>
+   <button class="${m._deviceBanned?'green':'black'}" onclick="setDeviceBan('${m.user_id}','${esc(m.nickname||m.phone||'العضو')}',${m._deviceBanned?'false':'true'})">${m._deviceBanned?'رفع حظر الجهاز':'حظر الجهاز'}</button>
+   <button class="red" onclick="deleteMember('${m.user_id}','${esc(m.nickname||m.phone||'العضو')}')">حذف نهائي</button>
+   <button class="pink" onclick="setVip('${m.user_id}','vip_women_access',${!m._vipWomenUntil})">${m._vipWomenUntil?'إلغاء VIP النساء':'منح VIP النساء'}</button>
+   <button class="blue" onclick="setVip('${m.user_id}','vip_men_access',${!m._vipMenUntil})">${m._vipMenUntil?'إلغاء VIP الرجال':'منح VIP الرجال'}</button>
+  </div></div>`;
  }).join('');
+ const pages=Math.max(1,Math.ceil(memberTotal/MEMBER_PAGE_SIZE));
+ document.getElementById('membersPager').innerHTML=`<span>عرض ${memberTotal?memberPage*MEMBER_PAGE_SIZE+1:0}–${Math.min((memberPage+1)*MEMBER_PAGE_SIZE,memberTotal)} من ${memberTotal} عضو · صفحة ${memberPage+1} من ${pages}</span><div><button class="blue" onclick="changeMemberPage(-1)" ${memberPage===0?'disabled':''}>السابق</button><button class="blue" onclick="changeMemberPage(1)" ${memberPage>=pages-1?'disabled':''}>التالي</button></div>`;
 }
+async function searchSubscriptionMembers(){
+ const q=document.getElementById('subscriptionMemberSearch').value.trim();if(!q)return alert('اكتب رقم الهاتف للبحث عن العضو.');
+ const {data,error}=await db.from('marriage_members').select('user_id,phone,gender').eq('status','approved').ilike('phone','%'+q+'%').limit(20);
+ if(error)return alert('تعذر البحث عن العضو: '+error.message);
+ const select=document.getElementById('subscriptionMember');select.innerHTML='<option value="">اختر العضو</option>';
+ (data||[]).forEach(m=>{const o=document.createElement('option');o.value=m.user_id;o.textContent=(m.phone||'بدون رقم')+' — '+(m.gender==='male'?'رجل':'امرأة');select.appendChild(o);});
+ if(!data?.length)select.innerHTML='<option value="">لا يوجد عضو مقبول بهذا الرقم</option>';
+}
+async function setMemberBan(id,name,ban){
+ if(ban){if(!confirm('حظر حساب '+name+' نهائياً من تسجيل الدخول؟ يمكنك رفع الحظر لاحقاً.'))return;
+  const {data,error}=await db.functions.invoke('admin-member-action',{body:{action:'ban',user_id:id}});
+  if(error||data?.error)return alert('تعذر حظر الحساب: '+(data?.error||error?.message||'خطأ غير معروف'));alert('تم حظر الحساب.');
+ }else{if(!confirm('رفع الحظر عن '+name+' وإعادته إلى حالة مقبول؟'))return;
+  const {data,error}=await db.functions.invoke('admin-member-action',{body:{action:'unban',user_id:id}});
+  if(error||data?.error)return alert('تعذر رفع الحظر: '+(data?.error||error?.message||'خطأ غير معروف'));alert('تم رفع الحظر.');
+ }await loadMembers();
+}
+async function setDeviceBan(id,name,ban){
+ if(!confirm((ban?'حظر':'رفع حظر')+' الجهاز المرتبط بحساب '+name+'؟'))return;
+ const {data,error}=await db.rpc('marriage_admin_set_device_ban',{p_user_id:id,p_banned:ban,p_reason:ban?'حظر من لوحة الإدارة':null});
+ if(error)return alert('تعذر تعديل حظر الجهاز: '+error.message);
+ if(data!==true)return alert('هذا الحساب لا يملك معرّف جهاز مسجلاً، لذلك لا يمكن حظره حالياً.');
+ await loadMembers();alert(ban?'تم حظر الجهاز.':'تم رفع حظر الجهاز.');
+}
+async function deleteMember(id,name){
+ if(!confirm('حذف حساب '+name+' نهائياً؟ سيُحذف الملف والطلبات والمحادثات والاشتراكات المرتبطة. لا يمكن التراجع.'))return;
+ if(prompt('للتأكيد النهائي، اكتب DELETE')!=='DELETE')return alert('تم إلغاء الحذف.');
+ const {data,error}=await db.functions.invoke('admin-member-action',{body:{action:'delete',user_id:id,confirmation:'DELETE'}});
+ if(error||data?.error)return alert('تعذر حذف الحساب: '+(data?.error||error?.message||'قد يملك الحساب ملفات تخزين تحتاج معالجة.'));
+ alert('تم حذف الحساب وبياناته المرتبطة.');await loadMembers();
+}
+
 async function adminChangeNickname(id){
  const profile=memberProfiles.find(p=>p.user_id===id);
  const current=profile?.nickname||'';
