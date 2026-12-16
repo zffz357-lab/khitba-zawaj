@@ -237,7 +237,9 @@ async function loadMembers(){
  const statsQueries=statuses.map(status=>{let qx=db.from('marriage_members').select('user_id',{count:'exact',head:true});if(status!=='all')qx=qx.eq('status',status);return qx;});
  const [mr,...stats]=await Promise.all([query,...statsQueries]);
  if(mr.error){document.getElementById('membersList').textContent='تعذر تحميل الأعضاء: '+mr.error.message;return;}
- memberTotal=mr.count||0;const pageRows=mr.data||[],ids=pageRows.map(m=>m.user_id);
+ memberTotal=mr.count||0;
+ if(memberPage>0&&memberPage*MEMBER_PAGE_SIZE>=memberTotal){memberPage=Math.max(0,Math.ceil(memberTotal/MEMBER_PAGE_SIZE)-1);return loadMembers();}
+ const pageRows=mr.data||[],ids=pageRows.map(m=>m.user_id);
  let pr={data:[],error:null},sr={data:[],error:null},br={data:[],error:null};
  if(ids.length)[pr,sr,br]=await Promise.all([
   db.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids),
@@ -258,15 +260,16 @@ function renderMembers(){
  else box.innerHTML=members.map(m=>{
   const gender=m.gender==='male'?'رجل':'امرأة',status={pending:'بانتظار الموافقة',approved:'مقبول',rejected:'مرفوض',suspended:'موقوف',banned:'محظور'}[m.status]||m.status;
   const vip=x=>x?'مفعّل حتى '+new Date(x).toLocaleDateString('ar-SY'):'غير مفعّل';
+  const safeName=esc(JSON.stringify(m.nickname||m.phone||'العضو'));
   return `<div class="member"><div style="display:flex;align-items:center;gap:8px">${m.avatar?`<span style="font-size:21px">${esc(m.avatar)}</span>`:''}<div><strong>${esc(m.nickname||'بدون اسم مستعار')}</strong><div class="muted">${esc(m.phone||'بدون رقم')}</div></div></div>
   <div class="muted">${gender} · الحالة: ${status} · التسجيل: ${new Date(m.created_at).toLocaleDateString('ar')}</div>
   <div class="muted">تأكيد العمر: ${m.adult_confirmed?'مؤكد':'غير مؤكد'} · ${m.terms_version?'وافق على الشروط':'لم يسجل موافقة'}</div>
   <div class="muted">VIP النساء: ${vip(m._vipWomenUntil)} · VIP الرجال: ${vip(m._vipMenUntil)}</div>
   <div class="actions">
    <button class="dark" onclick="adminChangeNickname('${m.user_id}')">تعديل الاسم</button><button class="green" onclick="setStatus('${m.user_id}','approved')">قبول</button><button class="red" onclick="setStatus('${m.user_id}','rejected')">رفض</button><button class="black" onclick="setStatus('${m.user_id}','suspended')">إيقاف مؤقت</button>
-   <button class="red" onclick="setMemberBan('${m.user_id}','${esc(m.nickname||m.phone||'العضو')}',${m.status==='banned'?'false':'true'})">${m.status==='banned'?'رفع الحظر':'حظر الحساب'}</button>
-   <button class="${m._deviceBanned?'green':'black'}" onclick="setDeviceBan('${m.user_id}','${esc(m.nickname||m.phone||'العضو')}',${m._deviceBanned?'false':'true'})">${m._deviceBanned?'رفع حظر الجهاز':'حظر الجهاز'}</button>
-   <button class="red" onclick="deleteMember('${m.user_id}','${esc(m.nickname||m.phone||'العضو')}')">حذف نهائي</button>
+   <button class="red" onclick="setMemberBan('${m.user_id}',${safeName},${m.status==='banned'?'false':'true'})">${m.status==='banned'?'رفع الحظر':'حظر الحساب'}</button>
+   <button class="${m._deviceBanned?'green':'black'}" onclick="setDeviceBan('${m.user_id}',${safeName},${m._deviceBanned?'false':'true'})">${m._deviceBanned?'رفع حظر الجهاز':'حظر الجهاز'}</button>
+   <button class="red" onclick="deleteMember('${m.user_id}',${safeName})">حذف نهائي</button>
    <button class="pink" onclick="setVip('${m.user_id}','vip_women_access',${!m._vipWomenUntil})">${m._vipWomenUntil?'إلغاء VIP النساء':'منح VIP النساء'}</button>
    <button class="blue" onclick="setVip('${m.user_id}','vip_men_access',${!m._vipMenUntil})">${m._vipMenUntil?'إلغاء VIP الرجال':'منح VIP الرجال'}</button>
   </div></div>`;
