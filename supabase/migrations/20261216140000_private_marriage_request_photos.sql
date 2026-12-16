@@ -10,6 +10,11 @@ drop policy if exists marriage_request_photos_owner_insert on storage.objects;
 drop policy if exists marriage_request_photos_owner_update on storage.objects;
 drop policy if exists marriage_request_photos_owner_delete on storage.objects;
 
+drop policy if exists marriage_request_photos_authorized_read on storage.objects;
+drop policy if exists marriage_request_photos_owner_upload on storage.objects;
+drop policy if exists marriage_request_photos_owner_update on storage.objects;
+drop policy if exists marriage_request_photos_owner_delete on storage.objects;
+
 create policy marriage_request_photos_authorized_read
 on storage.objects for select to authenticated
 using (
