@@ -26,6 +26,12 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .member strong{font-size:16px;color:var(--navy)}.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 #login{max-width:440px;margin:35px auto}
+.admin-quick-nav{position:sticky;top:8px;z-index:20;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:11px;background:#fff;border:1px solid #e8ebf2;border-radius:16px;box-shadow:0 8px 24px #172b5212}
+.admin-quick-nav button{margin:0;padding:9px 12px;border:1px solid #e5e9f0;background:#f7f8fb;color:#263d62;border-radius:22px;font-size:12px}
+.admin-quick-nav button:hover{background:#eaf0f8}
+.admin-nav-focus{scroll-margin-top:95px;outline:2px solid #c7a66a!important;outline-offset:3px}
+#passwordRecovery{margin-top:12px;padding:13px;border:1px solid #e6d9bd;background:#fffdf7;border-radius:13px}
+#passwordRecovery p{margin:0 0 8px;font-size:12px;color:#6b5b3d}
 </style>
 
 <meta name="theme-color" content="#70475f">
@@ -45,8 +51,15 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
 <button class="primary" style="width:100%" onclick="login()">دخول لوحة الإدارة</button>
+<button class="blue" style="width:100%" onclick="sendAdminPasswordReset()">نسيت كلمة المرور؟ أرسل رابط إعادة التعيين</button>
 <p class="muted">حسابات الإدارة تُنشأ وتُفعّل مسبقاً من مالك النظام. لا يوجد تسجيل مدير مفتوح للعامة.</p>
 <div id="loginMsg" class="message hidden"></div>
+<div id="passwordRecovery" class="hidden">
+<p>اكتب كلمة المرور التي تريد اعتمادها لهذا المشروع. إذا أردت مطابقتها مع كلمة مرور 5EDMA، اكتبها هنا بنفسك. لا ترسلها في المحادثة.</p>
+<input id="newAdminPassword" type="password" minlength="6" autocomplete="new-password" placeholder="كلمة المرور الجديدة">
+<input id="confirmAdminPassword" type="password" minlength="6" autocomplete="new-password" placeholder="تأكيد كلمة المرور الجديدة">
+<button class="green" style="width:100%" onclick="saveAdminPassword()">حفظ كلمة المرور الجديدة</button>
+</div>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -56,6 +69,17 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <div style="text-align:left"><button class="black" onclick="logout()">تسجيل الخروج</button></div>
 </div>
 </div>
+
+<nav id="adminQuickNav" class="admin-quick-nav" aria-label="التنقل بين أقسام لوحة الإدارة">
+<button type="button" onclick="scrollAdminTo('membersList')">الأعضاء</button>
+<button type="button" onclick="scrollAdminTo('packagesList')">باقات VIP</button>
+<button type="button" onclick="scrollAdminTo('subscriptionMember')">الاشتراكات</button>
+<button type="button" onclick="scrollAdminTo('marriageRequestsAdmin')">طلبات الزواج</button>
+<button type="button" onclick="scrollAdminTo('marriageSettings')">إعدادات الموقع</button>
+<button type="button" onclick="scrollAdminTo('marriageContactAdmin')">طلبات التواصل والمحادثات</button>
+<button type="button" onclick="scrollAdminTo('supportAdminPanel')">الدعم والشكاوى</button>
+</nav>
+<div id="adminNavMsg" class="message hidden"></div>
 
 <div class="panel">
 <h2>إحصائيات الأعضاء</h2>
@@ -118,11 +142,50 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 const SUPABASE_URL = 'https://wjqconzpvuzmnmzsyebw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+db.auth.onAuthStateChange((event) => {
+ if(event==='PASSWORD_RECOVERY'){
+  document.getElementById('passwordRecovery').classList.remove('hidden');
+  document.getElementById('newAdminPassword').focus();
+  msg('loginMsg','تم التحقق من رابط الاستعادة. اختر كلمة المرور الجديدة.');
+ }
+});
 let members = [], packages = [], memberProfiles = [], memberSubscriptions = [];
 
 function msg(id,text){
  const el=document.getElementById(id);
  el.textContent=text;el.classList.remove('hidden');
+}
+async function sendAdminPasswordReset(){
+ const email=document.getElementById('email').value.trim();
+ if(!email)return msg('loginMsg','اكتب البريد الإلكتروني أولاً.');
+ const redirectTo=new URL('./',window.location.href).href;
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+ if(error)return msg('loginMsg','تعذر إرسال رابط الاستعادة: '+error.message);
+ msg('loginMsg','إذا كان البريد مسجلاً، سيصلك رابط استعادة. افتحه من نفس الجهاز لإكمال تغيير كلمة المرور.');
+}
+async function saveAdminPassword(){
+ const password=document.getElementById('newAdminPassword').value;
+ const confirmPassword=document.getElementById('confirmAdminPassword').value;
+ if(password.length<6)return msg('loginMsg','كلمة المرور يجب ألا تقل عن 6 أحرف.');
+ if(password!==confirmPassword)return msg('loginMsg','كلمتا المرور غير متطابقتين.');
+ const {error}=await db.auth.updateUser({password});
+ if(error)return msg('loginMsg','تعذر تحديث كلمة المرور: '+error.message);
+ const {data:{user}}=await db.auth.getUser();
+ const {data:admin,error:adminError}=await db.from('marriage_admins').select('user_id').eq('user_id',user?.id).maybeSingle();
+ if(adminError||!admin){await db.auth.signOut();return msg('loginMsg','تم تحديث كلمة المرور، لكن هذا الحساب ليس ضمن مديري التطبيق.');}
+ document.getElementById('passwordRecovery').classList.add('hidden');
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ await loadAll();
+ alert('تم تحديث كلمة المرور بنجاح.');
+}
+function scrollAdminTo(id){
+ const node=document.getElementById(id);
+ if(!node){msg('adminNavMsg','هذا القسم لم يجهز بعد. انتظر لحظة ثم جرّب مرة أخرى.');return;}
+ const target=node.matches('.panel,section')?node:(node.closest('.panel,section')||node);
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+ target.classList.add('admin-nav-focus');
+ setTimeout(()=>target.classList.remove('admin-nav-focus'),1800);
 }
 async function login(){
  const email=document.getElementById('email').value.trim();
@@ -367,7 +430,7 @@ async function grantSubscription(){
  }
 })();
 </script>
-<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-1"></script><script src="contact-requests.js?v=20261208-3"></script><script src="support.js?v=20261215-2"></script>
+<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-1"></script><script src="contact-requests.js?v=20261208-3"></script><script src="support.js?v=20261216-1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
