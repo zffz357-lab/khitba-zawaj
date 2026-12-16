@@ -144,7 +144,7 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <script>
 const SUPABASE_URL = 'https://wjqconzpvuzmnmzsyebw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'khitba-admin-auth'}});
 db.auth.onAuthStateChange((event) => {
  if(event==='PASSWORD_RECOVERY'){
   document.getElementById('login').classList.remove('hidden');
@@ -429,20 +429,32 @@ async function grantSubscription(){
  if(flagError)return msg('subscriptionMsg','تم تسجيل الاشتراك لكن تعذر تفعيل صلاحية العرض: '+flagError.message);
  msg('subscriptionMsg','تم تسجيل الاشتراك وتفعيل صلاحية VIP.');
 }
-// لا نستعيد جلسة قديمة لفتح لوحة الإدارة تلقائياً.
-// رابط الاستعادة وحده يحتفظ بجلسة مؤقتة حتى يختار المدير كلمة مرور جديدة.
+// استعادة جلسة المدير المحفوظة على هذا الجهاز، مع التحقق من صلاحية الإدارة.
 (async()=>{
  const params=new URLSearchParams(location.hash.replace(/^#/,''));
  const isRecoveryLink=params.get('type')==='recovery' ||
   new URLSearchParams(location.search).get('type')==='recovery';
- if(!isRecoveryLink) await db.auth.signOut();
+ if(isRecoveryLink) return;
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error) throw error;
+  if(!session?.user) return;
+  const {data:admin,error:adminError}=await db.from('marriage_admins')
+   .select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(adminError||!admin){await db.auth.signOut();return;}
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  await loadAll();
+ }catch(error){
+  console.warn('تعذر استعادة جلسة المدير:',error);
+ }
 })();
 </script>
-<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-1"></script><script src="contact-requests.js?v=20261216-4"></script><script src="support.js?v=20261216-1"></script>
+<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-2"></script><script src="contact-requests.js?v=20261216-4"></script><script src="support.js?v=20261216-1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=20261216-3").catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=20261216-4").catch(console.error);
   });
 }
 </script>
