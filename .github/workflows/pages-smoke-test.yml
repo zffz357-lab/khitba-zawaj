@@ -41,7 +41,7 @@ jobs:
           check "/"
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
           grep -q 'js/app.js?v=20261216-9' /tmp/pages-check.out
-          grep -q 'sw.js?v=20261216-10' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261216-12' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
@@ -50,11 +50,13 @@ jobs:
           grep -q "https://5etba-w-zawaj.devs.li/admin/" /tmp/pages-check.out
           grep -q "from('marriage_admins')" /tmp/pages-check.out
           check "/admin/requests.js?v=20261216-1"
-          check "/admin/settings.js?v=20261216-1"
-          check "/admin/contact-requests.js?v=20261208-3"
+          check "/admin/settings.js?v=20261216-2"
+          check "/admin/announcements.js?v=20261216-2"
+          grep -q 'updateAnnouncementsAdmin' /tmp/pages-check.out
+          check "/admin/contact-requests.js?v=20261216-4"
           check "/admin/support.js?v=20261216-1"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
-          check "/css/style.css?v=20261216-4"
+          check "/css/style.css?v=20261216-7"
           check "/js/app.js?v=20261216-9"
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
@@ -62,5 +64,7 @@ jobs:
           check "/js/private-chat.js?v=20261216-3"
           check "/manifest.webmanifest"
           check "/sw.js"
-          grep -q "zawaj-public-pwa-v70" /tmp/pages-check.out
+          grep -q "zawaj-public-pwa-v73" /tmp/pages-check.out
+          check "/js/update-announcements.js?v=20261216-1"
+          check "/icons/app.svg"
           check "/admin/sw.js"

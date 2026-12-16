@@ -106,7 +106,7 @@ async function start(){
  if(!dashboard||dashboard.classList.contains('hidden'))return;
  starting=true;
  try{
-  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'khitba-admin-auth'}});
+  const client=window.adminSupabase;if(!client)return;
   const {data:{session}}=await client.auth.getSession();if(!session?.user)return;
   const {data:admin,error}=await client.from('marriage_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
   if(error||!admin)return;

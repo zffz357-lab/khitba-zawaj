@@ -146,6 +146,7 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 const SUPABASE_URL = 'https://wjqconzpvuzmnmzsyebw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'khitba-admin-auth'}});
+window.adminSupabase = db;
 db.auth.onAuthStateChange((event) => {
  if(event==='PASSWORD_RECOVERY'){
   document.getElementById('login').classList.remove('hidden');
@@ -451,7 +452,7 @@ async function grantSubscription(){
  }
 })();
 </script>
-<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-2"></script><script src="announcements.js?v=20261216-1"></script><script src="contact-requests.js?v=20261216-4"></script><script src="support.js?v=20261216-1"></script>
+<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-2"></script><script src="announcements.js?v=20261216-2"></script><script src="contact-requests.js?v=20261216-4"></script><script src="support.js?v=20261216-1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
