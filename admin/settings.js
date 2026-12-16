@@ -107,6 +107,16 @@
         <button class="ms-save" id="msSaveTime">حفظ التوقيت</button>
       </div>
       <div class="ms-card">
+        <h3>✉️ حصص طلبات التعارف الشهرية</h3>
+        <p class="ms-muted">حدد الحد الشهري لكل عضو بشكل منفصل للطلبات العادية وطلبات VIP. اترك الحقل فارغاً لعدم وضع حد. يبدأ العد تلقائياً من أول كل شهر، وتُطبّق الحصص من قاعدة البيانات.</p>
+        <div class="ms-grid">
+          <div><label>الطلبات العادية لكل عضو / شهر</label><input id="msFreeIntroQuota" type="number" min="0" max="1000" step="1" placeholder="غير محدودة"></div>
+          <div><label>طلبات VIP لكل عضو / شهر</label><input id="msVipIntroQuota" type="number" min="0" max="1000" step="1" placeholder="غير محدودة"></div>
+        </div>
+        <small class="ms-muted">القيمة 0 تعني إيقاف هذا النوع من الطلبات، والفراغ يعني غير محدود.</small>
+        <button class="ms-save" id="msSaveIntroQuotas">حفظ حصص التعارف</button>
+      </div>
+      <div class="ms-card">
         <h3>🏷️ مكتبة الشارات</h3>
         <p class="ms-muted">هذه الشارات متاحة للاختيار عند تحرير الطلب. يمكنك اختيار أكثر من شارة.</p>
         <div class="ms-badges" id="msBadgeList"></div>
@@ -171,6 +181,10 @@
     const settings = await loadSettings();
     let tz = settings.timezone || 'Asia/Damascus';
     root.querySelector('#msTimezone').value = tz;
+    const freeQuotaValue=settings.intro_quota_free_monthly;
+    const vipQuotaValue=settings.intro_quota_vip_monthly;
+    root.querySelector('#msFreeIntroQuota').value=freeQuotaValue!==undefined&&Number(freeQuotaValue)>=0?freeQuotaValue:'';
+    root.querySelector('#msVipIntroQuota').value=vipQuotaValue!==undefined&&Number(vipQuotaValue)>=0?vipQuotaValue:'';
 
     const clock = () => {
       try {
@@ -235,6 +249,23 @@
         await saveSetting('timezone',root.querySelector('#msTimezone').value);
         status('تم حفظ التوقيت المعتمد');
       } catch(e) { status('تعذر حفظ التوقيت: '+e.message,true); }
+    };
+
+    root.querySelector('#msSaveIntroQuotas').onclick = async () => {
+      const readQuota=id=>{
+        const raw=root.querySelector('#'+id).value.trim();
+        if(raw==='')return '-1';
+        const value=Number(raw);
+        if(!Number.isInteger(value)||value<0||value>1000)throw new Error('أدخل رقماً صحيحاً بين 0 و1000 أو اترك الحقل فارغاً.');
+        return String(value);
+      };
+      try {
+        const free=readQuota('msFreeIntroQuota');
+        const vip=readQuota('msVipIntroQuota');
+        await saveSetting('intro_quota_free_monthly',free);
+        await saveSetting('intro_quota_vip_monthly',vip);
+        status('تم حفظ حصص التعارف الشهرية. ستُطبّق على الطلبات الجديدة مباشرة.');
+      } catch(e) { status('تعذر حفظ الحصص: '+e.message,true); }
     };
 
     async function loadPackages() {
