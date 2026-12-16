@@ -577,7 +577,7 @@ async function openMarriageProfile() {
   form.elements.nickname.disabled=remaining>0;
   message.textContent=remaining>0?'اسمك مثبت. يمكنك تغييره بعد '+Math.ceil(remaining/86400000)+' يوم. للتغيير الآن راجع الإدارة.':'هذا الاسم سيظهر على بطاقة طلبك. تغييره مسموح مرة كل 15 يوماً.';
   message.className='notice';
-  document.getElementById('marriageProfileModal').classList.add('show');
+  showOnlyMarriageModal(document.getElementById('marriageProfileModal'));
 }
 
 async function saveMarriageProfile(event) {
