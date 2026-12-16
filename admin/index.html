@@ -154,7 +154,7 @@ db.auth.onAuthStateChange((event) => {
   msg('loginMsg','تم التحقق من رابط الاستعادة. أدخل كلمة المرور الجديدة وأكدها.');
  }
 });
-let members = [], packages = [], memberProfiles = [], memberSubscriptions = [];
+let members = [], packages = [], memberProfiles = [], memberSubscriptions = [], subscriptionSearchMembers=[];
 const MEMBER_PAGE_SIZE=30;let memberPage=0,memberTotal=0,memberSearchTimer=null;
 
 function msg(id,text){
@@ -278,7 +278,8 @@ async function searchSubscriptionMembers(){
  const {data,error}=await db.from('marriage_members').select('user_id,phone,gender').eq('status','approved').ilike('phone','%'+q+'%').limit(20);
  if(error)return alert('تعذر البحث عن العضو: '+error.message);
  const select=document.getElementById('subscriptionMember');select.innerHTML='<option value="">اختر العضو</option>';
- (data||[]).forEach(m=>{const o=document.createElement('option');o.value=m.user_id;o.textContent=(m.phone||'بدون رقم')+' — '+(m.gender==='male'?'رجل':'امرأة');select.appendChild(o);});
+ subscriptionSearchMembers=data||[];
+ (subscriptionSearchMembers).forEach(m=>{const o=document.createElement('option');o.value=m.user_id;o.textContent=(m.phone||'بدون رقم')+' — '+(m.gender==='male'?'رجل':'امرأة');select.appendChild(o);});
  if(!data?.length)select.innerHTML='<option value="">لا يوجد عضو مقبول بهذا الرقم</option>';
 }
 async function setMemberBan(id,name,ban){
@@ -407,7 +408,7 @@ async function grantSubscription(){
  const package_id=document.getElementById('subscriptionPackage').value;
  const payment_status=document.getElementById('paymentStatus').value;
  const p=packages.find(x=>x.id===package_id);
- const m=members.find(x=>x.user_id===user_id);
+ const m=members.find(x=>x.user_id===user_id)||subscriptionSearchMembers.find(x=>x.user_id===user_id);
  if(!user_id||!p||!m)return msg('subscriptionMsg','اختر عضواً وباقة أولاً.');
  if((p.audience==='male'&&m.gender!=='male')||(p.audience==='female'&&m.gender!=='female'))
   return msg('subscriptionMsg','هذه الباقة مخصصة للجنس الآخر.');
@@ -431,11 +432,11 @@ async function grantSubscription(){
  if(!isRecoveryLink) await db.auth.signOut();
 })();
 </script>
-<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-1"></script><script src="contact-requests.js?v=20261208-3"></script><script src="support.js?v=20261216-1"></script>
+<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-1"></script><script src="contact-requests.js?v=20261216-4"></script><script src="support.js?v=20261216-1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=20261216-2").catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=20261216-3").catch(console.error);
   });
 }
 </script>
