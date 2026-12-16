@@ -195,9 +195,16 @@ async function saveAdminPassword(){
  if(location.hash)history.replaceState(null,document.title,location.pathname+location.search);
  msg('loginMsg','تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بالبريد الإلكتروني نفسه وكلمة المرور الجديدة.');
 }
-function scrollAdminTo(id){
- const node=document.getElementById(id);
- if(!node){msg('adminNavMsg','هذا القسم لم يجهز بعد. انتظر لحظة ثم جرّب مرة أخرى.');return;}
+async function scrollAdminTo(id){
+ if(id==='marriageContactAdmin' && typeof window.loadContactAdmin==='function'){
+  await window.loadContactAdmin();
+ }
+ let node=document.getElementById(id);
+ if(!node && id==='marriageContactAdmin'){
+  await new Promise(resolve=>setTimeout(resolve,150));
+  node=document.getElementById(id);
+ }
+ if(!node){msg('adminNavMsg','تعذر فتح القسم. أعد المحاولة بعد لحظات.');return;}
  const target=node.matches('.panel,section')?node:(node.closest('.panel,section')||node);
  target.scrollIntoView({behavior:'smooth',block:'start'});
  target.classList.add('admin-nav-focus');
@@ -452,11 +459,11 @@ async function grantSubscription(){
  }
 })();
 </script>
-<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-2"></script><script src="announcements.js?v=20261216-2"></script><script src="contact-requests.js?v=20261216-4"></script><script src="support.js?v=20261216-1"></script>
+<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-2"></script><script src="announcements.js?v=20261216-2"></script><script src="contact-requests.js?v=20261216-5"></script><script src="support.js?v=20261216-1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=20261216-5").catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=20261216-6").catch(console.error);
   });
 }
 </script>
