@@ -76,6 +76,12 @@
       '<button class="black" id="mcaCloseChatView">إخفاء سجل المحادثة</button></div>';
     document.getElementById('mcaCloseChatView').onclick=()=>{activeChat=null;box.innerHTML=''};
   }
+  window.loadContactAdmin=async function(){
+    const dash=document.getElementById('dashboard');
+    if(!dash||dash.classList.contains('hidden'))return false;
+    await start();
+    return !!document.getElementById('marriageContactAdmin');
+  };
   const dash=document.getElementById('dashboard');
   if(dash){
     const watch=new MutationObserver(()=>{if(!dash.classList.contains('hidden'))start();});
