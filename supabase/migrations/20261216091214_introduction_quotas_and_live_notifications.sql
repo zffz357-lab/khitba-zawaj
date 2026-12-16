@@ -194,6 +194,9 @@ begin
  return true;
 end;
 $$;
+revoke all on public.marriage_contact_requests from anon;
+grant select, insert, update, delete on public.marriage_contact_requests to authenticated;
+
 -- Consolidate contact-request policies so each action has one clear authorization path.
 drop policy if exists marriage_contact_requests_admin_manage on public.marriage_contact_requests;
 drop policy if exists marriage_contact_requests_read_parties on public.marriage_contact_requests;
