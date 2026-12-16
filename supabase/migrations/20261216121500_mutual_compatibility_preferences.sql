@@ -8,14 +8,11 @@ alter table private.marriage_member_profile_details
   add column if not exists accepts_polygamy boolean not null default false;
 
 do $$ begin
-  if not exists(select 1 from pg_constraint where conname='marriage_profile_preferred_age_min_check') then
-    alter table private.marriage_member_profile_details add constraint marriage_profile_preferred_age_min_check check(preferred_age_min is null or preferred_age_min between 18 and 90);
-  end if;
-  if not exists(select 1 from pg_constraint where conname='marriage_profile_preferred_age_max_check') then
-    alter table private.marriage_member_profile_details add constraint marriage_profile_preferred_age_max_check check(preferred_age_max is null or preferred_age_max between 18 and 90);
-  end if;
-  if not exists(select 1 from pg_constraint where conname='marriage_profile_preferred_age_order_check') then
-    alter table private.marriage_member_profile_details add constraint marriage_profile_preferred_age_order_check check(preferred_age_min is null or preferred_age_max is null or preferred_age_min<=preferred_age_max);
+  if not exists(select 1 from pg_constraint where conname='marriage_profile_preferred_age_check') then
+    alter table private.marriage_member_profile_details add constraint marriage_profile_preferred_age_check
+      check((preferred_age_min is null or preferred_age_min between 18 and 90)
+        and (preferred_age_max is null or preferred_age_max between 18 and 90)
+        and (preferred_age_min is null or preferred_age_max is null or preferred_age_min<=preferred_age_max));
   end if;
   if not exists(select 1 from pg_constraint where conname='marriage_profile_preferred_statuses_check') then
     alter table private.marriage_member_profile_details add constraint marriage_profile_preferred_statuses_check check(preferred_partner_statuses <@ array['any','single','divorced','widowed','married']::text[]);
