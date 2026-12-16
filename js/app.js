@@ -153,6 +153,11 @@ async function submitAuth(event) {
         ? 'لإنشاء حساب جديد، يجب ألا تقل كلمة المرور عن 8 أحرف.'
         : 'كلمة المرور يجب ألا تقل عن 6 أحرف.');
 
+    const deviceId = marriageDeviceId();
+    const {data:deviceBanned,error:deviceBanError} = await marriageDB.rpc('marriage_device_is_banned',{p_device_id:deviceId});
+    if (deviceBanError) throw deviceBanError;
+    if (deviceBanned === true) throw new Error('هذا الجهاز محظور من استخدام العضويات في التطبيق.');
+
     if (authMode === 'register') {
       const gender = document.querySelector('input[name="gender"]:checked')?.value;
       const adult = document.getElementById('authAdultCheck').checked;
@@ -160,7 +165,6 @@ async function submitAuth(event) {
       if (!gender || !adult || !termsAccepted)
         throw new Error('حدد الجنس وأكد بلوغك 18 عاماً ووافق على سياسة الخصوصية والشروط.');
 
-      const deviceId = marriageDeviceId();
       const {data:available,error:availabilityError} = await marriageDB
         .rpc('marriage_legacy_device_available', {
           p_device_id:deviceId,
@@ -288,7 +292,8 @@ async function submitAuth(event) {
       const messages = {
         pending:'حسابك بانتظار موافقة الإدارة.',
         rejected:'لم تتم الموافقة على عضويتك. تواصل مع الإدارة.',
-        suspended:'حسابك موقوف حالياً. تواصل مع الإدارة.'
+        suspended:'حسابك موقوف حالياً. تواصل مع الإدارة.',
+        banned:'تم حظر هذا الحساب من تسجيل الدخول إلى التطبيق.'
       };
       authMessage(messages[member.status] || 'الحساب غير مفعل.',true);
       return;
@@ -730,7 +735,8 @@ function openModal(id) {
         approved: 'أنت مسجل الدخول بالفعل.',
         pending: 'حسابك بانتظار موافقة الإدارة.',
         rejected: 'لم تتم الموافقة على عضويتك. تواصل مع الإدارة.',
-        suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.'
+        suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.',
+        banned: 'تم حظر هذا الحساب من تسجيل الدخول إلى التطبيق.'
       };
       authMessage(messages[marriageMember.status] || 'حالة عضويتك غير مفعلة.', marriageMember.status !== 'approved');
     }
@@ -1684,6 +1690,12 @@ document.addEventListener('DOMContentLoaded',async()=>{
   try {
   const {data} = await marriageDB.auth.getSession();
   if (data.session) {
+    const {data:deviceBanned,error:deviceBanError}=await marriageDB.rpc('marriage_device_is_banned',{p_device_id:marriageDeviceId()});
+    if(deviceBanError)throw deviceBanError;
+    if(deviceBanned){
+      await marriageDB.auth.signOut();
+      authMessage('هذا الجهاز محظور من استخدام العضويات في التطبيق.',true);
+    }else{
     marriageUser = data.session.user;
     const {data:member} = await marriageDB.from('marriage_members')
       .select('phone,gender,status')
@@ -1707,6 +1719,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
         suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.'
       };
       authMessage(messages[member.status] || 'حسابك غير مفعل.', true);
+    }
     }
   }
   } catch (error) {
