@@ -853,6 +853,27 @@ async function signMarriageRequestPhotos(rows) {
   return rows;
 }
 
+function compatibilitySummaryMarkup(score,factors) {
+  const labels={age:'العمر',marital:'الحالة الاجتماعية',religion:'الدين',children:'تفضيلات الإنجاب',hobbies:'الهوايات',location:'المدينة ومكان الإقامة'};
+  const weights={age:25,marital:20,religion:15,children:15,hobbies:15,location:10};
+  const entries=Object.entries(factors||{}).filter(([,v])=>v&&v.score!==null&&v.score!==undefined);
+  const coverage=Object.entries(weights).reduce((sum,[key,weight])=>sum+(factors?.[key]?.score!==null&&factors?.[key]?.score!==undefined?weight:0),0);
+  if(score===null||score===undefined){
+    return '<div class="ac-compat offer-compatibility"><b>نحتاج معلومات أكثر لحساب التوافق</b><small>أكمل بياناتك وتفضيلاتك في حسابي، وتأكد من اكتمال بيانات الطرف الآخر لتظهر أسباب التوافق.</small></div>';
+  }
+  const names=items=>items.map(([key])=>labels[key]||key).join('، ');
+  const strong=entries.filter(([,v])=>Number(v.score)>=80);
+  const partial=entries.filter(([,v])=>Number(v.score)>0&&Number(v.score)<80);
+  const different=entries.filter(([,v])=>Number(v.score)===0);
+  const reasons=[];
+  if(strong.length)reasons.push('توافق واضح في '+names(strong));
+  if(partial.length)reasons.push('توافق جزئي في '+names(partial));
+  if(different.length)reasons.push('اختلاف في '+names(different));
+  const explanation=reasons.length?reasons.join(' · '):'لا تتوفر بيانات كافية لشرح نقاط التوافق بعد.';
+  const chips=entries.map(([key,value])=>'<span>'+escapeHTML(labels[key]||key)+': '+Number(value.score)+'%</span>').join('');
+  return '<div class="ac-compat offer-compatibility"><b>مدى التوافق المبدئي معك: '+Number(score)+'%</b><small>'+escapeHTML(explanation)+' · المقارنة اعتمدت على '+coverage+'% من العوامل المتاحة من الطرفين.</small>'+(chips?'<div class="ac-compat-factors">'+chips+'</div>':'')+'</div>';
+}
+
 async function loadFeed(category) {
   if (!marriageMember || marriageMember.status !== 'approved') return;
 
@@ -898,6 +919,27 @@ async function loadFeed(category) {
     (!r.starts_at || new Date(r.starts_at).getTime() <= now) &&
     (!r.ends_at || new Date(r.ends_at).getTime() > now)
   );
+
+  if(marriageMember?.status==='approved'&&marriageUser?.id){
+    const memberIds=[...new Set(currentRequests
+      .filter(r=>r.member_id&&r.member_id!==marriageUser.id&&r.is_vip_teaser!==true)
+      .map(r=>r.member_id))];
+    if(memberIds.length){
+      const {data:compatibilityRows,error:compatibilityError}=await marriageDB.rpc(
+        'marriage_my_feed_compatibility',{p_member_ids:memberIds}
+      );
+      if(!compatibilityError&&Array.isArray(compatibilityRows)){
+        const compatibilityByMember=new Map(compatibilityRows.map(item=>[item.member_id,item]));
+        currentRequests=currentRequests.map(row=>{
+          const match=compatibilityByMember.get(row.member_id);
+          return match?{...row,compatibility_score:match.compatibility_score,compatibility_factors:match.compatibility_factors}:row;
+        });
+      }else if(compatibilityError){
+        console.warn('تعذر تحميل التوافق المبدئي للبطاقات:',compatibilityError.message);
+      }
+    }
+  }
+
   refreshMarriageFilters();
 
   if (!currentRequests.length) {
@@ -989,6 +1031,7 @@ async function renderRequestCard(r) {
     : (r.gender === 'female' ? 'عضوة' : 'عضو');
   const displayAvatar = escapeHTML(publicProfile?.avatar || (r.gender === 'female' ? '♀' : '♂'));
   const avatarMarkup=r.request_photo_url ? '<img class="offer-photo" src="'+escapeHTML(r.request_photo_url)+'" alt="الصورة الشخصية" loading="lazy">' : '<div class="avatar">'+displayAvatar+'</div>';
+  const compatibilityMarkup=!owner?compatibilitySummaryMarkup(r.compatibility_score,r.compatibility_factors):'';
 
   return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
     data-age="${r.age}" data-job="${escapeHTML(r.job||'')}">
@@ -1003,6 +1046,7 @@ async function renderRequestCard(r) {
     </div>
     <div class="offer-details offer-preview">
       <div class="marital-tags">${maritalTag}${preferenceTag}${polygamyTag}</div><div class="request-card-tags">${measureTags}${familyTags}${(r.hobbies||[]).slice(0,5).map(v=>"<span>#"+escapeHTML(v)+"</span>").join("")}</div>
+      ${compatibilityMarkup}
       <p>${escapeHTML((r.about||'').slice(0,125))}${(r.about||'').length>125?'…':''}</p>
     </div>
     <div class="offer-footer">
