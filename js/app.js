@@ -671,13 +671,7 @@ async function saveMarriageProfile(event) {
     profile_bio:form.elements.profile_bio.value.trim(),
     share_income:form.elements.share_income.checked
   };
-  const {error} = await marriageDB.from('marriage_member_profiles').upsert({
-    user_id:marriageUser.id,
-    nickname:profileValues.nickname,
-    avatar:profileValues.avatar,
-    updated_at:new Date().toISOString()
-  }, {onConflict:'user_id'});
-  const detailsSave = error ? {error} : await marriageDB.rpc('marriage_save_my_profile_details_v2',{
+  const detailsSave = await marriageDB.rpc('marriage_save_my_profile_details_v2',{
     p_details:profileValues
   });
   const saveError = detailsSave.error;
