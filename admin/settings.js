@@ -102,9 +102,11 @@
         <p class="ms-muted">اختر التاريخ والساعة بحرية. لا توجد مدة ثابتة مفروضة.</p>
         <div class="ms-grid">
           <div><label>التوقيت المعتمد في اللوحة</label><select id="msTimezone"><option value="Asia/Damascus">دمشق</option><option value="Europe/Amsterdam">أمستردام</option><option value="UTC">UTC</option></select></div>
-          <div><label>ساعة اللوحة الآن</label><div class="ms-clock" id="msClock">--:--:--</div></div>
+          <div><label>ساعة اللوحة الآن</label><div class="ms-clock" id="msClock">--:--:--</div><div class="ms-muted" id="msClockDate"></div></div>
         </div>
-        <button class="ms-save" id="msSaveTime">حفظ التوقيت</button>
+        <div><label>مكان ظهور الساعة في الموقع</label><select id="msClockPosition"><option value="top">الشريط العلوي</option><option value="footer">أسفل الموقع</option><option value="hidden">إخفاء الساعة</option></select></div>
+        <div><label><input id="msClockEnabled" type="checkbox" checked style="width:auto"> إظهار الساعة والتاريخ</label></div>
+        <button class="ms-save" id="msSaveTime">حفظ التوقيت ومكان الساعة</button>
       </div>
       <div class="ms-card">
         <h3>🏷️ مكتبة الشارات</h3>
@@ -180,19 +182,24 @@
     const settings = await loadSettings();
     let tz = settings.timezone || 'Asia/Damascus';
     root.querySelector('#msTimezone').value = tz;
+    root.querySelector('#msClockPosition').value = settings.clock_position || 'top';
+    root.querySelector('#msClockEnabled').checked = settings.clock_display !== 'false';
 
     const clock = () => {
       try {
-        root.querySelector('#msClock').textContent =
-          new Intl.DateTimeFormat('ar-SY',{
-            timeZone:root.querySelector('#msTimezone').value,
-            hour:'2-digit',minute:'2-digit',second:'2-digit',
-            hour12:false
-          }).format(new Date());
+        const now = new Date();
+        const zone = root.querySelector('#msTimezone').value;
+        root.querySelector('#msClock').textContent = new Intl.DateTimeFormat('ar-SY',{
+          timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+        }).format(now);
+        root.querySelector('#msClockDate').textContent = new Intl.DateTimeFormat('ar-SY',{
+          timeZone:zone,weekday:'short',day:'numeric',month:'long',year:'numeric'
+        }).format(now);
       } catch (_) {}
     };
     clock();
-    setInterval(clock,1000);
+    if (window.msClockTimer) clearInterval(window.msClockTimer);
+    window.msClockTimer = setInterval(clock,1000);
 
     root.querySelector('#msIntroQuotaFree').value=settings.intro_quota_free_monthly ?? '';
     root.querySelector('#msIntroQuotaVip').value=settings.intro_quota_vip_monthly ?? '';
@@ -259,9 +266,21 @@
 
     root.querySelector('#msSaveTime').onclick = async () => {
       try {
-        await saveSetting('timezone',root.querySelector('#msTimezone').value);
-        status('تم حفظ التوقيت المعتمد');
-      } catch(e) { status('تعذر حفظ التوقيت: '+e.message,true); }
+        const enabled = root.querySelector('#msClockEnabled').checked;
+        const position = enabled ? root.querySelector('#msClockPosition').value : 'hidden';
+        const now = new Date().toISOString();
+        const values = [
+          {setting_key:'timezone',setting_value:root.querySelector('#msTimezone').value,updated_at:now},
+          {setting_key:'clock_display',setting_value:enabled?'true':'false',updated_at:now},
+          {setting_key:'clock_position',setting_value:position,updated_at:now}
+        ];
+        const {error} = await db.from('marriage_admin_settings').upsert(values,{onConflict:'setting_key'});
+        if(error) throw error;
+        settings.timezone = values[0].setting_value;
+        settings.clock_display = values[1].setting_value;
+        settings.clock_position = values[2].setting_value;
+        status('تم حفظ التوقيت ومكان ظهور الساعة في الموقع.');
+      } catch(e) { status('تعذر حفظ إعدادات الساعة: '+e.message,true); }
     };
 
     async function loadPackages() {
