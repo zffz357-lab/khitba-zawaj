@@ -1,0 +1,40 @@
+name: Verify live Pages deployment
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check published pages and critical assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://zffz357-lab.github.io/khitba-zawaj"
+          check() {
+            local path="$1"
+            local code
+            code="$(curl -sS -L -o /tmp/pages-check.out -w '%{http_code}' "$base$path")"
+            if [[ "$code" != "200" ]]; then
+              echo "HTTP $code for $path"
+              cat /tmp/pages-check.out
+              exit 1
+            fi
+            echo "OK $path"
+          }
+
+          check "/"
+          grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
+          check "/admin/"
+          grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
+          check "/js/app.js?v=20261216-5"
+          check "/sw.js"
+          check "/admin/sw.js"
