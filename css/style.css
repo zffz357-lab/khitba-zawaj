@@ -2305,3 +2305,9 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .ac-compat small{display:block;margin-top:4px;opacity:.72;font-size:11px}
 .ac-compat-factors{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 12px}
 .ac-compat-factors span{padding:5px 8px;border-radius:20px;background:rgba(30,65,110,.07);font-size:11px;color:var(--text,#24324a)}
+
+
+/* Compact explanation shown on matching member cards. */
+.offer-compatibility{display:block;width:100%;box-sizing:border-box;padding:9px 10px;font-size:11px;line-height:1.7}
+.offer-compatibility small{display:block;line-height:1.7}
+.offer-compatibility .ac-compat-factors{margin:6px 0 0}
