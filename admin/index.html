@@ -158,7 +158,7 @@ function msg(id,text){
 async function sendAdminPasswordReset(){
  const email=document.getElementById('email').value.trim();
  if(!email)return msg('loginMsg','اكتب البريد الإلكتروني أولاً.');
- const redirectTo=new URL('./',window.location.href).href;
+ const redirectTo='https://5etba-w-zawaj.devs.li/admin/';
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
  if(error)return msg('loginMsg','تعذر إرسال رابط الاستعادة: '+error.message);
  msg('loginMsg','إذا كان البريد مسجلاً، سيصلك رابط استعادة. افتحه من نفس الجهاز لإكمال تغيير كلمة المرور.');
