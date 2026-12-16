@@ -1,4 +1,4 @@
-const CACHE = "zawaj-public-pwa-v59";
+const CACHE = "zawaj-public-pwa-v60";
 const FILES = [
   "./",
   "./index.html",
@@ -37,6 +37,8 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Signed private marriage photos must never be persisted in the offline cache.
+  if (url.pathname.includes('/storage/v1/object/sign/marriage-request-photos/')) return;
 
   event.respondWith(
     fetch(request).then(response => {
