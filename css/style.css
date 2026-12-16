@@ -2504,3 +2504,33 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 @keyframes onlineHalo{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.09);opacity:1}}
 @media(max-width:620px){.online-teaser{width:calc(100% - 22px);margin:22px auto 28px;padding:16px;border-radius:23px}.online-teaser-intro{align-items:flex-start;gap:11px}.online-teaser-symbol{width:45px;height:45px;flex-basis:45px;border-radius:16px;font-size:25px}.online-preview-shell{padding:10px}.online-preview-cards{grid-template-columns:1fr}.online-person-card{padding:10px}.online-preview-tabs{gap:5px}.online-preview-tabs span{padding:7px 9px;font-size:8px}.online-teaser-intro p{font-size:11px}.online-teaser-footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.online-teaser-symbol i{animation:none}}
+
+
+/* Refined translucent teaser with fictional, automatically flipping preview cards. */
+.online-teaser-glass{background:linear-gradient(135deg,rgba(26,43,69,.68),rgba(52,69,91,.52) 52%,rgba(28,43,66,.66));border-color:rgba(222,198,157,.42);box-shadow:0 16px 42px rgba(20,34,55,.10),inset 0 1px 0 rgba(255,255,255,.17);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.online-teaser-glass:before,.online-teaser-glass:after{border-color:rgba(239,219,181,.18)}
+.online-preview-glass{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.2);opacity:1}
+.online-flip-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;perspective:1100px;margin-top:12px}
+.online-flip-card{height:245px;min-width:0;perspective:1100px}
+.online-flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:onlineCardFlip 9s ease-in-out infinite}
+.online-flip-two .online-flip-inner{animation-delay:2.4s}
+.online-flip-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:13px 10px;border:1px solid rgba(233,211,173,.34);border-radius:18px;background:linear-gradient(150deg,rgba(255,255,255,.15),rgba(255,255,255,.055));backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 24px rgba(0,0,0,.08);text-align:center;overflow:hidden}
+.online-flip-face:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.12) 48%,transparent 70%);transform:translateX(-120%);animation:onlineCardShimmer 5s ease-in-out infinite;pointer-events:none}
+.online-flip-back{transform:rotateY(180deg);background:linear-gradient(150deg,rgba(214,190,151,.19),rgba(255,255,255,.075))}
+.online-card-coming{position:absolute;top:10px;right:10px;z-index:2;padding:5px 10px;border:1px solid rgba(241,215,169,.48);border-radius:999px;background:rgba(20,34,55,.36);color:#f4dfb8;font-size:9px;font-weight:900}
+.online-profile-art{position:relative;display:grid;place-items:center;width:96px;height:112px;border:1px solid rgba(238,213,172,.55);border-radius:48px 48px 25px 25px;overflow:hidden;color:#f7e5c4;font-size:37px;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.2);box-shadow:0 8px 22px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.22)}
+.online-profile-art:before{content:"";position:absolute;inset:10px 12px 0;border:1px solid rgba(255,255,255,.14);border-radius:50% 50% 18px 18px}
+.online-profile-art span{position:relative;z-index:1}
+.online-profile-art i{position:absolute;width:130px;height:130px;right:-60px;top:-75px;border-radius:50%;background:rgba(255,255,255,.13);filter:blur(3px)}
+.art-sally{background:radial-gradient(circle at 50% 20%,rgba(244,214,177,.55),transparent 40%),linear-gradient(145deg,#8b7182,#4d536e)}
+.art-narjis{background:radial-gradient(circle at 50% 20%,rgba(235,211,173,.52),transparent 40%),linear-gradient(145deg,#6e8790,#555d79)}
+.online-flip-face>b{color:#fff;font-size:13px}
+.online-flip-face>small{max-width:95%;color:rgba(242,244,249,.78);font-size:9px;line-height:1.6}
+.online-flip-hint{margin-top:3px;color:#ead6b2;font-size:8px}
+.online-profile-name{font-size:17px!important;color:#f7e2bb!important;letter-spacing:.3px}
+.online-mini-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:5px}
+.online-mini-actions span{padding:5px 7px;border:1px solid rgba(232,208,169,.28);border-radius:999px;background:rgba(255,255,255,.08);color:#f0dfc2;font-size:8px}
+@keyframes onlineCardFlip{0%,22%{transform:rotateY(0)}32%,68%{transform:rotateY(180deg)}78%,100%{transform:rotateY(360deg)}}
+@keyframes onlineCardShimmer{0%,65%,100%{transform:translateX(-120%)}82%{transform:translateX(120%)}}
+@media(max-width:620px){.online-flip-stage{gap:8px}.online-flip-card{height:222px}.online-flip-face{padding:11px 6px;border-radius:15px}.online-profile-art{width:78px;height:94px;font-size:31px}.online-flip-face>b{font-size:11px}.online-flip-face>small{font-size:8px}.online-mini-actions{gap:3px}.online-mini-actions span{font-size:7px;padding:5px 5px}.online-card-coming{top:8px;right:7px;font-size:8px;padding:4px 8px}}
+@media(prefers-reduced-motion:reduce){.online-flip-inner{animation:none;transform:none}.online-flip-back{display:none}.online-flip-face:after{animation:none}}
