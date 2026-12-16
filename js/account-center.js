@@ -32,6 +32,7 @@
     .ac-profile-grid small{display:block;color:#89909b;font-size:9px}
     .ac-profile-grid b{display:block;margin-top:4px;color:#31445f;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
     .ac-compat{display:inline-flex;margin:7px 0;padding:5px 9px;border-radius:9px;background:#eef5f0;color:#426a4d;font-size:10px;font-weight:800}
+    .ac-compat-factors{margin:3px 0 8px;padding:8px 10px;border-radius:10px;background:#f7f8fa;color:#667286;font-size:10px;line-height:1.8}
     .ac-toast{position:fixed;z-index:100000;right:50%;bottom:18px;transform:translateX(50%);width:min(92vw,440px);display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #d9e2ee;border-radius:15px;background:#fff;box-shadow:0 14px 42px #172b5230;color:#30445f;font-size:12px;line-height:1.7}
     .ac-toast span{flex:1}.ac-toast button{border:0;border-radius:9px;padding:8px 10px;background:#244b78;color:#fff;font:inherit;font-size:10px;font-weight:900;white-space:nowrap}.ac-toast .ac-toast-close{background:#eef1f5;color:#657186;padding:5px 8px}
     @media(max-width:420px){.ac-profile-grid{grid-template-columns:1fr}}
@@ -194,6 +195,10 @@
         const compatibility=x.compatibility_score===null||x.compatibility_score===undefined
           ? '<div class="ac-compat">التوافق المبدئي يحتاج معلومات أكثر</div>'
           : '<div class="ac-compat">نسبة التوافق المبدئي: '+Number(x.compatibility_score)+'%</div>';
+        const factorRows=Object.values(x.compatibility_factors||{}).filter(f=>f&&f.score!==null&&f.score!==undefined);
+        const compatibilityFactors=factorRows.length
+          ? '<div class="ac-compat-factors">مؤشرات التوافق: '+factorRows.map(f=>esc(f.label)+': '+Math.round(Number(f.score))+'%').join(' · ')+'</div>'
+          : '';
         const profileButton=x.status==='pending'&&x.is_incoming
           ? '<div class="ac-actions"><button class="ac-btn light" data-profile="'+x.id+'">'+(x.profile_viewed_at?'عرض الملف مجدداً':'عرض الملف الكامل قبل الرد')+'</button></div>'
           : '';
@@ -203,7 +208,7 @@
             : '<p class="ac-notice">اعرض الملف التعريفي كاملاً أولاً، وبعدها بتقدر تقبل الطلب أو ترفضه.</p>')
           : '';
         return '<article class="ac-request"><div class="ac-request-head"><div style="display:flex;align-items:center;gap:9px"><span style="font-size:23px">'+esc(x.other_avatar||'👤')+'</span><div><h3>'+esc(x.other_label||'عضو مسجل')+'</h3><p>'+esc(preview||'ملف تعريفي')+'</p></div></div><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(state)+'</span></div>'+
-          '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
+          '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+compatibilityFactors+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
           profileButton+(x.profileData?profileDetailsHtml(x.profileData):'')+responseActions+
           (x.status==='accepted'?'<div class="ac-actions"><button class="ac-btn" data-chat="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'">فتح المحادثة الخاصة</button></div>':'')+
           '</article>';
