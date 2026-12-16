@@ -70,6 +70,94 @@ function authMessage(message, error = false) {
   box.style.border = error ? '1px solid #d9534f' : '1px solid #2c9b70';
 }
 
+let membershipStatusTimer = null;
+let membershipStatusChecking = false;
+
+function membershipPendingKey(userId) {
+  return 'zawaj_membership_pending_notice_' + String(userId || '');
+}
+
+function showMembershipNotice(message, tone = 'success') {
+  let toast = document.getElementById('membershipStatusNotice');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'membershipStatusNotice';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.style.cssText = 'position:fixed;z-index:10050;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;right:14px;max-width:560px;margin:0 auto;padding:16px 18px;border-radius:18px;background:#102342;color:#fff;box-shadow:0 14px 40px #06152b55;border:1px solid #d8bd83;display:flex;align-items:flex-start;gap:12px;font:600 14px/1.8 Tahoma,Arial,sans-serif;';
+    document.body.appendChild(toast);
+  }
+  toast.style.borderColor = tone === 'error' ? '#e17b7b' : '#d8bd83';
+  toast.innerHTML = '';
+  const copy = document.createElement('span');
+  copy.style.flex = '1';
+  copy.textContent = message;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label','إغلاق الإشعار');
+  close.style.cssText = 'border:0;background:#ffffff18;color:#fff;border-radius:50%;width:28px;height:28px;font-size:20px;line-height:1;cursor:pointer;flex:none;';
+  close.addEventListener('click',()=>toast.remove());
+  toast.append(copy,close);
+}
+
+function notifyIfMembershipWasApproved(member) {
+  if (!member?.user_id || member.status !== 'approved') return false;
+  const key = membershipPendingKey(member.user_id);
+  let wasPending = false;
+  try { wasPending = localStorage.getItem(key) === '1'; } catch (_) {}
+  if (!wasPending) return false;
+  try { localStorage.removeItem(key); } catch (_) {}
+  showMembershipNotice('مبروك! وافقت الإدارة على عضويتك في خطبة وزواج. أصبح بإمكانك الآن استخدام الموقع وتسجيل الدخول إلى حسابك.');
+  return true;
+}
+
+function rememberPendingMembership(userId) {
+  if (!userId) return;
+  try { localStorage.setItem(membershipPendingKey(userId),'1'); } catch (_) {}
+}
+
+function startMembershipStatusWatcher() {
+  if (membershipStatusTimer) clearInterval(membershipStatusTimer);
+  if (!marriageDB || !marriageUser || marriageMember?.status !== 'pending') return;
+  membershipStatusTimer = window.setInterval(checkMembershipStatus, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkMembershipStatus();
+  }, { once: true });
+}
+
+async function checkMembershipStatus() {
+  if (membershipStatusChecking || !marriageDB || !marriageUser || marriageMember?.status !== 'pending') return;
+  membershipStatusChecking = true;
+  try {
+    const {data:member,error} = await marriageDB.from('marriage_members')
+      .select('phone,gender,status').eq('user_id',marriageUser.id).maybeSingle();
+    if (error || !member || member.status === marriageMember.status) return;
+    const previousStatus = marriageMember.status;
+    marriageMember = member;
+    updateLoginButton();
+    if (member.status === 'approved') {
+      notifyIfMembershipWasApproved({...member,user_id:marriageUser.id});
+      await loadMarriageProfile();
+      await loadFeed(currentCategory || 'free');
+      if (document.getElementById('loginModal')?.classList.contains('show')) closeModal('loginModal');
+    } else if (member.status === 'rejected') {
+      try { localStorage.removeItem(membershipPendingKey(marriageUser.id)); } catch (_) {}
+      showMembershipNotice('لم تتم الموافقة على طلب عضويتك حالياً. يمكنك التواصل مع الإدارة لمعرفة التفاصيل.', 'error');
+    } else if (member.status === 'suspended' || member.status === 'banned') {
+      showMembershipNotice('تم تغيير حالة عضويتك. يرجى مراجعة الإدارة قبل متابعة استخدام الموقع.', 'error');
+    }
+    if (previousStatus === 'pending' && member.status !== 'pending' && membershipStatusTimer) {
+      clearInterval(membershipStatusTimer);
+      membershipStatusTimer = null;
+    }
+  } catch (error) {
+    console.warn('تعذر التحقق من حالة العضوية:',error);
+  } finally {
+    membershipStatusChecking = false;
+  }
+}
+
 function setAuthMode(mode) {
   authMode = mode;
   const form = document.querySelector('#loginModal > form');
