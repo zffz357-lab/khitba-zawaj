@@ -531,12 +531,14 @@ async function openMarriageProfile() {
   }
   form.oninput = () => updateProfileCompletion(form);
   form.onchange = () => updateProfileCompletion(form);
-  form.querySelectorAll('[name="preferred_partner_statuses"]').forEach(cb=>cb.addEventListener('change',()=>{
-    const all=form.querySelector('[name="preferred_partner_statuses"][value="any"]');
-    if(cb.value==='any'&&cb.checked)form.querySelectorAll('[name="preferred_partner_statuses"]').forEach(other=>{if(other!==cb)other.checked=false;});
-    else if(cb.checked&&all)all.checked=false;
-    updateProfileCompletion(form);
-  }));
+  form.querySelectorAll('[name="preferred_partner_statuses"]').forEach(cb=>{
+    cb.onchange=()=>{
+      const all=form.querySelector('[name="preferred_partner_statuses"][value="any"]');
+      if(cb.value==='any'&&cb.checked)form.querySelectorAll('[name="preferred_partner_statuses"]').forEach(other=>{if(other!==cb)other.checked=false;});
+      else if(cb.checked&&all)all.checked=false;
+      updateProfileCompletion(form);
+    };
+  });
 
   const choices = marriageAvatars[marriageMember.gender] || [];
   const selected = marriageProfile?.avatar || choices[0];
