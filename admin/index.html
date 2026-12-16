@@ -144,9 +144,12 @@ const SUPABASE_KEY = 'sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 db.auth.onAuthStateChange((event) => {
  if(event==='PASSWORD_RECOVERY'){
+  document.getElementById('login').classList.remove('hidden');
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('email').value='zffz357@gmail.com';
   document.getElementById('passwordRecovery').classList.remove('hidden');
   document.getElementById('newAdminPassword').focus();
-  msg('loginMsg','تم التحقق من رابط الاستعادة. اختر كلمة المرور الجديدة.');
+  msg('loginMsg','تم التحقق من رابط الاستعادة. أدخل كلمة المرور الجديدة وأكدها.');
  }
 });
 let members = [], packages = [], memberProfiles = [], memberSubscriptions = [];
@@ -175,11 +178,16 @@ async function saveAdminPassword(){
  if(adminError||!admin){await db.auth.signOut();return msg('loginMsg','هذا الرابط لا يخص حساب مدير معتمداً. لم يتم تغيير كلمة المرور.');}
  const {error}=await db.auth.updateUser({password});
  if(error)return msg('loginMsg','تعذر تحديث كلمة المرور: '+error.message);
+ await db.auth.signOut();
  document.getElementById('passwordRecovery').classList.add('hidden');
- document.getElementById('login').classList.add('hidden');
- document.getElementById('dashboard').classList.remove('hidden');
- await loadAll();
- alert('تم تحديث كلمة مرور المدير بنجاح.');
+ document.getElementById('dashboard').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+ document.getElementById('email').value=user.email||'zffz357@gmail.com';
+ document.getElementById('password').value='';
+ document.getElementById('newAdminPassword').value='';
+ document.getElementById('confirmAdminPassword').value='';
+ if(location.hash)history.replaceState(null,document.title,location.pathname+location.search);
+ msg('loginMsg','تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بالبريد الإلكتروني نفسه وكلمة المرور الجديدة.');
 }
 function scrollAdminTo(id){
  const node=document.getElementById(id);
@@ -190,7 +198,7 @@ function scrollAdminTo(id){
  setTimeout(()=>target.classList.remove('admin-nav-focus'),1800);
 }
 async function login(){
- const email=document.getElementById('email').value.trim();
+ const email=document.getElementById('email').value.trim().toLowerCase();
  const password=document.getElementById('password').value;
  if(!email||!password)return msg('loginMsg','أدخل البريد وكلمة المرور.');
  const {data,error}=await db.auth.signInWithPassword({email,password});
@@ -420,16 +428,13 @@ async function grantSubscription(){
  if(flagError)return msg('subscriptionMsg','تم تسجيل الاشتراك لكن تعذر تفعيل صلاحية العرض: '+flagError.message);
  msg('subscriptionMsg','تم تسجيل الاشتراك وتفعيل صلاحية VIP.');
 }
+// لا نستعيد جلسة قديمة لفتح لوحة الإدارة تلقائياً.
+// رابط الاستعادة وحده يحتفظ بجلسة مؤقتة حتى يختار المدير كلمة مرور جديدة.
 (async()=>{
- const {data}=await db.auth.getSession();
- if(data.session){
-  const {data:admin}=await db.from('marriage_admins').select('user_id').eq('user_id',data.session.user.id).maybeSingle();
-  if(admin){
-   document.getElementById('login').classList.add('hidden');
-   document.getElementById('dashboard').classList.remove('hidden');
-   await loadAll();
-  }else await db.auth.signOut();
- }
+ const params=new URLSearchParams(location.hash.replace(/^#/,''));
+ const isRecoveryLink=params.get('type')==='recovery' ||
+  new URLSearchParams(location.search).get('type')==='recovery';
+ if(!isRecoveryLink) await db.auth.signOut();
 })();
 </script>
 <script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-1"></script><script src="contact-requests.js?v=20261208-3"></script><script src="support.js?v=20261216-1"></script>
