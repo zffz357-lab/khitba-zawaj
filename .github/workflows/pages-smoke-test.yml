@@ -14,13 +14,17 @@ jobs:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Allow Pages deployment to finish
         run: sleep 45
-      - name: Check published pages and critical assets
+      - name: Check custom domain, public pages and current critical assets
         shell: bash
         run: |
           set -euo pipefail
-          base="https://zffz357-lab.github.io/khitba-zawaj"
+          base="https://5etba-w-zawaj.devs.li"
           check() {
             local path="$1"
             local code
@@ -33,10 +37,20 @@ jobs:
             echo "OK $path"
           }
 
+          test "$(tr -d '\r\n' < CNAME)" = "5etba-w-zawaj.devs.li"
           check "/"
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
+          grep -q 'js/app.js?v=20261216-9' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261216-10' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
-          check "/js/app.js?v=20261216-5"
+          check "/css/style.css?v=20261216-4"
+          check "/js/app.js?v=20261216-9"
+          check "/js/card-preview.js?v=20261216-1"
+          grep -q '20 بطاقة وهمية' /tmp/pages-check.out
+          check "/js/account-center.js?v=20261216-6"
+          check "/js/private-chat.js?v=20261216-3"
+          check "/manifest.webmanifest"
           check "/sw.js"
+          grep -q "zawaj-public-pwa-v70" /tmp/pages-check.out
           check "/admin/sw.js"
