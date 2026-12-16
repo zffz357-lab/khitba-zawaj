@@ -735,7 +735,8 @@ function openModal(id) {
         approved: 'أنت مسجل الدخول بالفعل.',
         pending: 'حسابك بانتظار موافقة الإدارة.',
         rejected: 'لم تتم الموافقة على عضويتك. تواصل مع الإدارة.',
-        suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.'
+        suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.',
+        banned: 'تم حظر هذا الحساب من تسجيل الدخول إلى التطبيق.'
       };
       authMessage(messages[marriageMember.status] || 'حالة عضويتك غير مفعلة.', marriageMember.status !== 'approved');
     }
@@ -1689,6 +1690,12 @@ document.addEventListener('DOMContentLoaded',async()=>{
   try {
   const {data} = await marriageDB.auth.getSession();
   if (data.session) {
+    const {data:deviceBanned,error:deviceBanError}=await marriageDB.rpc('marriage_device_is_banned',{p_device_id:marriageDeviceId()});
+    if(deviceBanError)throw deviceBanError;
+    if(deviceBanned){
+      await marriageDB.auth.signOut();
+      authMessage('هذا الجهاز محظور من استخدام العضويات في التطبيق.',true);
+    }else{
     marriageUser = data.session.user;
     const {data:member} = await marriageDB.from('marriage_members')
       .select('phone,gender,status')
@@ -1712,6 +1719,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
         suspended: 'حسابك موقوف حالياً. تواصل مع الإدارة.'
       };
       authMessage(messages[member.status] || 'حسابك غير مفعل.', true);
+    }
     }
   }
   } catch (error) {
