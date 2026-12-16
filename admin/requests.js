@@ -86,7 +86,7 @@
           <label>هوايات الشريك المطلوبة (افصل بفاصلة)<input id="raPreferredHobbies" placeholder="الطبخ، السفر"></label>
           <label>المستوى الدراسي<select id="raEducation"><option value="">غير محدد</option><option value="primary">ابتدائي</option><option value="preparatory">إعدادي</option><option value="secondary">ثانوي</option><option value="university">جامعي</option></select></label>
           <label>الاختصاص الجامعي<input id="raSpecialty"></label>
-          <label>رابط صورة الطلب<input id="raPhotoUrl" type="url"></label>
+          <label>رابط خارجي أو مسار صورة الطلب<input id="raPhotoUrl" type="text" maxlength="1000" placeholder="مسار داخل التخزين أو رابط خارجي"></label>
           <label>نوع الطلب<select id="raType"><option value="عادي">عادي — إضافة يدوية</option><option value="VIP">VIP</option></select></label>
           <label>الطائفة<input id="raReligion"></label>
           <label>الطائفة المطلوبة<input id="raPreferred"></label>
