@@ -892,6 +892,7 @@ async function loadFeed(category) {
   }
 
   currentRequests = data || [];
+  await signMarriageRequestPhotos(currentRequests);
   const now = Date.now();
   currentRequests = currentRequests.filter(r =>
     (!r.starts_at || new Date(r.starts_at).getTime() <= now) &&
