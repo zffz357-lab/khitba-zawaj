@@ -119,6 +119,65 @@ create trigger marriage_contact_request_quota
 before insert on public.marriage_contact_requests
 for each row execute function private.marriage_enforce_contact_request_quota();
 
+create or replace function public.marriage_save_my_profile_details_v2(p_details jsonb)
+returns boolean language plpgsql security definer
+set search_path = pg_catalog, public, private, auth, pg_temp
+as $
+declare
+ v_gender text; v_marital text; v_hobbies text[]; v_preferred_statuses text[]; v_preferred_hobbies text[];
+ v_accepts_polygamy boolean:=false;
+begin
+ if auth.uid() is null then raise exception 'يجب تسجيل الدخول'; end if;
+ select gender into v_gender from public.marriage_members where user_id=auth.uid() and status='approved';
+ if not found then raise exception 'الملف متاح للأعضاء الموافق عليهم فقط'; end if;
+ v_marital:=nullif(p_details->>'marital_status','');
+ if v_marital is not null and not ((v_gender='male' and v_marital in ('single','divorced','widowed','married')) or (v_gender='female' and v_marital in ('single','divorced','widowed'))) then raise exception 'الحالة الاجتماعية غير مناسبة لنوع الحساب'; end if;
+ if coalesce(char_length(p_details->>'residence_country'),0)>80 or coalesce(char_length(p_details->>'residence_city'),0)>80 or coalesce(char_length(p_details->>'origin_city'),0)>100 or coalesce(char_length(p_details->>'city'),0)>80 or coalesce(char_length(p_details->>'occupation'),0)>100 or coalesce(char_length(p_details->>'education_specialty'),0)>120 or coalesce(char_length(p_details->>'profile_bio'),0)>700 then raise exception 'تجاوز أحد الحقول الحد المسموح'; end if;
+ if nullif(p_details->>'annual_income_range','') is not null and p_details->>'annual_income_range' not in ('prefer_not','under_5000','5000_15000','15000_30000','30000_60000','60000_plus') then raise exception 'نطاق الدخل غير صالح'; end if;
+ if nullif(p_details->>'annual_income_currency','') is not null and p_details->>'annual_income_currency' not in ('USD','SYP','EUR','TRY','SAR','AED','other') then raise exception 'عملة الدخل غير صالحة'; end if;
+ if nullif(p_details->>'education_level','') is not null and p_details->>'education_level' not in ('ابتدائي','إعدادي','ثانوي','جامعي','primary','preparatory','secondary','university') then raise exception 'المستوى التعليمي غير صالح'; end if;
+ if nullif(p_details->>'height_accuracy','') is not null and p_details->>'height_accuracy' not in ('exact','approximate') then raise exception 'دقة الطول غير صالحة'; end if;
+ if nullif(p_details->>'weight_accuracy','') is not null and p_details->>'weight_accuracy' not in ('exact','approximate') then raise exception 'دقة الوزن غير صالحة'; end if;
+ if nullif(p_details->>'wants_children','') is not null and p_details->>'wants_children' not in ('yes','no','depends','prefer_not_to_say') then raise exception 'قيمة تفضيل الأطفال غير صالحة'; end if;
+ if nullif(p_details->>'has_children','') is not null and p_details->>'has_children' not in ('yes','no','prefer_not_to_say') then raise exception 'قيمة وجود أطفال غير صالحة'; end if;
+ if nullif(p_details->>'smoking_status','') is not null and p_details->>'smoking_status' not in ('smoker','non_smoker','prefer_not_to_say') then raise exception 'حالة التدخين غير صالحة'; end if;
+ if coalesce(p_details->>'preferred_religion','')<>'' and char_length(p_details->>'preferred_religion')>80 then raise exception 'تفضيل الدين طويل جداً'; end if;
+ if (nullif(p_details->>'preferred_age_min','') is not null and (p_details->>'preferred_age_min')::integer not between 18 and 90)
+  or (nullif(p_details->>'preferred_age_max','') is not null and (p_details->>'preferred_age_max')::integer not between 18 and 90) then raise exception 'نطاق عمر الشريك غير صالح'; end if;
+ if nullif(p_details->>'preferred_age_min','') is not null and nullif(p_details->>'preferred_age_max','') is not null and (p_details->>'preferred_age_min')::integer>(p_details->>'preferred_age_max')::integer then raise exception 'الحد الأدنى لعمر الشريك أكبر من الحد الأعلى'; end if;
+ select coalesce(array_agg(value),'{}') into v_hobbies from jsonb_array_elements_text(coalesce(p_details->'hobbies','[]'::jsonb)) as x(value);
+ select coalesce(array_agg(value),'{}') into v_preferred_statuses from jsonb_array_elements_text(coalesce(p_details->'preferred_partner_statuses','[]'::jsonb)) as x(value);
+ select coalesce(array_agg(value),'{}') into v_preferred_hobbies from jsonb_array_elements_text(coalesce(p_details->'preferred_hobbies','[]'::jsonb)) as x(value);
+ if cardinality(v_hobbies)>5 or cardinality(v_preferred_hobbies)>5 then raise exception 'يمكن اختيار خمس هوايات كحد أقصى'; end if;
+ if not (v_preferred_statuses <@ array['any','single','divorced','widowed','married']::text[]) then raise exception 'تفضيلات الحالة الاجتماعية غير صالحة'; end if;
+ if 'any'=any(v_preferred_statuses) and cardinality(v_preferred_statuses)>1 then raise exception 'اختر الكل وحده أو حدد الحالات بشكل منفصل'; end if;
+ if v_gender='male' and 'married'=any(v_preferred_statuses) then raise exception 'حالة المتزوج غير متاحة ضمن تفضيلات الشريك لهذا الحساب'; end if;
+ v_accepts_polygamy:=case when v_gender='female' then coalesce((p_details->>'accepts_polygamy')::boolean,false) else false end;
+ if v_gender='female' and 'married'=any(v_preferred_statuses) and not v_accepts_polygamy then raise exception 'قبول المتزوج يتطلب الموافقة الصريحة على التعدد'; end if;
+ insert into private.marriage_member_profile_details(
+  user_id,age,city,residence_country,residence_city,origin_city,occupation,annual_income_range,annual_income_currency,share_income,profile_bio,
+  marital_status,education_level,education_specialty,height_cm,height_accuracy,weight_kg,weight_accuracy,wants_children,has_children,smoking_status,
+  hobbies,religion,financial_level,preferred_age_min,preferred_age_max,preferred_partner_statuses,preferred_religion,preferred_hobbies,accepts_polygamy,updated_at
+ ) values (
+  auth.uid(),nullif(p_details->>'age','')::integer,nullif(btrim(p_details->>'city'),''),nullif(btrim(p_details->>'residence_country'),''),nullif(btrim(p_details->>'residence_city'),''),nullif(btrim(p_details->>'origin_city'),''),nullif(btrim(p_details->>'occupation'),''),
+  nullif(p_details->>'annual_income_range',''),coalesce(nullif(p_details->>'annual_income_currency',''),'USD'),coalesce((p_details->>'share_income')::boolean,false),nullif(btrim(p_details->>'profile_bio'),''),
+  v_marital,nullif(p_details->>'education_level',''),nullif(btrim(p_details->>'education_specialty'),''),nullif(p_details->>'height_cm','')::numeric,nullif(p_details->>'height_accuracy',''),nullif(p_details->>'weight_kg','')::numeric,nullif(p_details->>'weight_accuracy',''),
+  nullif(p_details->>'wants_children',''),nullif(p_details->>'has_children',''),nullif(p_details->>'smoking_status',''),v_hobbies,nullif(btrim(p_details->>'religion'),''),nullif(btrim(p_details->>'financial_level'),''),
+  nullif(p_details->>'preferred_age_min','')::integer,nullif(p_details->>'preferred_age_max','')::integer,v_preferred_statuses,nullif(btrim(p_details->>'preferred_religion'),''),v_preferred_hobbies,v_accepts_polygamy,now()
+ )
+ on conflict(user_id) do update set
+  age=excluded.age,city=excluded.city,residence_country=excluded.residence_country,residence_city=excluded.residence_city,origin_city=excluded.origin_city,occupation=excluded.occupation,
+  annual_income_range=excluded.annual_income_range,annual_income_currency=excluded.annual_income_currency,share_income=excluded.share_income,profile_bio=excluded.profile_bio,
+  marital_status=excluded.marital_status,education_level=excluded.education_level,education_specialty=excluded.education_specialty,height_cm=excluded.height_cm,height_accuracy=excluded.height_accuracy,
+  weight_kg=excluded.weight_kg,weight_accuracy=excluded.weight_accuracy,wants_children=excluded.wants_children,has_children=excluded.has_children,smoking_status=excluded.smoking_status,
+  hobbies=excluded.hobbies,religion=excluded.religion,financial_level=excluded.financial_level,
+  preferred_age_min=excluded.preferred_age_min,preferred_age_max=excluded.preferred_age_max,preferred_partner_statuses=excluded.preferred_partner_statuses,
+  preferred_religion=excluded.preferred_religion,preferred_hobbies=excluded.preferred_hobbies,accepts_polygamy=excluded.accepts_polygamy,updated_at=now();
+ return true;
+end;
+$;
+
+
 revoke all on function private.marriage_enforce_contact_request_quota() from public, anon, authenticated;
 revoke all on function public.marriage_guard_nickname_change() from public, anon, authenticated;
 revoke all on function public.marriage_profile_nickname_cooldown() from public, anon, authenticated;
