@@ -33,8 +33,8 @@ begin
   where r.id = new.request_id
     and r.member_id = new.recipient_id;
 
-  if not found then
-    raise exception 'إعلان الزواج غير موجود أو لا يطابق صاحب الطلب';
+  if not found or v_request_type not in ('VIP','عادي') then
+    raise exception 'إعلان الزواج غير موجود أو نوعه غير صالح';
   end if;
 
   v_setting_key := case when v_request_type = 'VIP'
@@ -63,6 +63,13 @@ begin
   if v_limit > 1000 then
     raise exception 'إعداد حصة طلبات التعارف يتجاوز الحد المسموح';
   end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(
+      new.sender_id::text || ':' || v_setting_key || ':' || date_trunc('month', now())::text,
+      0
+    )
+  );
 
   select count(*)::integer
     into v_used
