@@ -107,6 +107,13 @@
     modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
     document.body.appendChild(modal);return modal;
   }
+  function activateAccountModal(modal){
+    if(!modal)return;
+    document.querySelectorAll('.modal-backdrop.show').forEach(open=>{
+      if(open!==modal)open.classList.remove('show');
+    });
+    modal.classList.add('show');
+  }
   function showMessage(box,text,isError=false){box.textContent=text;box.style.color=isError?'#a3434b':'#26714a';}
   function showContactToast(message,actionLabel,action){
     $('marriageContactToast')?.remove();
@@ -130,7 +137,7 @@
   async function openAccountCenter(){
     if(!marriageUser||!marriageMember||marriageMember.status!=='approved')return;
     const modal=ensureModal('marriageAccountCenterModal','طلباتي','تابع حالة طلباتك وأرقام التفاعل على كل طلب منشور.');
-    modal.classList.add('show');
+    activateAccountModal(modal);
     const box=modal.querySelector('.ac-body');box.innerHTML='<div class="ac-empty">جارٍ تحميل طلباتك وإحصائياتها...</div>';
     const {data,error}=await marriageDB.from('marriage_requests')
       .select('id,age,city,job,request_type,is_published,created_at,archived_at')
@@ -236,7 +243,7 @@
   async function openContactCenter(){
     if(!marriageUser||!marriageMember||marriageMember.status!=='approved')return;
     const modal=ensureModal('marriageContactCenterModal','طلبات التعارف','راجع الملفات التعريفية قبل قبول أي طلب. أرقام الهواتف تبقى خاصة.');
-    modal.classList.add('show');
+    activateAccountModal(modal);
     const box=modal.querySelector('.ac-body');box.innerHTML='<div class="ac-empty">جارٍ تحميل طلبات التعارف...</div>';
     let data=null,error=null;
     try{
@@ -370,7 +377,7 @@
             const send=ensureSendModal();
             send.querySelector('textarea').value='';
             send.querySelector('textarea').value='';
-            send.classList.add('show');
+            activateAccountModal(send);
           };
           return;
         }
