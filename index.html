@@ -268,6 +268,17 @@ skip.addEventListener('click',end);setTimeout(play,clash);
       <label class="profile-field">مدينة الإقامة<input name="residence_city" maxlength="80" placeholder="المدينة الحالية"></label>
       <label class="profile-field">مكان الأصل / المنشأ<input name="origin_city" maxlength="100" placeholder="المدينة أو البلد الأصلي"></label>
       <label class="profile-field">المهنة الحالية<input name="occupation" maxlength="100" placeholder="المهنة أو مجال العمل"></label>
+      <div class="profile-field" style="grid-column:1/-1;border-top:1px solid #d8bd8355;padding-top:12px"><b>تفضيلات الشريك المناسب</b><small>هذه المعلومات تساعدنا على حساب توافق مبدئي متبادل.</small></div>
+      <label class="profile-field">العمر المناسب من<input name="preferred_age_min" type="number" min="18" max="90" placeholder="من عمر"></label>
+      <label class="profile-field">العمر المناسب إلى<input name="preferred_age_max" type="number" min="18" max="90" placeholder="إلى عمر"></label>
+      <label class="profile-field">الدين / المذهب المفضل<input name="preferred_religion" maxlength="80" placeholder="اتركه فارغاً إن لم يكن مهماً"></label>
+      <label class="profile-field">هوايات تفضلها بالشريك<input name="preferred_hobbies_text" maxlength="250" placeholder="القراءة، الرياضة، السفر"></label>
+      <label class="profile-field" style="grid-column:1/-1">الحالات الاجتماعية المقبولة
+        <select name="preferred_partner_statuses" multiple size="4" style="min-height:100px">
+          <option value="any">لا يهمني — جميع الحالات</option><option value="single">أعزب / عزباء</option><option value="divorced">مطلق / مطلقة</option><option value="widowed">أرمل / أرملة</option><option value="married">متزوج (للنساء مع قبول التعدد فقط)</option>
+        </select><small>يمكن اختيار أكثر من حالة. اختيار «لا يهمني» يلغي بقية الاختيارات.</small>
+      </label>
+      <label class="profile-field" id="profilePolygamyField" style="grid-column:1/-1" hidden><span><input type="checkbox" name="accepts_polygamy"> أقبل الارتباط برجل متزوج (زوجة ثانية)</span></label>
       <label class="profile-field" style="grid-column:1/-1">المدخول السنوي التقريبي
         <select name="annual_income_range">
           <option value="">لم أحدد</option><option value="prefer_not">أفضل عدم الإفصاح</option>
