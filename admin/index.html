@@ -320,6 +320,8 @@ async function adminChangeNickname(id){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function setStatus(id,status){
+ const current=members.find(m=>m.user_id===id);
+ if(current?.status==='banned'&&status!=='banned')return alert('هذا الحساب محظور على مستوى تسجيل الدخول. استخدم زر «رفع الحظر» أولاً.');
  const {error}=await db.from('marriage_members').update({status,reviewed_at:new Date().toISOString()}).eq('user_id',id);
  if(error)return alert('تعذر تعديل الحالة: '+error.message);
  await loadMembers();
