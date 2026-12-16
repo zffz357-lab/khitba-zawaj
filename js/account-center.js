@@ -1,6 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   let unreadChannel = null;
+  let senderStatusChannel = null;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const statusLabel = {pending:'بانتظار الرد',accepted:'تم قبول طلب التواصل',declined:'تم رفض طلب التواصل',closed:'مغلق من الإدارة'};
   const style = document.createElement('style');
@@ -35,6 +36,7 @@
     .gender-female .ac-stat b{color:#b24f7d}.gender-female .ac-tabs button.active{border-color:#e6b4ca;background:#fff0f6;color:#a94776}
     @media(max-width:520px){.ac-shell{padding:16px;border-radius:20px}.ac-stats{gap:5px}.ac-stat{padding:10px 4px}.ac-stat b{font-size:19px}}
   `;
+  style.textContent += `\n    .ac-toast{position:fixed;z-index:100000;right:50%;bottom:18px;transform:translateX(50%);width:min(92vw,440px);display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #d9e2ee;border-radius:15px;background:#fff;box-shadow:0 14px 42px #172b5230;color:#30445f;font-size:12px;line-height:1.7}\n    .ac-toast span{flex:1}.ac-toast button{border:0;border-radius:9px;padding:8px 10px;background:#244b78;color:#fff;font:inherit;font-size:10px;font-weight:900;white-space:nowrap}.ac-toast .ac-toast-close{background:#eef1f5;color:#657186;padding:5px 8px}`;
   document.head.appendChild(style);
 
   function ensureModal(id,title,subtitle){
@@ -47,6 +49,18 @@
     document.body.appendChild(modal);return modal;
   }
   function showMessage(box,text,isError=false){box.textContent=text;box.style.color=isError?'#a3434b':'#26714a';}
+  function showContactToast(message,actionLabel,action){
+    $('marriageContactToast')?.remove();
+    const toast=document.createElement('div');toast.id='marriageContactToast';toast.className='ac-toast';
+    const textNode=document.createElement('span');textNode.textContent=message;toast.appendChild(textNode);
+    if(actionLabel&&typeof action==='function'){
+      const button=document.createElement('button');button.type='button';button.textContent=actionLabel;
+      button.onclick=()=>{toast.remove();action();};toast.appendChild(button);
+    }
+    const close=document.createElement('button');close.type='button';close.className='ac-toast-close';close.textContent='×';close.setAttribute('aria-label','إغلاق التنبيه');close.onclick=()=>toast.remove();toast.appendChild(close);
+    document.body.appendChild(toast);
+    window.setTimeout(()=>{if(toast.isConnected)toast.remove();},7500);
+  }
   async function loadProfileNames(ids){
     const unique=[...new Set(ids.filter(Boolean))];if(!unique.length)return {};
     const {data,error}=await marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',unique);
@@ -124,11 +138,26 @@
   function subscribeUnreadUpdates(){
     if(!marriageDB||!marriageUser||!marriageMember||marriageMember.status!=='approved'){
       if(unreadChannel){marriageDB?.removeChannel(unreadChannel);unreadChannel=null;}
+      if(senderStatusChannel){marriageDB?.removeChannel(senderStatusChannel);senderStatusChannel=null;}
       return;
     }
     if(unreadChannel){marriageDB.removeChannel(unreadChannel);unreadChannel=null;}
+    if(senderStatusChannel){marriageDB.removeChannel(senderStatusChannel);senderStatusChannel=null;}
     unreadChannel=marriageDB.channel('contact-unread-'+marriageUser.id)
-      .on('postgres_changes',{event:'*',schema:'public',table:'marriage_contact_requests',filter:'recipient_id=eq.'+marriageUser.id},()=>refreshUnreadBadge())
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_contact_requests',filter:'recipient_id=eq.'+marriageUser.id},payload=>{
+        refreshUnreadBadge();
+        showContactToast('وصلك طلب تعارف جديد. يمكنك مراجعة الملف قبل الرد.','عرض الطلبات',()=>openContactCenter());
+      })
+      .subscribe();
+    senderStatusChannel=marriageDB.channel('contact-status-'+marriageUser.id)
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'marriage_contact_requests',filter:'sender_id=eq.'+marriageUser.id},payload=>{
+        const previous=payload.old?.status,next=payload.new?.status;
+        if(previous===next)return;
+        if(next==='accepted')showContactToast('تم قبول طلب التعارف. المحادثة الخاصة أصبحت متاحة.','فتح المحادثات',()=>window.openPrivateChats?.());
+        else if(next==='declined')showContactToast('تم الاعتذار عن طلب التعارف. يمكنك متابعة طلباتك الأخرى.','عرض الطلبات',()=>openContactCenter());
+        else if(next==='closed')showContactToast('تم إغلاق طلب التعارف من الإدارة.','عرض الطلبات',()=>openContactCenter());
+        if($('marriageContactCenterModal')?.classList.contains('show'))openContactCenter();
+      })
       .subscribe();
   }
 
