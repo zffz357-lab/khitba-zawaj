@@ -987,7 +987,7 @@ async function renderRequestCard(r) {
   const displayName = publicProfile?.nickname
     ? escapeHTML(publicProfile.nickname)
     : (r.gender === 'female' ? 'عضوة' : 'عضو');
-  const displayAvatar = publicProfile?.avatar || (r.gender === 'female' ? '♀' : '♂');
+  const displayAvatar = escapeHTML(publicProfile?.avatar || (r.gender === 'female' ? '♀' : '♂'));
   const avatarMarkup=r.request_photo_url ? '<img class="offer-photo" src="'+escapeHTML(r.request_photo_url)+'" alt="الصورة الشخصية" loading="lazy">' : '<div class="avatar">'+displayAvatar+'</div>';
 
   return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
