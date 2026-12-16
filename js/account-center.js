@@ -112,7 +112,7 @@
     document.querySelectorAll('.modal-backdrop.show').forEach(open=>{
       if(open!==modal)open.classList.remove('show');
     });
-    activateAccountModal(modal);
+    modal.classList.add('show');
   }
   function showMessage(box,text,isError=false){box.textContent=text;box.style.color=isError?'#a3434b':'#26714a';}
   function showContactToast(message,actionLabel,action){
