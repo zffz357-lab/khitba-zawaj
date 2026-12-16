@@ -799,7 +799,8 @@ function marriageRequestPhotoPath(value) {
       try{return decodeURIComponent(path);}catch(_){return path;}
     }
   }
-  return /^https?:\/\//i.test(raw)?null:raw.replace(/^\/+/, '');
+  if(/^[a-z][a-z0-9+.-]*:/i.test(raw))return null;
+  return raw.replace(/^\/+/, '');
 }
 
 async function signMarriageRequestPhotos(rows) {
