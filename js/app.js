@@ -292,7 +292,8 @@ async function submitAuth(event) {
       const messages = {
         pending:'حسابك بانتظار موافقة الإدارة.',
         rejected:'لم تتم الموافقة على عضويتك. تواصل مع الإدارة.',
-        suspended:'حسابك موقوف حالياً. تواصل مع الإدارة.'
+        suspended:'حسابك موقوف حالياً. تواصل مع الإدارة.',
+        banned:'تم حظر هذا الحساب من تسجيل الدخول إلى التطبيق.'
       };
       authMessage(messages[member.status] || 'الحساب غير مفعل.',true);
       return;
