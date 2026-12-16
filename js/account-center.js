@@ -68,6 +68,34 @@
     @media(max-width:520px){.ac-shell{padding:16px;border-radius:20px}.ac-stats{gap:5px}.ac-stat{padding:10px 4px}.ac-stat b{font-size:19px}}
   `;
   style.textContent += `\n    .ac-toast{position:fixed;z-index:100000;right:50%;bottom:18px;transform:translateX(50%);width:min(92vw,440px);display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #d9e2ee;border-radius:15px;background:#fff;box-shadow:0 14px 42px #172b5230;color:#30445f;font-size:12px;line-height:1.7}\n    .ac-toast span{flex:1}.ac-toast button{border:0;border-radius:9px;padding:8px 10px;background:#244b78;color:#fff;font:inherit;font-size:10px;font-weight:900;white-space:nowrap}.ac-toast .ac-toast-close{background:#eef1f5;color:#657186;padding:5px 8px}`;
+  style.textContent += `
+    /* Premium account centre and introduction request controls */
+    .ac-request{border-color:#e4d7b8;background:linear-gradient(145deg,#fff 0%,#fffdf8 100%);box-shadow:0 7px 20px #1b2d4c0b;transition:transform .22s,box-shadow .22s,border-color .22s}
+    .ac-request:hover{transform:translateY(-2px);border-color:#c8aa70;box-shadow:0 12px 26px #1b2d4c14,0 0 0 2px #d8bd7a18}
+    .ac-actions{gap:9px}
+    .ac-btn{position:relative;isolation:isolate;overflow:hidden;min-height:39px;padding:10px 17px;border:1px solid #c6a45e;border-radius:999px;background:linear-gradient(115deg,#182e50 0%,#31577e 52%,#172b4c 100%);color:#fffdf5;box-shadow:0 6px 15px #1b355329,inset 0 1px 0 #ffffff45;transition:transform .2s,box-shadow .25s,filter .2s}
+    .ac-btn:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 20%,#ffffff88 49%,transparent 72%);background-size:230% 100%;background-position:140% 0;opacity:.65}
+    .ac-btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 9px 22px #1b35533d,0 0 13px #d5b66c45,inset 0 1px 0 #ffffff66}
+    .ac-btn:hover:before{animation:acRoyalShine .9s ease}
+    .ac-btn:active{transform:translateY(1px) scale(.98)}
+    .ac-btn.light{border-color:#d6bb7c;background:linear-gradient(120deg,#fff9e9,#efe0bd);color:#705528;box-shadow:0 5px 13px #a8843b20,inset 0 1px 0 #fff}
+    .ac-btn.good{border-color:#9fcab4;background:linear-gradient(120deg,#17694f,#24956d);color:#fff;box-shadow:0 6px 16px #16765330,inset 0 1px 0 #ffffff55}
+    .ac-btn.bad{border-color:#e4b7c1;background:linear-gradient(120deg,#8f3853,#c45b75);color:#fff;box-shadow:0 6px 16px #a63e5d28,inset 0 1px 0 #ffffff55}
+    .ac-tabs{padding:5px;border:1px solid #e6dcc8;border-radius:999px;background:linear-gradient(145deg,#f8f5ed,#fff);box-shadow:inset 0 1px 3px #1b2d4c0c}
+    .ac-tabs button{min-height:39px;border:1px solid transparent;border-radius:999px;background:transparent;color:#697487;transition:all .22s}
+    .ac-tabs button.active{border-color:#d5b66e;background:linear-gradient(115deg,#1d3558,#345b82 55%,#1b3152);color:#fff8e9;box-shadow:0 5px 14px #1b355333,0 0 12px #d2b36a32,inset 0 1px 0 #ffffff55}
+    .ac-compat{display:flex;width:100%;box-sizing:border-box;border:1px solid #e3d1a6;border-radius:14px;background:linear-gradient(120deg,#fffaf0,#f6edd9);color:#755b2d;box-shadow:0 4px 12px #9b793019}
+    .ac-compat small{color:#85775d}
+    .ac-compat-factors{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+    .ac-compat-factors span{padding:5px 9px;border:1px solid #e5d7b7;border-radius:999px;background:linear-gradient(120deg,#fff,#fbf5e8);color:#6e5a36;font-size:9px;font-weight:800}
+    .ac-load-error{padding:18px;border:1px solid #e6c6c6;border-radius:16px;background:linear-gradient(145deg,#fffafa,#fff);color:#91414a;text-align:center;box-shadow:0 7px 20px #7f34400c}
+    .ac-load-error b,.ac-load-error small{display:block}
+    .ac-load-error small{margin:6px 0 12px;color:#8a7378;font-size:10px}
+    .ac-field input,.ac-field textarea{border:1px solid #e1d5bc;border-radius:14px;background:linear-gradient(180deg,#fff,#fcfaf5);box-shadow:0 3px 9px #1b2d4c08;transition:border-color .2s,box-shadow .2s}
+    .ac-field input:focus,.ac-field textarea:focus{outline:none;border-color:#c7a45e;box-shadow:0 0 0 3px #d5b66d2b,0 7px 16px #1b2d4c10}
+    @keyframes acRoyalShine{from{background-position:140% 0}to{background-position:-140% 0}}
+    @media(prefers-reduced-motion:reduce){.ac-request,.ac-btn,.ac-tabs button{transition:none!important}.ac-btn:hover:before{animation:none!important}}
+`;
   document.head.appendChild(style);
 
   function ensureModal(id,title,subtitle){
@@ -210,9 +238,20 @@
     const modal=ensureModal('marriageContactCenterModal','طلبات التعارف','راجع الملفات التعريفية قبل قبول أي طلب. أرقام الهواتف تبقى خاصة.');
     modal.classList.add('show');
     const box=modal.querySelector('.ac-body');box.innerHTML='<div class="ac-empty">جارٍ تحميل طلبات التعارف...</div>';
-    const {data,error}=await marriageDB.rpc('marriage_my_contact_requests_v3');
-    if(error){box.textContent='تعذر تحميل طلبات التعارف: '+error.message;return}
-    const rows=data||[];
+    let data=null,error=null;
+    try{
+      const response=await marriageDB.rpc('marriage_my_contact_requests_v3');
+      data=response.data;error=response.error;
+    }catch(loadError){
+      error=loadError;
+    }
+    if(error){
+      console.error('تعذر تحميل طلبات التعارف:',error);
+      box.innerHTML='<div class="ac-load-error"><b>ما قدرنا نحمّل طلبات التعارف حالياً.</b><small>تأكد من اتصال الإنترنت وحاول مرة ثانية.</small><button type="button" class="ac-btn" data-retry-contacts>إعادة المحاولة</button></div>';
+      box.querySelector('[data-retry-contacts]')?.addEventListener('click',()=>openContactCenter());
+      return;
+    }
+    const rows=Array.isArray(data)?data:[];
     refreshUnreadBadge();
     if(!rows.length){box.innerHTML='<div class="ac-empty">لا توجد طلبات تعارف حتى الآن.</div>';return}
     let tab='incoming';
