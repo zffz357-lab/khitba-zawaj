@@ -55,7 +55,7 @@ begin
   where r.id = new.request_id
     and r.member_id = new.recipient_id;
 
-  if not found or v_request_type not in ('VIP','عادي') then
+  if not found or coalesce(v_request_type,'') not in ('VIP','عادي') then
     raise exception 'إعلان الزواج غير موجود أو نوعه غير صالح';
   end if;
 
