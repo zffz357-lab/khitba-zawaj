@@ -1,6 +1,28 @@
 -- Enforce separate monthly introduction quotas and keep participants informed of status changes.
-create index if not exists marriage_contact_requests_sender_created_idx
-  on public.marriage_contact_requests(sender_id, created_at desc);
+alter table public.marriage_contact_requests
+  add column if not exists quota_category text;
+
+update public.marriage_contact_requests c
+set quota_category = case when r.request_type = 'VIP' then 'VIP' else 'عادي' end
+from public.marriage_requests r
+where r.id = c.request_id and c.quota_category is null;
+
+update public.marriage_contact_requests
+set quota_category = 'عادي'
+where quota_category is null;
+
+alter table public.marriage_contact_requests
+  alter column quota_category set default 'عادي',
+  alter column quota_category set not null;
+
+alter table public.marriage_contact_requests
+  drop constraint if exists marriage_contact_requests_quota_category_check,
+  add constraint marriage_contact_requests_quota_category_check
+    check (quota_category in ('VIP','عادي'));
+
+drop index if exists public.marriage_contact_requests_sender_created_idx;
+create index if not exists marriage_contact_requests_sender_quota_created_idx
+  on public.marriage_contact_requests(sender_id, quota_category, created_at desc);
 
 create or replace function private.marriage_enforce_contact_request_quota()
 returns trigger
@@ -36,6 +58,8 @@ begin
   if not found or v_request_type not in ('VIP','عادي') then
     raise exception 'إعلان الزواج غير موجود أو نوعه غير صالح';
   end if;
+
+  new.quota_category := case when v_request_type = 'VIP' then 'VIP' else 'عادي' end;
 
   v_setting_key := case when v_request_type = 'VIP'
     then 'intro_quota_vip_monthly'
@@ -74,11 +98,9 @@ begin
   select count(*)::integer
     into v_used
   from public.marriage_contact_requests c
-  join public.marriage_requests r on r.id = c.request_id
   where c.sender_id = new.sender_id
-    and c.created_at >= date_trunc('month', now())
-    and (case when r.request_type = 'VIP' then 'VIP' else 'عادي' end)
-      = (case when v_request_type = 'VIP' then 'VIP' else 'عادي' end);
+    and c.quota_category = new.quota_category
+    and c.created_at >= date_trunc('month', now());
 
   if v_used >= v_limit then
     if v_request_type = 'VIP' then
