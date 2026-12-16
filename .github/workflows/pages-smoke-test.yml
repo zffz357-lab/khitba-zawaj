@@ -46,6 +46,9 @@ jobs:
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
           grep -q 'passwordRecovery' /tmp/pages-check.out
+          grep -q "email!=='zffz357@gmail.com'" /tmp/pages-check.out
+          grep -q "https://5etba-w-zawaj.devs.li/admin/" /tmp/pages-check.out
+          grep -q "from('marriage_admins')" /tmp/pages-check.out
           check "/admin/requests.js?v=20261216-1"
           check "/admin/settings.js?v=20261216-1"
           check "/admin/contact-requests.js?v=20261208-3"
