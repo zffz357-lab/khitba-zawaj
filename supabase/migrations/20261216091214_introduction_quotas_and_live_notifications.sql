@@ -194,6 +194,42 @@ begin
  return true;
 end;
 $$;
+-- Consolidate contact-request policies so each action has one clear authorization path.
+drop policy if exists marriage_contact_requests_admin_manage on public.marriage_contact_requests;
+drop policy if exists marriage_contact_requests_read_parties on public.marriage_contact_requests;
+drop policy if exists marriage_contact_requests_sender_insert on public.marriage_contact_requests;
+
+create policy marriage_contact_requests_select_parties_or_admin
+on public.marriage_contact_requests
+for select to authenticated
+using (
+  sender_id = (select auth.uid())
+  or recipient_id = (select auth.uid())
+  or public.marriage_is_admin()
+);
+
+create policy marriage_contact_requests_insert_sender_or_admin
+on public.marriage_contact_requests
+for insert to authenticated
+with check (
+  public.marriage_is_admin()
+  or (
+    sender_id = (select auth.uid())
+    and public.marriage_can_contact_request(request_id, recipient_id)
+  )
+);
+
+create policy marriage_contact_requests_admin_update
+on public.marriage_contact_requests
+for update to authenticated
+using (public.marriage_is_admin())
+with check (public.marriage_is_admin());
+
+create policy marriage_contact_requests_admin_delete
+on public.marriage_contact_requests
+for delete to authenticated
+using (public.marriage_is_admin());
+
 revoke all on function private.marriage_enforce_contact_request_quota() from public, anon, authenticated;
 revoke all on function public.marriage_guard_nickname_change() from public, anon, authenticated;
 revoke all on function public.marriage_profile_nickname_cooldown() from public, anon, authenticated;
