@@ -41,6 +41,7 @@ jobs:
           check "/"
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
           grep -q 'js/app.js?v=20261216-9' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261216-10' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           check "/css/style.css?v=20261216-4"
