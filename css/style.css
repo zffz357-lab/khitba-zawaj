@@ -2364,3 +2364,62 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 #requestModal .wide-modal .primary-btn.full{border-radius:999px}
 @media(max-width:520px){#marriageProfileModal .profile-extra-fields{grid-template-columns:1fr 1fr!important;gap:9px!important}#marriageProfileModal .profile-field{font-size:10px}#marriageProfileModal .profile-field input:not([type=checkbox]),#marriageProfileModal .profile-field select{min-height:42px;padding:9px 10px}}
 @media(prefers-reduced-motion:reduce){#marriageProfileModal .profile-field input,#marriageProfileModal .profile-field select,#marriageProfileModal .profile-field textarea,#marriageProfileModal .marriage-avatar-choice span,#requestModal .preference-chip,#requestModal .hobby-field button,#requestModal .hobby-chip span{transition:none!important}}
+
+
+/* Mobile request form: vertical scrolling only, with no sideways drift. */
+#requestModal.modal-backdrop{
+  box-sizing:border-box;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  overscroll-behavior:contain;
+  touch-action:pan-y pinch-zoom;
+  padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));
+}
+#requestModal .wide-modal{
+  box-sizing:border-box!important;
+  width:min(100%,690px)!important;
+  max-width:100%!important;
+  min-width:0!important;
+  max-height:calc(100dvh - 24px)!important;
+  margin:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  touch-action:pan-y pinch-zoom;
+}
+#requestModal .form-grid,
+#requestModal .form-grid>*,
+#requestModal .full-field,
+#requestModal .request-publish-identity{
+  min-width:0!important;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#requestModal .form-grid input,
+#requestModal .form-grid select,
+#requestModal .form-grid textarea,
+#requestModal .wide-modal>label input,
+#requestModal .wide-modal>label select{
+  box-sizing:border-box!important;
+  max-width:100%!important;
+  min-width:0!important;
+  transform:none!important;
+}
+#requestModal .form-grid input:focus,
+#requestModal .form-grid select:focus,
+#requestModal .form-grid textarea:focus,
+#requestModal .wide-modal>label input:focus,
+#requestModal .wide-modal>label select:focus{
+  transform:none!important;
+}
+@media(max-width:700px){
+  #requestModal.modal-backdrop{padding:10px 10px 12px!important}
+  #requestModal .wide-modal{
+    width:100%!important;
+    max-width:100%!important;
+    max-height:calc(100dvh - 22px)!important;
+    padding:19px 14px!important;
+  }
+}
