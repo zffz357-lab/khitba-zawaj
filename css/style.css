@@ -2534,3 +2534,9 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 @keyframes onlineCardShimmer{0%,65%,100%{transform:translateX(-120%)}82%{transform:translateX(120%)}}
 @media(max-width:620px){.online-flip-stage{gap:8px}.online-flip-card{height:222px}.online-flip-face{padding:11px 6px;border-radius:15px}.online-profile-art{width:78px;height:94px;font-size:31px}.online-flip-face>b{font-size:11px}.online-flip-face>small{font-size:8px}.online-mini-actions{gap:3px}.online-mini-actions span{font-size:7px;padding:5px 5px}.online-card-coming{top:8px;right:7px;font-size:8px;padding:4px 8px}}
 @media(prefers-reduced-motion:reduce){.online-flip-inner{animation:none;transform:none}.online-flip-back{display:none}.online-flip-face:after{animation:none}}
+
+
+/* Official Facebook page link in the site footer */
+.footer-facebook-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:8px auto 2px;padding:8px 14px;border:1px solid rgba(198,160,76,.38);border-radius:999px;background:linear-gradient(135deg,rgba(23,43,82,.08),rgba(198,160,76,.10));color:#8b6a36;font-size:11px;font-weight:800;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.footer-facebook-link span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1877f2;color:#fff;font:bold 14px Arial,sans-serif;direction:ltr}
+.footer-facebook-link:hover{transform:translateY(-2px);border-color:#c6a04c;box-shadow:0 5px 16px rgba(23,43,82,.12)}
