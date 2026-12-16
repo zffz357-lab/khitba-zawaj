@@ -44,6 +44,13 @@ jobs:
           grep -q 'sw.js?v=20261216-10' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
+          grep -q 'adminQuickNav' /tmp/pages-check.out
+          grep -q 'passwordRecovery' /tmp/pages-check.out
+          check "/admin/requests.js?v=20261216-1"
+          check "/admin/settings.js?v=20261216-1"
+          check "/admin/contact-requests.js?v=20261208-3"
+          check "/admin/support.js?v=20261216-1"
+          grep -q 'Auto-start admin support panel' /tmp/pages-check.out
           check "/css/style.css?v=20261216-4"
           check "/js/app.js?v=20261216-9"
           check "/js/card-preview.js?v=20261216-1"
