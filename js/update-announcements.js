@@ -40,7 +40,7 @@ function show(){
 async function init(){
  if(!window.supabase)return;
  try{
-  const db=window.supabase.createClient(URL,KEY);
+  const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'zawaj-announcement-public'}});
   const {data,error}=await db.from('marriage_admin_settings').select('setting_value').eq('setting_key','latest_update_announcement').maybeSingle();
   if(error||!data?.setting_value)return;
   current=JSON.parse(data.setting_value);if(!current||!current.title)return;
