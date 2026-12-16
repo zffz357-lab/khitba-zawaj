@@ -153,6 +153,11 @@ async function submitAuth(event) {
         ? 'لإنشاء حساب جديد، يجب ألا تقل كلمة المرور عن 8 أحرف.'
         : 'كلمة المرور يجب ألا تقل عن 6 أحرف.');
 
+    const deviceId = marriageDeviceId();
+    const {data:deviceBanned,error:deviceBanError} = await marriageDB.rpc('marriage_device_is_banned',{p_device_id:deviceId});
+    if (deviceBanError) throw deviceBanError;
+    if (deviceBanned === true) throw new Error('هذا الجهاز محظور من استخدام العضويات في التطبيق.');
+
     if (authMode === 'register') {
       const gender = document.querySelector('input[name="gender"]:checked')?.value;
       const adult = document.getElementById('authAdultCheck').checked;
@@ -160,7 +165,6 @@ async function submitAuth(event) {
       if (!gender || !adult || !termsAccepted)
         throw new Error('حدد الجنس وأكد بلوغك 18 عاماً ووافق على سياسة الخصوصية والشروط.');
 
-      const deviceId = marriageDeviceId();
       const {data:available,error:availabilityError} = await marriageDB
         .rpc('marriage_legacy_device_available', {
           p_device_id:deviceId,
