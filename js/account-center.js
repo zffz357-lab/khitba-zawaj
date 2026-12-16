@@ -163,7 +163,10 @@
         const preview=[x.other_age?('العمر '+x.other_age):'',x.other_city||'',x.other_job||''].filter(Boolean).join(' · ');
         const compatibility=x.compatibility_score===null||x.compatibility_score===undefined
           ? '<div class="ac-compat">التوافق المبدئي يحتاج معلومات أكثر</div>'
-          : '<div class="ac-compat">نسبة التوافق المبدئي: '+Number(x.compatibility_score)+'%</div>';
+          : '<div class="ac-compat"><b>نسبة التوافق المبدئي: '+Number(x.compatibility_score)+'%</b><small>يعتمد على البيانات المتاحة ولا يمثل حكماً نهائياً.</small></div>';
+        const factorLabels={age:'العمر',marital:'الحالة الاجتماعية',religion:'الدين',children:'الإنجاب',hobbies:'الهوايات',location:'المدينة'};
+        const factorItems=Object.entries(x.compatibility_factors||{}).filter(([,v])=>v&&v.score!==null&&v.score!==undefined).map(([k,v])=>'<span>'+esc(factorLabels[k]||v.label||k)+': '+Number(v.score)+'%</span>').join('');
+        const factorHtml=factorItems?'<div class="ac-compat-factors">'+factorItems+'</div>':'';
         const profileButton=x.status==='pending'&&x.is_incoming
           ? '<div class="ac-actions"><button class="ac-btn light" data-profile="'+x.id+'">'+(x.profile_viewed_at?'عرض الملف مجدداً':'عرض الملف الكامل قبل الرد')+'</button></div>'
           : '';
@@ -173,7 +176,7 @@
             : '<p class="ac-notice">اعرض الملف التعريفي كاملاً أولاً، وبعدها بتقدر تقبل الطلب أو ترفضه.</p>')
           : '';
         return '<article class="ac-request"><div class="ac-request-head"><div style="display:flex;align-items:center;gap:9px"><span style="font-size:23px">'+esc(x.other_avatar||'👤')+'</span><div><h3>'+esc(x.other_label||'عضو مسجل')+'</h3><p>'+esc(preview||'ملف تعريفي')+'</p></div></div><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(state)+'</span></div>'+
-          '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
+          '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+factorHtml+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
           profileButton+(x.profileData?profileDetailsHtml(x.profileData):'')+responseActions+
           (x.status==='accepted'?'<div class="ac-actions"><button class="ac-btn" data-chat="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'">فتح المحادثة الخاصة</button></div>':'')+
           '</article>';
