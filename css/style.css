@@ -2430,3 +2430,10 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .site-clock[hidden]{display:none!important}
 .site-clock-footer{margin:8px auto 0;background:#fff;border-color:#ece6da;font-size:9px}
 @media(max-width:700px){.topbar{height:auto;min-height:65px;flex-wrap:wrap;row-gap:0;padding-top:7px;padding-bottom:7px}.site-clock{order:3;flex:0 0 100%;margin:1px auto 0;padding:2px 7px;font-size:9px}.top-actions{order:2}}
+
+
+/* Keep every modal and request form above the site header.
+   The header must never cover account settings or the add-request dialog. */
+.topbar{z-index:5!important}
+.modal-backdrop{z-index:2000!important}
+.modal-backdrop.show{z-index:2000!important}
