@@ -122,7 +122,7 @@ for each row execute function private.marriage_enforce_contact_request_quota();
 create or replace function public.marriage_save_my_profile_details_v2(p_details jsonb)
 returns boolean language plpgsql security definer
 set search_path = pg_catalog, public, private, auth, pg_temp
-as $
+as $$
 declare
  v_gender text; v_marital text; v_hobbies text[]; v_preferred_statuses text[]; v_preferred_hobbies text[];
  v_accepts_polygamy boolean:=false;
@@ -175,9 +175,7 @@ begin
   preferred_religion=excluded.preferred_religion,preferred_hobbies=excluded.preferred_hobbies,accepts_polygamy=excluded.accepts_polygamy,updated_at=now();
  return true;
 end;
-$;
-
-
+$$;
 revoke all on function private.marriage_enforce_contact_request_quota() from public, anon, authenticated;
 revoke all on function public.marriage_guard_nickname_change() from public, anon, authenticated;
 revoke all on function public.marriage_profile_nickname_cooldown() from public, anon, authenticated;
