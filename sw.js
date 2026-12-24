@@ -1,16 +1,17 @@
-const CACHE = "zawaj-public-pwa-v79";
+const CACHE = "zawaj-public-pwa-v83";
 const FILES = [
   "./",
   "./index.html",
-  "./css/style.css?v=20261216-10",
+  "./css/style.css?v=20261224-social-3",
   "./js/app.js?v=20261216-10",
   "./js/card-preview.js?v=20261216-1",
   "./js/home-banners.js?v=20261209-3",
   "./js/support-center.js?v=20261215-2",
-  "./js/account-center.js?v=20261216-6",
-  "./js/private-chat.js?v=20261216-3",
+  "./js/account-center.js?v=20261224-2",
+  "./js/private-chat.js?v=20261224-2",
   "./js/site-clock.js?v=20261216-1",
   "./js/update-announcements.js?v=20261216-1",
+  "./js/social-community.js?v=20261224-social-3",
   "./manifest.webmanifest",
   "./icons/app.svg"
 ];

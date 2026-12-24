@@ -1,0 +1,4 @@
+project_id = "wjqconzpvuzmnmzsyebw"
+
+[functions.social-story-cleanup]
+verify_jwt = false

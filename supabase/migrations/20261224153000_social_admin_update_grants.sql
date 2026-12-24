@@ -1,0 +1,4 @@
+grant update(trial_enabled,trial_started_at,trial_ends_at,feature_flags,daily_story_limit,max_video_seconds,max_media_bytes,level_thresholds,updated_at)
+on public.marriage_social_settings to authenticated;
+grant update(payment_status,activation_status,admin_note)
+on public.marriage_social_vip_gift_requests to authenticated;

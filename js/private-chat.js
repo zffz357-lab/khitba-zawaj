@@ -64,8 +64,14 @@
       el.querySelector('[data-retry-private]')?.addEventListener('click',()=>openPrivateChats());
       return;
     }
-    const rows=(data||[]).filter(x=>x.status==='accepted');
-    if(!rows.length){setList(el,'<div class="pc-empty">لا توجد محادثات مفتوحة بعد.<br>عندما يقبل الطرف الآخر طلب التواصل، ستظهر المحادثة هنا.</div>');return}
+    const chatResponse=await marriageDB.rpc('marriage_my_private_chat_requests');
+    if(chatResponse.error){setList(el,'<div class="pc-empty">تعذر تحميل طلبات المراسلة. حدّث الصفحة وحاول مجدداً.</div>');return}
+    const contacts=(data||[]).filter(x=>x.status==='accepted');
+    const rows=(chatResponse.data||[]).filter(x=>x.status==='accepted').map(x=>{
+      const contact=contacts.find(c=>c.id===x.contact_request_id)||{};
+      return {...contact,id:x.contact_request_id,other_label:x.other_label||contact.other_label,other_avatar:x.other_avatar||contact.other_avatar,created_at:x.created_at};
+    });
+    if(!rows.length){setList(el,'<div class="pc-empty">لا توجد محادثات مفتوحة بعد.<br>يجب قبول طلب التعارف ثم قبول طلب المراسلة لفتح المحادثة.</div>');return}
     setList(el,rows.map(x=>'<article class="pc-row"><span class="pc-avatar">'+esc(x.other_avatar||'👤')+'</span><div class="pc-info"><b>'+esc(x.other_label||'عضو مسجل')+'</b><small>محادثة خاصة · '+new Date(x.created_at).toLocaleDateString('ar')+'</small></div><button class="pc-open" data-open="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'" data-avatar="'+esc(x.other_avatar||'👤')+'">فتح</button></article>').join(''));
     el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openChat(b.dataset.open,b.dataset.title,b.dataset.avatar));
   }

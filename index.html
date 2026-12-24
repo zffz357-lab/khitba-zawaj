@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261216-10">
+<link rel="stylesheet" href="css/style.css?v=20261224-social-3">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -111,26 +111,11 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 
 </section>
 
-<section class="online-teaser online-teaser-glass" id="online-teaser" aria-label="قريباً: نبض الروح">
+<section class="online-teaser online-teaser-glass social-community-launch" id="online-teaser" aria-label="مجتمع خطبة وزواج">
   <div class="online-teaser-glow" aria-hidden="true"></div>
-  <div class="online-teaser-heading"><span class="online-teaser-kicker"><i></i> تجربة تعارف اجتماعية جديدة</span><span class="online-coming-badge">قريباً</span></div>
-  <div class="online-teaser-intro"><div class="online-teaser-symbol" aria-hidden="true"><span>✧</span><i></i></div><div><h2>نبض الروح</h2><p>وجوه جديدة، اهتمامات مشتركة، وفرصة لبداية حكاية جميلة… اكتشف التجربة القادمة قريباً.</p></div></div>
-  <div class="online-preview-shell online-preview-glass" aria-hidden="true">
-    <div class="online-preview-top"><div><b>تصفّح البطاقات</b><small>لمحة صغيرة عمّا ينتظرك</small></div><span class="online-preview-live"><i></i> أجواء التفاعل</span></div>
-    <div class="online-preview-tabs"><span class="is-selected">الكل</span><span>نشطون الآن</span><span>نشطون مؤخراً</span><span>الأعضاء الجدد</span></div>
-    <div class="online-flip-stage">
-      <article class="online-flip-card online-flip-one"><div class="online-flip-inner">
-        <div class="online-flip-face online-flip-front"><span class="online-card-coming">قريباً</span><div class="online-profile-art art-sally"><span>س</span><i></i></div><b>بطاقة جديدة بانتظارك</b><small>اضغط بخيالك… واكتشف الوجه الآخر</small><span class="online-flip-hint">✧ تقلب البطاقة تلقائياً</span></div>
-        <div class="online-flip-face online-flip-back"><span class="online-card-coming">معاينة تجريبية</span><div class="online-profile-art art-sally"><span>س</span><i></i></div><b class="online-profile-name">سالي</b><small>24 سنة · تحب السفر والقراءة</small><div class="online-mini-actions"><span>♡ إعجاب</span><span>تعليق</span><span>طلب تواصل</span></div></div>
-      </div></article>
-      <article class="online-flip-card online-flip-two"><div class="online-flip-inner">
-        <div class="online-flip-face online-flip-front"><span class="online-card-coming">قريباً</span><div class="online-profile-art art-narjis"><span>ن</span><i></i></div><b>يمكن أن تجد من يشبهك</b><small>اهتمامات مشتركة وبدايات لطيفة</small><span class="online-flip-hint">✧ تقلب البطاقة تلقائياً</span></div>
-        <div class="online-flip-face online-flip-back"><span class="online-card-coming">معاينة تجريبية</span><div class="online-profile-art art-narjis"><span>ن</span><i></i></div><b class="online-profile-name">نرجس</b><small>27 سنة · تحب الفن والطبيعة</small><div class="online-mini-actions"><span>♡ إعجاب</span><span>تعليق</span><span>طلب تواصل</span></div></div>
-      </div></article>
-    </div>
-    <div class="online-preview-foot"><span>♡</span> تفاعل راقٍ… والتواصل بقبول الطرفين</div>
-  </div>
-  <div class="online-teaser-footer"><span>نبض الروح · قريباً على خطبة وزواج</span><span class="online-teaser-lock">✧ قيد التحضير</span></div>
+  <div class="online-teaser-heading"><span class="online-teaser-kicker"><i></i> مساحة الأعضاء الجديدة</span><span class="online-coming-badge">متاح للأعضاء</span></div>
+  <div class="online-teaser-intro"><div class="online-teaser-symbol" aria-hidden="true"><span>✧</span><i></i></div><div><h2>مجتمع خطبة وزواج</h2><p>منشورات وصور وفيديوهات وستوريات… تعرّف إلى اهتمامات الأعضاء، وقد تبدأ حكاية جديدة.</p></div></div>
+  <button class="sc-launch-btn" id="scOpenCommunity" type="button"><span>✦</span> افتح المجتمع <b>←</b></button>
 </section>
 
 <section id="categoryWorkspace" class="category-workspace" hidden>
@@ -405,10 +390,11 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script src="js/app.js?v=20261216-10"></script>
 <script src="js/support-center.js?v=20261215-2"></script>
 <script src="js/card-preview.js?v=20261216-1"></script>
-<script src="js/account-center.js?v=20261216-6"></script>
-<script src="js/private-chat.js?v=20261216-3"></script>
+<script src="js/account-center.js?v=20261224-2"></script>
+<script src="js/private-chat.js?v=20261224-2"></script>
 <script src="js/site-clock.js?v=20261216-1"></script>
 <script src="js/update-announcements.js?v=20261216-1"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261224-1").catch(error=>console.warn("PWA:",error)));</script>
+<script src="js/social-community.js?v=20261224-social-3"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261224-3").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
