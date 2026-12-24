@@ -2662,3 +2662,7 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .sc-inventory-item>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sc-inventory-item button{flex:0 0 auto;border:1px solid #d9c9a9;border-radius:9px;padding:6px 9px;background:#fffaf0;color:#7a6039;font:inherit;font-size:9px}
 .sc-inventory-item button:disabled{opacity:.45}
+
+.sc-achievements-title{margin:18px 0 8px;text-align:right;color:#344b70;font-size:12px}
+.sc-achievement{display:flex;flex-direction:column;gap:3px;text-align:right;padding:10px 12px;margin:6px 0;border:1px solid #e8dfce;border-radius:12px;background:linear-gradient(120deg,#fff,#fbf7ed)}
+.sc-achievement b{font-size:10px;color:#8b6a36}.sc-achievement small{font-size:9px;color:#8a93a0}
