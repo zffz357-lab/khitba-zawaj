@@ -2666,3 +2666,12 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .sc-achievements-title{margin:18px 0 8px;text-align:right;color:#344b70;font-size:12px}
 .sc-achievement{display:flex;flex-direction:column;gap:3px;text-align:right;padding:10px 12px;margin:6px 0;border:1px solid #e8dfce;border-radius:12px;background:linear-gradient(120deg,#fff,#fbf7ed)}
 .sc-achievement b{font-size:10px;color:#8b6a36}.sc-achievement small{font-size:9px;color:#8a93a0}
+
+.sc-avatar-frame{border:2px solid #d6b66f!important;box-shadow:0 0 0 3px #d6b66f38,0 5px 16px #9d7a3d45!important}
+.sc-story-avatar.sc-avatar-frame{border:2px solid #d6b66f;padding:3px;box-shadow:0 0 0 3px #d6b66f35,0 5px 17px #9d7a3d30}
+.sc-profile-emblem.sc-profile-frame{border:3px solid #e0bd78;box-shadow:0 0 0 5px #d6b66f35,0 0 28px #d6b66f55,0 8px 24px #172b5230}
+.sc-crown{display:inline-block;margin-left:4px;color:#c39b54;text-shadow:0 0 10px #d5b66e88}
+.sc-name-glow{animation:scNameGlow 3.2s ease-in-out infinite alternate;text-shadow:0 0 8px #d9b66a55}
+@keyframes scNameGlow{from{filter:brightness(1)}to{filter:brightness(1.22);text-shadow:0 0 12px #d9b66a88}}
+.sc-disabled{opacity:.42;pointer-events:none;filter:grayscale(.4)}
+@media(prefers-reduced-motion:reduce){.sc-name-glow{animation:none!important}}
