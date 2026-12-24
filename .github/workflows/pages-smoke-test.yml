@@ -42,8 +42,8 @@ jobs:
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
-          grep -q 'js/app.js?v=20261216-9' /tmp/pages-check.out
-          grep -q 'sw.js?v=20261216-13' /tmp/pages-check.out
+          grep -q 'js/app.js?v=20261216-10' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261224-1' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
@@ -66,7 +66,7 @@ jobs:
           check "/js/private-chat.js?v=20261216-3"
           check "/manifest.webmanifest"
           check "/sw.js"
-          grep -q "zawaj-public-pwa-v76" /tmp/pages-check.out
+          grep -q "zawaj-public-pwa-v79" /tmp/pages-check.out
           check "/js/update-announcements.js?v=20261216-1"
           check "/icons/app.svg"
           check "/admin/sw.js"
