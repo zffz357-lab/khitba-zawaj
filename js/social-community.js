@@ -56,8 +56,8 @@ function showGate(){
 async function loadEntitlements(){
  const {data:s}=await marriageDB.from('marriage_social_settings').select('*').eq('id',true).maybeSingle();settings=s||{};
  const now=Date.now();trialActive=!!settings.trial_enabled&&now>=new Date(settings.trial_started_at).getTime()&&now<new Date(settings.trial_ends_at).getTime();
- const {data:subs}=await marriageDB.from('marriage_vip_subscriptions').select('id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','confirmed']).gt('ends_at',new Date().toISOString()).limit(1);
- isVip=!!(subs&&subs.length);const open=trialActive||isVip;
+ const {data:subs}=await marriageDB.from('marriage_vip_subscriptions').select('id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','confirmed','waived']).gt('ends_at',new Date().toISOString()).limit(1);
+ isVip=!!((subs&&subs.length)||marriageMember.vip_men_access||marriageMember.vip_women_access);const open=trialActive||isVip;
  $('scEntitlement').textContent=trialActive?'الأسبوع التجريبي مفتوح بكل ميزاته':isVip?'عضوية VIP فعّالة · جميع الميزات الاجتماعية':'عضوية مجانية · تصفح وإعجاب';
  $('scComposeHint').textContent=open?'النشر والتعليق والمتابعة والستوريات متاحة لك.':'النشر والتعليق والمتابعة والستوريات متاحة خلال الفترة التجريبية أو مع VIP.';
  $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=!open;
