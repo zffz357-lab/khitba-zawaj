@@ -75,15 +75,15 @@ async function loadCommunity(){
  if(p.error){host.innerHTML='<div class="sc-error">تعذر تحميل المجتمع حالياً. '+esc(p.error.message)+'</div>';return}
  posts=p.data||[];stories=s.data||[];const ids=[...new Set([...posts,...stories].map(x=>x.author_id).concat([marriageUser.id]))];profiles={};profileCosmetics={};liked=new Set();followed=new Set();mediaUrls={};
  if(ids.length){
-  const [cosmetics,pr,mr,lr,fr]=await Promise.all([
+  const [cosmetics,pr,publicProfiles,lr,fr]=await Promise.all([
    marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:ids}),
    marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids),
-   marriageDB.from('marriage_members').select('user_id,gender,created_at').in('user_id',ids),
+   marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:ids}),
    marriageDB.from('marriage_social_likes').select('post_id,user_id').in('post_id',posts.map(x=>x.id)),
    marriageDB.from('marriage_social_follows').select('followed_id').eq('follower_id',marriageUser.id).in('followed_id',ids)
   ]);
   profileCosmetics=cosmetics.data||{};
-  (pr.data||[]).forEach(x=>profiles[x.user_id]={...x});(mr.data||[]).forEach(x=>profiles[x.user_id]={...(profiles[x.user_id]||{}),gender:x.gender,joined:x.created_at});
+  (pr.data||[]).forEach(x=>profiles[x.user_id]={...x});Object.entries(publicProfiles.data||{}).forEach(([uid,m])=>profiles[uid]={...(profiles[uid]||{}),gender:m.gender,joined:m.joined});
   (lr.data||[]).forEach(x=>{if(x.user_id===marriageUser.id)liked.add(x.post_id)});(fr.data||[]).forEach(x=>followed.add(x.followed_id));
   const paths=[...new Set([...posts,...stories].map(x=>x.media_path).filter(Boolean))];
   await Promise.all(paths.map(async path=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(path,3600);if(data?.signedUrl)mediaUrls[path]=data.signedUrl}));
