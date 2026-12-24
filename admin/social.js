@@ -6,7 +6,7 @@ let loaded=false,results=[];
 function panel(){
  const dashboard=$('dashboard');if(!dashboard||$('socialAdminPanel'))return;
  const nav=$('adminQuickNav');if(nav&&!nav.querySelector('[data-social-nav]')){const b=document.createElement('button');b.type='button';b.dataset.socialNav='1';b.textContent='المجتمع والهدايا';b.onclick=()=>window.scrollAdminTo?.('socialAdminPanel');nav.appendChild(b)}
- dashboard.insertAdjacentHTML('beforeend',\`
+ dashboard.insertAdjacentHTML('beforeend',`
  <section class="panel" id="socialAdminPanel">
   <h2>إدارة المجتمع الاجتماعي</h2><p class="muted">التحكم بالتجربة المجانية والميزات والوسائط وحدود الاستخدام.</p>
   <div class="row"><label>تفعيل الأسبوع التجريبي<select id="saTrialEnabled"><option value="true">مفعّل</option><option value="false">متوقف</option></select></label><label>بداية التجربة<input id="saTrialStart" type="datetime-local"></label><label>نهاية التجربة<input id="saTrialEnd" type="datetime-local"></label></div>
@@ -22,7 +22,7 @@ function panel(){
   <div class="row"><select id="saGiftMonths"><option value="1">شهر</option><option value="3">3 أشهر</option><option value="6">6 أشهر</option><option value="12">سنة</option></select><input id="saGiftGiver" placeholder="اسم المُهدي (اختياري)"><input id="saGiftNote" placeholder="رسالة أو سبب الهدية"></div>
   <button class="green" id="saAdminGiftCreate" type="button">إهداء VIP من إدارة الموقع وتفعيله</button><div id="saGiftCreateMsg" class="message hidden"></div>
   <h3 style="color:#172b52;font-size:15px;margin-top:22px">طلبات الهدايا الواردة من الأعضاء</h3><div id="saGiftRequests">جارٍ تحميل الإهداءات...</div>
- </section>\`);
+ </section>`);
  $('saSaveSettings').onclick=saveSettings;$('saSaveLevels').onclick=saveLevels;$('saGiftSearchBtn').onclick=searchRecipients;$('saAdminGiftCreate').onclick=createAdminGift;
 }
 function msg(id,text,error=false){const e=$(id);if(!e)return;e.textContent=text;e.classList.remove('hidden');e.style.background=error?'#fff0f0':'#eef2f8';e.style.color=error?'#9b3038':''}
