@@ -2675,3 +2675,5 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 @keyframes scNameGlow{from{filter:brightness(1)}to{filter:brightness(1.22);text-shadow:0 0 12px #d9b66a88}}
 .sc-disabled{opacity:.42;pointer-events:none;filter:grayscale(.4)}
 @media(prefers-reduced-motion:reduce){.sc-name-glow{animation:none!important}}
+
+.sc-notice-profile{align-self:flex-start;border:1px solid #e1d2b2;border-radius:9px;padding:5px 9px;background:#fffaf0;color:#7a6039;font:inherit;font-size:9px}
