@@ -51,7 +51,7 @@ async function activateForCurrentUser(){
  activeUserId=marriageUser.id;$('scGate').hidden=true;$('scApp').hidden=false;
  await loadEntitlements();await loadCommunity();startActivity();
  if(socialChannel){try{marriageDB.removeChannel(socialChannel)}catch(e){}}
- socialChannel=marriageDB.channel('social-notifications-'+marriageUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_social_notifications',filter:'recipient_id=eq.'+marriageUser.id},refreshUnread).subscribe();
+ socialChannel=marriageDB.channel('social-notifications-'+marriageUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_social_notifications',filter:'recipient_id=eq.'+marriageUser.id},refreshUnread).on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_social_posts',filter:'post_type=eq.post'},()=>loadCommunity()).subscribe();
  refreshUnread();
 }
 async function init(){
@@ -93,16 +93,18 @@ async function loadCommunity(){
  if(p.error){host.innerHTML='<div class="sc-error">تعذر تحميل المجتمع حالياً. '+esc(p.error.message)+'</div>';return}
  posts=p.data||[];stories=s.data||[];const ids=[...new Set([...posts,...stories].map(x=>x.author_id).concat([marriageUser.id]))];profiles={};profileCosmetics={};liked=new Set();followed=new Set();mediaUrls={};profileAvatarUrls={};
  if(ids.length){
-  const [cosmetics,pr,publicProfiles,lr,fr]=await Promise.all([
+  const [cosmetics,pr,publicProfiles,lr,fr,cr]=await Promise.all([
    marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:ids}),
    marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids),
    marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:ids}),
    marriageDB.from('marriage_social_likes').select('post_id,user_id').in('post_id',posts.map(x=>x.id)),
-   marriageDB.from('marriage_social_follows').select('followed_id').eq('follower_id',marriageUser.id).in('followed_id',ids)
+   marriageDB.from('marriage_social_follows').select('followed_id').eq('follower_id',marriageUser.id).in('followed_id',ids),
+   marriageDB.from('marriage_social_comments').select('post_id').eq('status','published').in('post_id',posts.map(x=>x.id))
   ]);
   profileCosmetics=cosmetics.data||{};
   (pr.data||[]).forEach(x=>profiles[x.user_id]={...x});Object.entries(publicProfiles.data||{}).forEach(([uid,m])=>profiles[uid]={...(profiles[uid]||{}),gender:m.gender,joined:m.joined});
   (lr.data||[]).forEach(x=>{if(x.user_id===marriageUser.id)liked.add(x.post_id)});(fr.data||[]).forEach(x=>followed.add(x.followed_id));
+  if(posts.length>5){const likes={},comments={};(lr.data||[]).forEach(x=>likes[x.post_id]=(likes[x.post_id]||0)+1);(cr.data||[]).forEach(x=>comments[x.post_id]=(comments[x.post_id]||0)+1);const newest=posts.slice(0,5),older=posts.slice(5),tie=new Map(older.map(x=>[x.id,Math.random()]));older.sort((a,b)=>((likes[b.id]||0)+2*(comments[b.id]||0))-((likes[a.id]||0)+2*(comments[a.id]||0))||(tie.get(b.id)-tie.get(a.id)));posts=[...newest,...older];}
   const paths=[...new Set([...posts,...stories].map(x=>x.media_path).filter(Boolean))];
   await Promise.all(paths.map(async path=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(path,3600);if(data?.signedUrl)mediaUrls[path]=data.signedUrl}));
   await Promise.all(Object.entries(profiles).filter(([uid,x])=>x.avatar&&String(x.avatar).includes('/avatars/')).map(async([uid,x])=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(x.avatar,3600);if(data?.signedUrl)profileAvatarUrls[uid]=data.signedUrl}));
