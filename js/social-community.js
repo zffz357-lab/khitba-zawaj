@@ -36,7 +36,7 @@ function shell(){
  if(location.hash==='#community')openCommunity();
  $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;$('scAvatarFile').onchange=uploadOwnAvatar;$('scOwnAvatar').onclick=()=>{const own=stories.findIndex(x=>x.author_id===marriageUser?.id);if(own>=0)openStory(own);else $('scAvatarFile').click()};
  $('scNotifications').onclick=showNotifications;$('scCabinet').onclick=showCabinet;
- $('scAsStory').onchange=()=>{$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.'};
+ $('scAsStory').onchange=()=>{$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.';refreshPostLimit()};
 }
 async function waitForApp(){let t=Date.now();while(Date.now()-t<18000){if(typeof marriageDB!=='undefined'&&marriageDB)return true;await new Promise(r=>setTimeout(r,150))}return false}
 let activeUserId=null,authWatcherReady=false,socialChannel=null;
@@ -107,7 +107,7 @@ async function loadCommunity(){
   await Promise.all(paths.map(async path=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(path,3600);if(data?.signedUrl)mediaUrls[path]=data.signedUrl}));
   await Promise.all(Object.entries(profiles).filter(([uid,x])=>x.avatar&&String(x.avatar).includes('/avatars/')).map(async([uid,x])=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(x.avatar,3600);if(data?.signedUrl)profileAvatarUrls[uid]=data.signedUrl}));
  }
- renderStories();renderFeed();
+ renderStories();renderFeed();refreshPostLimit();
 }
 function author(id){
  const p=profiles[id]||{},name=p.nickname||'عضو المجتمع',cos=profileCosmetics[id]||[];
@@ -118,14 +118,14 @@ function author(id){
 function nameMarkup(a){return (a.crown?'<span class="sc-crown">♛</span>':'')+esc(a.name)}
 function nameAttrs(a){return (a.nameColor?' style="color:'+a.nameColor+'"':'')+(a.glow?' class="sc-name-glow"':'')}
 function renderStories(){
- const host=$('scStories'),own=author(marriageUser.id);let html='<button class="sc-story-add" id="scStoryAdd" type="button"><span class="sc-story-avatar'+(own.frame?' sc-avatar-frame':'')+'">'+own.avatar+'</span><b>أضف لحظتك</b><small>＋</small></button>';
+ const host=$('scStories'),own=author(marriageUser.id),ownStory=stories.some(x=>x.author_id===marriageUser.id);$('scOwnAvatar')?.classList.toggle('has-story',ownStory);let html='<button class="sc-story-add" id="scStoryAdd" type="button"><span class="sc-story-avatar'+(own.frame?' sc-avatar-frame':'')+(ownStory?' has-story':'')+'">'+own.avatar+'</span><b>أضف لحظتك</b><small>＋</small></button>'; 
  const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});
  let start=0;for(const [uid,list] of groups){const a=author(uid);html+='<button class="sc-story-card" data-story-index="'+start+'" type="button"><span class="sc-story-avatar'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+list.length+' لحظة</small></button>';start+=list.length}
  host.innerHTML=html;$('scStoryAdd').onclick=()=>{$('scAsStory').checked=true;$('scPostBody').focus();$('scComposer').scrollIntoView({behavior:'smooth',block:'center'})};
  host.querySelectorAll('[data-story-index]').forEach(b=>b.onclick=()=>openStory(Number(b.dataset.storyIndex)));
 }
 function renderFeed(){
- const host=$('scFeed');if(!posts.length){host.innerHTML='<div class="sc-empty"><span>✧</span><b>بداية جميلة لمجتمعنا</b><p>لا توجد منشورات بعد. كن أول من يشارك فكرة لطيفة.</p></div>';return}
+ const host=$('scFeed');if(!posts.length){host.innerHTML=renderWelcomeSamples();return}
  host.innerHTML=posts.map(p=>{
   const a=author(p.author_id),mine=p.author_id===marriageUser.id,src=mediaUrls[p.media_path],media=src?(p.media_type==='video'?'<video controls playsinline preload="metadata" src="'+esc(src)+'"></video>':'<img loading="lazy" src="'+esc(src)+'" alt="مرفق المنشور">'):'';
   return '<article class="sc-post" data-post="'+p.id+'"><div class="sc-post-head"><span class="sc-avatar'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><div class="sc-post-author"><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+a.gender+' · '+fmt(p.created_at)+'</small></div><button class="sc-more" data-profile="'+p.author_id+'" type="button">•••</button></div>'+(p.body?'<p class="sc-post-body">'+esc(p.body).replace(/\n/g,'<br>')+'</p>':'')+(media?'<div class="sc-post-media">'+media+'</div>':'')+'<div class="sc-post-stats"><span data-likes-count="'+p.id+'">♡ 0</span><span data-comments-count="'+p.id+'">0 تعليق</span></div><div class="sc-post-actions"><button class="'+(liked.has(p.id)?'is-liked':'')+'" data-like="'+p.id+'" type="button">'+(liked.has(p.id)?'♥':'♡')+' إعجاب</button><button data-comment="'+p.id+'" type="button">تعليق</button>'+(mine?'<div class="sc-post-owner-actions"><button data-edit-post="'+p.id+'" type="button">✎ تعديل المنشور</button><button data-delete-post="'+p.id+'" type="button">حذف المنشور</button></div>':'<button data-follow="'+p.author_id+'" type="button" '+(!featureOpen('follow')?'disabled':'')+'>'+(followed.has(p.author_id)?'✓ تتابعه':'＋ متابعة')+'</button><button data-intro="'+p.author_id+'" type="button">✉ طلب التعارف</button><button data-gift="'+p.author_id+'" type="button">✧ إهداء VIP</button>')+'</div><div class="sc-comments" id="scComments-'+p.id+'" hidden></div></article>'
@@ -141,6 +141,8 @@ host.querySelectorAll('[data-intro]').forEach(b=>b.onclick=()=>requestIntroducti
  refreshStats();
 }
 async function uploadOwnAvatar(){const f=$('scAvatarFile').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){toast('اختر صورة بصيغة JPG أو PNG أو WebP.');return}try{let up=await compressImage(f);if(up.size>5*1024*1024)throw new Error('الصورة أكبر من 5 ميغابايت بعد الضغط.');const path=marriageUser.id+'/avatars/'+Date.now()+'.webp';const {error:uploadError}=await marriageDB.storage.from('marriage-social-media').upload(path,up,{contentType:up.type||'image/webp',upsert:false});if(uploadError)throw uploadError;const {data:old}=await marriageDB.from('marriage_member_profiles').select('avatar').eq('user_id',marriageUser.id).maybeSingle();const {error}=await marriageDB.from('marriage_member_profiles').update({avatar:path}).eq('user_id',marriageUser.id);if(error){await marriageDB.storage.from('marriage-social-media').remove([path]);throw error}if(old?.avatar&&String(old.avatar).startsWith(marriageUser.id+'/avatars/'))await marriageDB.storage.from('marriage-social-media').remove([old.avatar]);toast('تم تحديث صورتك الشخصية.');await loadCommunity()}catch(e){toast(e.message||'تعذر تحديث الصورة الشخصية.')}finally{$('scAvatarFile').value=''}}
+function renderWelcomeSamples(){const samples=[{n:'ليان',g:'عضوة',t:'صباح الخير… أتمنى أن يحمل هذا اليوم طمأنينة صغيرة وفرحاً كبيراً لكل قلب ينتظر خبراً جميلاً.',tag:'صباحيات',mark:'☀'},{n:'يزن',g:'عضو',t:'أجمل العلاقات هي التي تشعرك أنك على طبيعتك، بلا تصنّع ولا خوف من أن تكون نفسك.',tag:'كلام من القلب',mark:'♡'},{n:'جود',g:'عضوة',t:'ليس المهم أن يكون يومك مثالياً، يكفي أن تجد فيه سبباً واحداً لتبتسم.',tag:'مساحة إيجابية',mark:'✿'},{n:'آدم',g:'عضو',t:'الحياة مشاركة… كلمة طيبة، سؤال صادق، واهتمام صغير قد يصنع فرقاً كبيراً.',tag:'خواطر',mark:'✧'}];return '<div class="sc-sample-note">منشورات ترحيبية نموذجية للتعريف بأجواء المجتمع — ليست حسابات أو منشورات لأعضاء حقيقيين.</div>'+samples.map(x=>'<article class="sc-post sc-sample-post"><div class="sc-post-head"><span class="sc-avatar sc-sample-avatar">'+x.mark+'</span><div class="sc-post-author"><b>'+x.n+'</b><small>'+x.g+' · منشور نموذجي</small></div><span class="sc-sample-tag">'+x.tag+'</span></div><p class="sc-post-body">'+x.t+'</p><div class="sc-sample-art"><span>'+x.mark+'</span><b>'+x.tag+'</b></div></article>').join('')}
+async function refreshPostLimit(){if(!marriageUser)return;const {data}=await marriageDB.from('marriage_social_posts').select('created_at').eq('author_id',marriageUser.id).eq('post_type','post').neq('status','removed').order('created_at',{ascending:false}).limit(1);postCooldownUntil=data?.[0]?.created_at?new Date(data[0].created_at).getTime()+3600000:0;const remain=postCooldownUntil-Date.now();const hint=$('scComposeHint');if(remain>0&&!$('scAsStory').checked){if(hint)hint.textContent='يمكنك نشر منشور جديد بعد '+Math.ceil(remain/60000)+' دقيقة. يمكنك تعديل منشوراتك السابقة خلال الانتظار.';$('scPublish').disabled=true}else{$('scPublish').disabled=!(featureOpen('publish_text')||featureOpen('publish_media')||($('scAsStory').checked&&featureOpen('stories')));}}
 async function editPost(id){
  const post=posts.find(x=>x.id===id);if(!post||post.author_id!==marriageUser.id)return;
  const body=window.prompt('عدّل نص المنشور:',post.body||'');if(body===null)return;
@@ -195,7 +197,7 @@ async function previewMedia(){
 }
 async function compressImage(f){if(f.size<650*1024)return f;const img=await createImageBitmap(f),scale=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/webp',.78));return blob&&blob.size<f.size?new File([blob],'community-'+Date.now()+'.webp',{type:'image/webp'}):f}
 async function publish(){
- if(busy)return;const body=$('scPostBody').value.trim(),file=$('scMedia').files?.[0],story=$('scAsStory').checked;if(!body&&!file){toast('اكتب شيئاً أو اختر صورة أو فيديو.');return}
+ if(busy)return;const body=$('scPostBody').value.trim(),file=$('scMedia').files?.[0],story=$('scAsStory').checked;if(!body&&!file){toast('اكتب شيئاً أو اختر صورة أو فيديو.');return}if(!story&&postCooldownUntil>Date.now()){toast('يمكنك نشر منشور جديد بعد '+Math.ceil((postCooldownUntil-Date.now())/60000)+' دقيقة. التعديل متاح الآن.');return}
  if(story&&!featureOpen('stories')){toast('الستوريات غير متاحة حالياً لهذه العضوية.');return}if(file&&!featureOpen('publish_media')){toast('رفع الصور والفيديو غير متاح حالياً لهذه العضوية.');return}if(!file&&!story&&!featureOpen('publish_text')){toast('نشر النصوص غير متاح حالياً لهذه العضوية.');return}
  busy=true;const btn=$('scPublish');btn.disabled=true;btn.textContent='جارٍ النشر...';let path=null,type=null;
  try{
