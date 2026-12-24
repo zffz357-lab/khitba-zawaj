@@ -57,8 +57,8 @@ jobs:
           grep -q 'updateAnnouncementsAdmin' /tmp/pages-check.out
           check "/admin/contact-requests.js?v=20261216-4"
           check "/admin/support.js?v=20261216-1"
-          check "/admin/social.js?v=20261224-3"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
+          check "/admin/social.js?v=20261224-3"
           check "/css/style.css?v=20261224-social-3"
           check "/js/app.js?v=20261216-9"
           check "/js/card-preview.js?v=20261216-1"
