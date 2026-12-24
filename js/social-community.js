@@ -5,19 +5,23 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=v=>new Date(v).toLocaleString('ar-SY',{dateStyle:'medium',timeStyle:'short'});
 let settings=null,isVip=false,trialActive=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false;
 function shell(){
- const el=$('online-teaser');if(!el||$('socialCommunity'))return;
- el.id='socialCommunity';el.className='social-community-section';
- el.innerHTML=[
- '<div class="sc-topline"><span class="sc-kicker"><i></i> مساحة المجتمع</span><span class="sc-live-mark">مجتمع الأعضاء</span></div>',
- '<div class="sc-heading"><div><h2>مجتمع الأعضاء</h2><p>منشورات، لحظات، واهتمامات تجمع الأعضاء… وقد تبدأ منها حكاية جديدة.</p></div><div class="sc-heading-mark">✧</div></div>',
+ const launch=$('online-teaser');if(!launch||$('socialCommunity'))return;
+ launch.classList.add('social-community-launch');
+ const app=document.createElement('section');app.id='socialCommunity';app.className='social-community-section';app.hidden=true;
+ app.innerHTML=[
+ '<div class="sc-topline"><span class="sc-kicker"><i></i> مساحة المجتمع</span><span class="sc-live-mark">مجتمع خطبة وزواج</span></div>',
+ '<div class="sc-heading"><div><h2>مجتمع خطبة وزواج</h2><p>منشورات، لحظات، واهتمامات تجمع الأعضاء… وقد تبدأ منها حكاية جديدة.</p></div><div class="sc-heading-mark">✧</div></div>',
  '<div id="scGate" class="sc-gate"><div class="sc-gate-symbol">♡</div><b>مساحة تجمعنا باحترام وخصوصية</b><p>سجّل دخولك بحساب معتمد لتصفح المجتمع والتفاعل مع الأعضاء.</p><button class="sc-gold-btn" id="scLogin" type="button">دخول إلى المجتمع ←</button></div>',
- '<div id="scApp" hidden><div class="sc-toolbar"><div><b>أهلاً بك في المجتمع</b><small id="scEntitlement">تجربة اجتماعية راقية</small></div><div class="sc-toolbar-actions"><button class="sc-icon-btn" id="scNotifications" type="button">♧ إشعارات<i id="scUnreadDot" hidden></i></button><button class="sc-icon-btn" id="scCabinet" type="button">✧ خزانتي</button></div></div>',
+ '<div id="scApp" hidden><div class="sc-toolbar"><div><b>أهلاً بك في المجتمع</b><small id="scEntitlement">تجربة اجتماعية راقية</small></div><div class="sc-toolbar-actions"><button class="sc-icon-btn" id="scBack" type="button">رجوع ←</button><button class="sc-icon-btn" id="scNotifications" type="button">♧ إشعارات<i id="scUnreadDot" hidden></i></button><button class="sc-icon-btn" id="scCabinet" type="button">✧ خزانتي</button></div></div>',
  '<div class="sc-stories-wrap"><div class="sc-subtitle"><b>اللحظات</b><small>تختفي الستوري بعد 12 ساعة</small></div><div class="sc-stories" id="scStories"></div></div>',
  '<div class="sc-composer" id="scComposer"><div class="sc-composer-head"><span class="sc-avatar" id="scOwnAvatar">♡</span><div><b>شارك لحظة من يومك</b><small>كلمة جميلة قد تفتح باب تعارف محترم</small></div><span class="sc-composer-spark">✦</span></div>',
  '<textarea id="scPostBody" rows="3" maxlength="2000" placeholder="بماذا تفكر اليوم؟ اكتب شيئاً لطيفاً..."></textarea><div class="sc-composer-bottom"><div class="sc-compose-tools"><label class="sc-upload-btn" for="scMedia">＋ صورة أو فيديو</label><input id="scMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden><label class="sc-story-toggle"><input type="checkbox" id="scAsStory"><span>نشر كستوري</span></label></div><button class="sc-gold-btn" id="scPublish" type="button">نشر ✦</button></div><div class="sc-media-preview" id="scMediaPreview" hidden></div><small class="sc-compose-hint" id="scComposeHint"></small></div>',
  '<div class="sc-feed-head"><div><span class="sc-eyebrow">من المجتمع</span><h3>آخر المنشورات</h3></div><button class="sc-refresh" id="scRefresh" type="button">↻ تحديث</button></div><div class="sc-feed" id="scFeed"><div class="sc-loading">جارٍ تجهيز المجتمع...</div></div></div>',
  '<div class="sc-footer-note">✧ الاحترام والخصوصية أساس كل تفاعل ✧</div>'
  ].join('');
+ launch.querySelector('#scOpenCommunity')?.addEventListener('click',()=>{launch.hidden=true;app.hidden=false;app.scrollIntoView({behavior:'smooth',block:'start'})});
+ app.querySelector('#scBack').onclick=()=>{app.hidden=true;launch.hidden=false;launch.scrollIntoView({behavior:'smooth',block:'center'})};
+ launch.after(app);
  $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;
  $('scNotifications').onclick=showNotifications;$('scCabinet').onclick=showCabinet;
  $('scAsStory').onchange=()=>{$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.'};
