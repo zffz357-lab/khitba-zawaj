@@ -57,8 +57,9 @@ function featureOpen(name){return !!settings?.feature_flags?.[name]&&(trialActiv
 async function loadEntitlements(){
  const {data:s}=await marriageDB.from('marriage_social_settings').select('*').eq('id',true).maybeSingle();settings=s||{};
  const now=Date.now();trialActive=!!settings.trial_enabled&&now>=new Date(settings.trial_started_at).getTime()&&now<new Date(settings.trial_ends_at).getTime();
- const [{data:subs},{data:memberVip}]=await Promise.all([marriageDB.from('marriage_vip_subscriptions').select('id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','confirmed','waived']).gt('ends_at',new Date().toISOString()).limit(1),marriageDB.from('marriage_members').select('vip_men_access,vip_women_access').eq('user_id',marriageUser.id).maybeSingle()]);
- isVip=!!((subs&&subs.length)||memberVip?.vip_men_access||memberVip?.vip_women_access);const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
+ const nowIso=new Date().toISOString();
+ const [{data:subs},{data:memberVip}]=await Promise.all([marriageDB.from('marriage_vip_subscriptions').select('id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','waived']).lte('starts_at',nowIso).gt('ends_at',nowIso).limit(1),marriageDB.from('marriage_members').select('vip_men_access,vip_women_access').eq('user_id',marriageUser.id).maybeSingle()]);
+ isVip=!!((subs&&subs.length)&&(memberVip?.vip_men_access||memberVip?.vip_women_access));const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
  $('scEntitlement').textContent=trialActive?'الأسبوع التجريبي مفتوح بكل ميزاته':isVip?'عضوية VIP فعّالة · جميع الميزات الاجتماعية':'عضوية مجانية · تصفح وإعجاب';
  $('scComposeHint').textContent=open?'النشر والتعليق والمتابعة والستوريات متاحة لك.':'النشر والتعليق والمتابعة والستوريات متاحة خلال الفترة التجريبية أو مع VIP.';
  $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=!open;$('scMedia').disabled=!featureOpen('publish_media');document.querySelector('label[for="scMedia"]')?.classList.toggle('sc-disabled',!featureOpen('publish_media'));$('scAsStory').disabled=!featureOpen('stories');
