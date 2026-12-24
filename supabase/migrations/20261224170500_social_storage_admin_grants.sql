@@ -1,0 +1,2 @@
+grant update(daily_media_upload_limit,max_member_media_bytes)
+on public.marriage_social_settings to authenticated;
