@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>new Date(v).toLocaleString('ar-SY',{dateStyle:'medium',timeStyle:'short'});
-let settings=null,isVip=false,trialActive=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false;
+let settings=null,isVip=false,trialActive=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0;
 function shell(){
  const launch=$('online-teaser');if(!launch||$('socialCommunity'))return;
  launch.classList.add('social-community-launch');
@@ -14,7 +14,7 @@ function shell(){
  '<div id="scGate" class="sc-gate"><div class="sc-gate-symbol">♡</div><b>مساحة تجمعنا باحترام وخصوصية</b><p>سجّل دخولك بحساب معتمد لتصفح المجتمع والتفاعل مع الأعضاء.</p><button class="sc-gold-btn" id="scLogin" type="button">دخول إلى المجتمع ←</button><button class="sc-icon-btn" id="scGateBack" type="button">العودة للموقع</button></div>',
  '<div id="scApp" hidden><div class="sc-toolbar"><div class="sc-toolbar-copy"><b>أهلاً بك في المجتمع</b><small id="scEntitlement">تجربة اجتماعية راقية</small></div><div class="sc-toolbar-actions"><button class="sc-icon-btn" id="scBack" type="button">رجوع ←</button><button class="sc-icon-btn" id="scNotifications" type="button">♧ إشعارات<i id="scUnreadDot" hidden></i></button><button class="sc-icon-btn" id="scCabinet" type="button">✧ خزانتي</button></div></div>',
  '<div class="sc-stories-wrap"><div class="sc-subtitle"><b>اللحظات</b><small>تختفي الستوري بعد 12 ساعة</small></div><div class="sc-stories" id="scStories"></div></div>',
- '<div class="sc-composer" id="scComposer"><div class="sc-composer-head"><span class="sc-avatar" id="scOwnAvatar">♡</span><div><b>شارك لحظة من يومك</b><small>كلمة جميلة قد تفتح باب تعارف محترم</small></div><span class="sc-composer-spark">✦</span></div>',
+ '<div class="sc-composer" id="scComposer"><div class="sc-composer-head"><span class="sc-avatar sc-own-avatar" id="scOwnAvatar" title="اضغط لعرض ستوريتك">♡</span><label class="sc-avatar-upload" for="scAvatarFile">＋ أضف صورتك</label><input id="scAvatarFile" type="file" accept="image/*" hidden><div><b>شارك لحظة من يومك</b><small>كلمة جميلة قد تفتح باب تعارف محترم</small></div><span class="sc-composer-spark">✦</span></div>',
  '<textarea id="scPostBody" rows="3" maxlength="2000" placeholder="بماذا تفكر اليوم؟ اكتب شيئاً لطيفاً..."></textarea><div class="sc-composer-bottom"><div class="sc-compose-tools"><label class="sc-upload-btn" for="scMedia">＋ صورة أو فيديو</label><input id="scMedia" type="file" accept="image/*,video/*,.mp4,.m4v,.mov,.3gp,.3gpp,.3g2,.webm" hidden><label class="sc-story-toggle"><input type="checkbox" id="scAsStory"><span>نشر كستوري</span></label></div><button class="sc-gold-btn" id="scPublish" type="button">نشر ✦</button></div><div class="sc-media-preview" id="scMediaPreview" hidden></div><small class="sc-compose-hint" id="scComposeHint"></small></div>',
  '<div class="sc-feed-head"><div><span class="sc-eyebrow">من المجتمع</span><h3>آخر المنشورات</h3></div><button class="sc-refresh" id="scRefresh" type="button">↻ تحديث</button></div><div class="sc-feed" id="scFeed"><div class="sc-loading">جارٍ تجهيز المجتمع...</div></div></div>',
  '<div class="sc-footer-note">✧ الاحترام والخصوصية أساس كل تفاعل ✧</div>'
@@ -34,7 +34,7 @@ function shell(){
  launch.after(app);
  window.addEventListener('hashchange',()=>{if(location.hash==='#community'){launch.hidden=true;app.hidden=false;document.body.classList.add('sc-community-open')}else if(!app.hidden){app.hidden=true;launch.hidden=false;document.body.classList.remove('sc-community-open')}});
  if(location.hash==='#community')openCommunity();
- $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;
+ $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;$('scAvatarFile').onchange=uploadOwnAvatar;$('scOwnAvatar').onclick=()=>{const own=stories.findIndex(x=>x.author_id===marriageUser?.id);if(own>=0)openStory(own);else $('scAvatarFile').click()};
  $('scNotifications').onclick=showNotifications;$('scCabinet').onclick=showCabinet;
  $('scAsStory').onchange=()=>{$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.'};
 }
