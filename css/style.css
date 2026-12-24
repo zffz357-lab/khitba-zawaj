@@ -2655,3 +2655,10 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
  .sc-story-avatar{width:53px;height:53px;border-radius:17px}.sc-story-add,.sc-story-card{flex-basis:68px}
 }
 @media(prefers-reduced-motion:reduce){.social-community-section *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.sc-cosmetics{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.sc-cosmetics span{padding:5px 10px;border:1px solid #e5d4b0;border-radius:20px;background:linear-gradient(120deg,#fffaf0,#f6edda);color:#85683c;font-size:9px;box-shadow:0 3px 9px #b58b4a14}
+.sc-inventory-item{align-items:center}
+.sc-inventory-item>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sc-inventory-item button{flex:0 0 auto;border:1px solid #d9c9a9;border-radius:9px;padding:6px 9px;background:#fffaf0;color:#7a6039;font:inherit;font-size:9px}
+.sc-inventory-item button:disabled{opacity:.45}
