@@ -146,10 +146,10 @@ end; $$;
 create or replace function public.marriage_my_contact_unread_count()
 returns integer language sql stable security definer set search_path=pg_catalog,public,auth,pg_temp as $
  select (
-   select count(*) from public.marriage_contact_requests c
+   select count(*)::integer from public.marriage_contact_requests c
    where c.recipient_id=auth.uid() and c.status='pending' and c.read_at is null
  ) + (
-   select count(*) from public.marriage_private_chat_requests cr
+   select count(*)::integer from public.marriage_private_chat_requests cr
    where cr.recipient_id=auth.uid() and cr.status='pending' and cr.read_at is null
  )
  where auth.uid() is not null
