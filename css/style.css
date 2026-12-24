@@ -2687,3 +2687,43 @@ main>.hero .art-caption{bottom:11px;color:#f2dcae;font-size:10px;letter-spacing:
 .sc-launch-btn:active b{transform:translateX(-4px)}
 .social-community-section[hidden]{display:none!important}
 @media(hover:hover){.sc-launch-btn:hover{filter:brightness(1.09);transform:translateY(-2px);box-shadow:0 15px 34px rgba(104,75,35,.28),0 0 22px rgba(224,195,132,.22),inset 0 1px 0 rgba(255,255,255,.35)}}
+
+/* Full-screen social community experience */
+body.sc-community-open{overflow:hidden!important}
+#socialCommunity{
+ position:fixed!important;inset:0!important;z-index:10020!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;margin:0!important;padding:18px clamp(12px,3vw,34px) 34px!important;
+ overflow-y:auto!important;overscroll-behavior:contain;background:
+ radial-gradient(ellipse at 12% 0%,#dce8f8 0,transparent 36%),
+ radial-gradient(ellipse at 90% 8%,#f7e6d2 0,transparent 32%),
+ linear-gradient(160deg,#f8f6f1 0%,#edf2f8 48%,#fbf5ef 100%)!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;scrollbar-gutter:stable;
+}
+#socialCommunity[hidden]{display:none!important}
+#socialCommunity .sc-topline{max-width:1180px;margin:0 auto 10px}
+#socialCommunity .sc-heading{max-width:1180px;margin:0 auto 18px}
+#socialCommunity #scApp{max-width:1180px;margin:0 auto}
+#socialCommunity .sc-toolbar{
+ position:sticky;top:0;z-index:30;margin:0 0 16px;padding:12px 14px;
+ border:1px solid #d9e1ec;border-radius:18px;background:#ffffffed;
+ box-shadow:0 10px 28px #172b5220;backdrop-filter:blur(16px);
+}
+#socialCommunity .sc-toolbar-actions{flex-wrap:wrap}
+#socialCommunity .sc-icon-btn{border:1px solid #d6deeb;background:linear-gradient(145deg,#fff,#edf3fb);color:#28466f;padding:9px 13px;border-radius:13px;box-shadow:0 4px 12px #243f6618}
+#socialCommunity .sc-icon-btn:hover{transform:translateY(-2px);border-color:#c7a66a;box-shadow:0 8px 18px #c7a66a35}
+#socialCommunity .sc-stories-wrap,#socialCommunity .sc-composer,#socialCommunity .sc-post{border-radius:20px;box-shadow:0 12px 30px #213c6412,0 2px 6px #213c6408}
+#socialCommunity .sc-post-actions button,#socialCommunity .sc-post-owner-actions button{border:1px solid #e0e6ef;background:linear-gradient(145deg,#fff,#f1f5fa);border-radius:12px;box-shadow:0 3px 9px #213c6410;transition:transform .18s,box-shadow .18s,border-color .18s}
+#socialCommunity .sc-post-actions button:hover:not(:disabled),#socialCommunity .sc-post-owner-actions button:hover{transform:translateY(-2px);border-color:#c7a66a;box-shadow:0 8px 18px #c7a66a30}
+.sc-post-owner-actions{display:flex;gap:8px;justify-content:flex-end;padding:10px 2px 0}
+.sc-post-owner-actions button{padding:7px 12px;color:#425b7d;font:inherit;font-size:10px;font-weight:800;cursor:pointer}
+.sc-post-owner-actions button[data-delete-post]{color:#a34855;background:linear-gradient(145deg,#fff,#fff1f2)}
+#socialCommunity .sc-refresh{border:1px solid #d9e1ed;border-radius:12px;padding:8px 14px;background:linear-gradient(145deg,#fff,#edf3fa);box-shadow:0 4px 12px #213c6410;font-weight:800}
+@media(max-width:640px){
+ #socialCommunity{padding:10px 10px 28px!important}
+ #socialCommunity .sc-toolbar{align-items:flex-start;flex-direction:column;gap:9px}
+ #socialCommunity .sc-toolbar-actions{width:100%;justify-content:space-between}
+ #socialCommunity .sc-icon-btn{flex:1;padding:8px 5px;font-size:10px}
+ #socialCommunity .sc-heading{padding:0 4px}
+ #socialCommunity .sc-heading p{max-width:290px}
+ .sc-post-owner-actions button{flex:1}
+}
