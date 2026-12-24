@@ -2,6 +2,7 @@
   const $ = (id) => document.getElementById(id);
   let unreadChannel = null;
   let senderStatusChannel = null;
+  let chatRequestChannel = null;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const compatibilityWeights = {age:25,marital:20,religion:15,children:15,hobbies:15,location:10};
   function compatibilityCoverage(factors){
@@ -33,7 +34,7 @@
       .map(([key,v])=>'<span>'+esc(compatibilityLabels[key]||key)+': '+Number(v.score)+'%</span>').join('');
     return '<div class="ac-compat"><b>نسبة التوافق المبدئي: '+Number(score)+'%</b><small>'+esc(compatibilityExplanation(factors))+' · مقارنة حسب البيانات المتاحة من الطرفين.'+esc(coverageNote)+'</small></div>'+(chips?'<div class="ac-compat-factors">'+chips+'</div>':'');
   }
-  const statusLabel = {pending:'بانتظار الرد',accepted:'تم قبول طلب التواصل',declined:'تم رفض طلب التواصل',closed:'مغلق من الإدارة'};
+  const statusLabel = {pending:'بانتظار رد التعارف',accepted:'تم قبول التعارف',declined:'تم رفض التعارف',closed:'مغلق من الإدارة'};
   const style = document.createElement('style');
   style.textContent = `
     .ac-shell{width:min(100%,650px);max-height:92vh;overflow:auto;padding:22px;border:1px solid #e5dfd3;border-radius:24px;background:linear-gradient(150deg,#fff,#fbfaf7);box-shadow:0 24px 70px #172b5230}
@@ -206,10 +207,12 @@
     if(!marriageDB||!marriageUser||!marriageMember||marriageMember.status!=='approved'){
       if(unreadChannel){marriageDB?.removeChannel(unreadChannel);unreadChannel=null;}
       if(senderStatusChannel){marriageDB?.removeChannel(senderStatusChannel);senderStatusChannel=null;}
+      if(chatRequestChannel){marriageDB?.removeChannel(chatRequestChannel);chatRequestChannel=null;}
       return;
     }
     if(unreadChannel){marriageDB.removeChannel(unreadChannel);unreadChannel=null;}
     if(senderStatusChannel){marriageDB.removeChannel(senderStatusChannel);senderStatusChannel=null;}
+    if(chatRequestChannel){marriageDB.removeChannel(chatRequestChannel);chatRequestChannel=null;}
     unreadChannel=marriageDB.channel('contact-unread-'+marriageUser.id)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_contact_requests',filter:'recipient_id=eq.'+marriageUser.id},payload=>{
         refreshUnreadBadge();
@@ -220,9 +223,21 @@
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'marriage_contact_requests',filter:'sender_id=eq.'+marriageUser.id},payload=>{
         const previous=payload.old?.status,next=payload.new?.status;
         if(previous===next)return;
-        if(next==='accepted')showContactToast('تم قبول طلب التعارف. المحادثة الخاصة أصبحت متاحة.','فتح المحادثات',()=>window.openPrivateChats?.());
+        if(next==='accepted')showContactToast('تم قبول طلب التعارف. أصبحت التفاصيل الإضافية متاحة، ويمكنك الآن طلب المراسلة.','عرض التفاصيل',()=>openContactCenter());
         else if(next==='declined')showContactToast('تم الاعتذار عن طلب التعارف. يمكنك متابعة طلباتك الأخرى.','عرض الطلبات',()=>openContactCenter());
         else if(next==='closed')showContactToast('تم إغلاق طلب التعارف من الإدارة.','عرض الطلبات',()=>openContactCenter());
+        if($('marriageContactCenterModal')?.classList.contains('show'))openContactCenter();
+      })
+      .subscribe();
+    chatRequestChannel=marriageDB.channel('private-chat-requests-'+marriageUser.id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_private_chat_requests',filter:'recipient_id=eq.'+marriageUser.id},()=>{
+        showContactToast('وصلك طلب بدء محادثة خاصة بعد قبول التعارف.','مراجعة الطلب',()=>openContactCenter());
+        if($('marriageContactCenterModal')?.classList.contains('show'))openContactCenter();
+      })
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'marriage_private_chat_requests',filter:'requester_id=eq.'+marriageUser.id},payload=>{
+        const next=payload.new?.status;
+        if(next==='accepted')showContactToast('تمت الموافقة على طلب المراسلة. المحادثة الخاصة أصبحت مفتوحة.','فتح المحادثات',()=>window.openPrivateChats?.());
+        else if(next==='declined')showContactToast('تم رفض طلب المراسلة. يبقى التعارف مقبولاً دون فتح محادثة.','عرض الطلبات',()=>openContactCenter());
         if($('marriageContactCenterModal')?.classList.contains('show'))openContactCenter();
       })
       .subscribe();
@@ -259,6 +274,14 @@
       return;
     }
     const rows=Array.isArray(data)?data:[];
+    const chatResponse=await marriageDB.rpc('marriage_my_private_chat_requests');
+    if(chatResponse.error){
+      console.error('تعذر تحميل حالات طلبات المراسلة:',chatResponse.error);
+      box.innerHTML='<div class="ac-load-error"><b>تعذر تحميل حالات المراسلة.</b><small>يجب تحديث قاعدة البيانات قبل استخدام النظام الجديد.</small></div>';
+      return;
+    }
+    const chatById=Object.fromEntries((chatResponse.data||[]).map(x=>[x.contact_request_id,x]));
+    rows.forEach(x=>{const chat=chatById[x.id];if(chat){x.chat_status=chat.status;x.chat_created_at=chat.created_at;x.chat_updated_at=chat.updated_at;x.chat_is_incoming=chat.is_incoming;}});
     refreshUnreadBadge();
     if(!rows.length){box.innerHTML='<div class="ac-empty">لا توجد طلبات تعارف حتى الآن.</div>';return}
     let tab='incoming';
@@ -270,28 +293,34 @@
         const preview=[x.other_age?('العمر '+x.other_age):'',x.other_city||'',x.other_job||''].filter(Boolean).join(' · ');
         const compatibility=compatibilityMarkup(x.compatibility_score,x.compatibility_factors);
         const profileButton=x.status==='pending'&&x.is_incoming
-          ? '<div class="ac-actions"><button class="ac-btn light" data-profile="'+x.id+'">'+(x.profile_viewed_at?'عرض الملف مجدداً':'عرض الملف الكامل قبل الرد')+'</button></div>'
-          : '';
+          ? '<div class="ac-actions"><button class="ac-btn light" data-profile="'+x.id+'">'+(x.profile_viewed_at?'تمت مراجعة الملف الأساسي':'مراجعة الملف الأساسي قبل الرد')+'</button></div>'
+          : (x.status==='accepted'&&!x.profileData?'<div class="ac-actions"><button class="ac-btn light" data-extra-profile="'+x.id+'">عرض التفاصيل الإضافية</button></div>':'');
         const responseActions=x.status==='pending'&&x.is_incoming
           ? (x.profile_viewed_at
-            ? '<div class="ac-actions"><button class="ac-btn good" data-answer="accepted" data-id="'+x.id+'">قبول وفتح المحادثة</button><button class="ac-btn bad" data-answer="declined" data-id="'+x.id+'">رفض</button></div>'
-            : '<p class="ac-notice">اعرض الملف التعريفي كاملاً أولاً، وبعدها بتقدر تقبل الطلب أو ترفضه.</p>')
+            ? '<div class="ac-actions"><button class="ac-btn good" data-answer="accepted" data-id="'+x.id+'">قبول التعارف</button><button class="ac-btn bad" data-answer="declined" data-id="'+x.id+'">رفض التعارف</button></div>'
+            : '<p class="ac-notice">راجع المعلومات الأساسية أولاً، وبعدها قرر قبول التعارف أو رفضه.</p>')
           : '';
+        let chatActions='';
+        if(x.status==='accepted'){
+          if(x.chat_status==='accepted') chatActions='<div class="ac-actions"><button class="ac-btn good" data-chat="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'">فتح المحادثة الخاصة</button></div>';
+          else if(x.chat_status==='pending'&&x.chat_is_incoming) chatActions='<p class="ac-notice">هذا العضو يطلب بدء محادثة خاصة معك. وافق أو ارفض؛ لن تُفتح المحادثة قبل موافقتك.</p><div class="ac-actions"><button class="ac-btn good" data-chat-answer="accepted" data-id="'+x.id+'">قبول المراسلة وفتح المحادثة</button><button class="ac-btn bad" data-chat-answer="declined" data-id="'+x.id+'">رفض المراسلة</button></div>';
+          else if(x.chat_status==='pending') chatActions='<p class="ac-notice">طلب المراسلة مرسل، بانتظار موافقة الطرف الآخر.</p>';
+          else if(x.chat_status==='declined') chatActions='<p class="ac-notice">تم رفض طلب المراسلة. يبقى طلب التعارف مقبولاً، لكن المحادثة غير مفتوحة.</p>';
+          else if(!x.is_incoming) chatActions='<div class="ac-actions"><button class="ac-btn" data-chat-request="'+x.id+'">طلب بدء مراسلة خاصة</button></div>';
+          else chatActions='<p class="ac-notice">التعارف مقبول. ستظهر هنا إمكانية المراسلة عندما يرسل الطرف الآخر طلباً.</p>';
+        }
         return '<article class="ac-request"><div class="ac-request-head"><div style="display:flex;align-items:center;gap:9px"><span style="font-size:23px">'+esc(x.other_avatar||'👤')+'</span><div><h3>'+esc(x.other_label||'عضو مسجل')+'</h3><p>'+esc(preview||'ملف تعريفي')+'</p></div></div><span class="ac-pill '+(x.status==='pending'?'pending':'published')+'">'+esc(state)+'</span></div>'+
           '<div class="ac-contact-msg">'+esc(x.message)+'</div>'+compatibility+'<p>'+new Date(x.created_at).toLocaleString('ar')+'</p>'+
-          profileButton+(x.profileData?profileDetailsHtml(x.profileData):'')+responseActions+
-          (x.status==='accepted'?'<div class="ac-actions"><button class="ac-btn" data-chat="'+x.id+'" data-title="'+esc(x.other_label||'محادثة خاصة')+'">فتح المحادثة الخاصة</button></div>':'')+
+          profileButton+(x.profileData?profileDetailsHtml(x.profileData):'')+responseActions+chatActions+
           '</article>';
       }).join(''):'<div class="ac-empty">لا توجد طلبات في هذا القسم.</div>');
       box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
       box.querySelectorAll('[data-profile]').forEach(b=>b.onclick=async()=>{
         const row=rows.find(x=>x.id===b.dataset.profile);if(!row)return;
         b.disabled=true;b.textContent='جارٍ تحميل الملف...';
-        const {data:profile,error:profileError}=await marriageDB.rpc('marriage_get_contact_sender_profile',{p_contact_request_id:row.id});
-        if(profileError){alert('تعذر تحميل الملف: '+profileError.message);b.disabled=false;b.textContent='إعادة المحاولة';return}
-        row.profileData={...(profile||{}),compatibility_score:row.compatibility_score,compatibility_factors:row.compatibility_factors};
-        row.profile_viewed_at=row.profile_viewed_at||new Date().toISOString();
-        render();
+        const {data:ok,error:profileError}=await marriageDB.rpc('marriage_mark_contact_profile_reviewed',{p_contact_request_id:row.id});
+        if(profileError||!ok){alert('تعذرت مراجعة الملف الأساسي: '+(profileError?.message||'الطلب لم يعد متاحاً'));b.disabled=false;b.textContent='إعادة المحاولة';return}
+        row.profile_viewed_at=row.profile_viewed_at||new Date().toISOString();render();
       });
       box.querySelectorAll('[data-answer]').forEach(b=>b.onclick=async()=>{
         b.disabled=true;
@@ -300,8 +329,28 @@
         const row=rows.find(x=>x.id===b.dataset.id);if(row)row.status=b.dataset.answer;
         render();refreshUnreadBadge();
         if(b.dataset.answer==='accepted'&&row){
-          window.dispatchEvent(new CustomEvent('marriage:open-chat',{detail:{id:row.id,title:row.other_label||'محادثة خاصة'}}));
+          showContactToast('تم قبول التعارف. أصبحت التفاصيل الإضافية متاحة، ويمكن الآن طلب المراسلة.','عرض التفاصيل',()=>openContactCenter());
         }
+      });
+      box.querySelectorAll('[data-extra-profile]').forEach(b=>b.onclick=async()=>{
+        const row=rows.find(x=>x.id===b.dataset.extraProfile);if(!row)return;
+        b.disabled=true;b.textContent='جارٍ تحميل التفاصيل...';
+        const {data:profile,error:profileError}=await marriageDB.rpc('marriage_get_contact_other_profile',{p_contact_request_id:row.id});
+        if(profileError){alert('تعذر تحميل التفاصيل الإضافية: '+profileError.message);b.disabled=false;b.textContent='إعادة المحاولة';return}
+        row.profileData={...(profile||{}),compatibility_score:row.compatibility_score,compatibility_factors:row.compatibility_factors};render();
+      });
+      box.querySelectorAll('[data-chat-request]').forEach(b=>b.onclick=async()=>{
+        b.disabled=true;b.textContent='جارٍ إرسال الطلب...';
+        const {data:ok,error:requestError}=await marriageDB.rpc('marriage_request_private_chat',{p_contact_request_id:b.dataset.chatRequest});
+        if(requestError||!ok){alert('تعذر إرسال طلب المراسلة: '+(requestError?.message||'يوجد طلب مراسلة سابق أو أن التعارف غير مقبول'));b.disabled=false;b.textContent='طلب بدء مراسلة خاصة';return}
+        const row=rows.find(x=>x.id===b.dataset.chatRequest);if(row){row.chat_status='pending';row.chat_is_incoming=false;}render();
+      });
+      box.querySelectorAll('[data-chat-answer]').forEach(b=>b.onclick=async()=>{
+        b.disabled=true;
+        const {data:ok,error:answerError}=await marriageDB.rpc('marriage_respond_private_chat_request',{p_contact_request_id:b.dataset.id,p_status:b.dataset.chatAnswer});
+        if(answerError||!ok){alert('تعذر تحديث طلب المراسلة: '+(answerError?.message||'لم يعد الطلب بانتظار الرد'));b.disabled=false;return}
+        const row=rows.find(x=>x.id===b.dataset.id);if(row)row.chat_status=b.dataset.chatAnswer;render();refreshUnreadBadge();
+        if(b.dataset.chatAnswer==='accepted')showContactToast('وافقت على طلب المراسلة. أصبحت المحادثة الخاصة متاحة للطرفين.','فتح المحادثة',()=>window.dispatchEvent(new CustomEvent('marriage:open-chat',{detail:{id:b.dataset.id,title:row?.other_label||'محادثة خاصة'}})));
       });
       box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>window.dispatchEvent(new CustomEvent('marriage:open-chat',{detail:{id:b.dataset.chat,title:b.dataset.title}})));
     };
@@ -309,11 +358,11 @@
   }
 
   function ensureSendModal(){
-    const modal=ensureModal('marriageSendContactModal','طلب التعارف','اكتب رسالة قصيرة للطرف الآخر. اسمك المستعار وملفك التعريفي يظهران لصاحب الطلب عند مراجعة الطلب.');
+    const modal=ensureModal('marriageSendContactModal','طلب التعارف','أرسل رسالة تعريف قصيرة. قبول التعارف يتيح الاطلاع على التفاصيل الإضافية، أما المحادثة فتحتاج موافقة مستقلة.');
     const box=modal.querySelector('.ac-body');
     if(!box.dataset.ready){
       box.dataset.ready='1';
-      box.innerHTML='<form id="marriageSendContactForm"><label class="ac-field">رسالتك<textarea name="message" minlength="5" maxlength="600" rows="4" required placeholder="مرحباً، أرغب بالتواصل معك بخصوص طلب الزواج..."></textarea></label><p class="ac-notice">ملفك التعريفي يظهر للطرف الآخر داخل التطبيق بعد وصول طلبك. رقم هاتفك لا يظهر.</p><p class="ac-notice" id="marriageSendContactStatus">بعد قبول طلب التعارف، تفتح المحادثة الخاصة بينكما.</p><button class="ac-btn" type="submit">إرسال طلب التعارف</button></form>';
+      box.innerHTML='<form id="marriageSendContactForm"><label class="ac-field">رسالتك<textarea name="message" minlength="5" maxlength="600" rows="4" required placeholder="مرحباً، أرغب بالتعرف عليك إذا كان لديك قبول مبدئي..."></textarea></label><p class="ac-notice">يرى الطرف الآخر رسالتك وملفك الأساسي. لا يظهر رقم هاتفك.</p><p class="ac-notice" id="marriageSendContactStatus">بعد قبول التعارف، يمكنك طلب بدء محادثة خاصة. لا تفتح المحادثة إلا بعد موافقة الطرف الآخر.</p><button class="ac-btn" type="submit">إرسال طلب التعارف</button></form>';
       box.querySelector('form').onsubmit=async e=>{
         e.preventDefault();const form=e.currentTarget;const btn=form.querySelector('button');const message=form.elements.message.value.trim();
         if(!window._marriageContactTarget||!message)return;
