@@ -34,7 +34,7 @@ function shell(){
  launch.after(app);
  window.addEventListener('hashchange',()=>{if(location.hash==='#community'){launch.hidden=true;app.hidden=false;document.body.classList.add('sc-community-open')}else if(!app.hidden){app.hidden=true;launch.hidden=false;document.body.classList.remove('sc-community-open')}});
  if(location.hash==='#community')openCommunity();
- $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;$('scAvatarFile').onchange=uploadOwnAvatar;$('scOwnAvatar').onclick=()=>{const own=stories.findIndex(x=>x.author_id===marriageUser?.id);if(own>=0)openStory(own);else $('scAvatarFile').click()};
+ $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;$('scAvatarFile').onchange=uploadOwnAvatar;$('scOwnAvatar').onclick=()=>{const groups=new Map();stories.forEach(x=>{if(!groups.has(x.author_id))groups.set(x.author_id,[]);groups.get(x.author_id).push(x)});const ordered=[];groups.forEach(list=>ordered.push(...list));const own=ordered.findIndex(x=>x.author_id===marriageUser?.id);if(own>=0)openStory(own);else $('scAvatarFile').click()};
  $('scNotifications').onclick=showNotifications;$('scCabinet').onclick=showCabinet;
  $('scAsStory').onchange=()=>{$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.';refreshPostLimit()};
 }
@@ -106,6 +106,7 @@ async function loadCommunity(){
   const paths=[...new Set([...posts,...stories].map(x=>x.media_path).filter(Boolean))];
   await Promise.all(paths.map(async path=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(path,3600);if(data?.signedUrl)mediaUrls[path]=data.signedUrl}));
   await Promise.all(Object.entries(profiles).filter(([uid,x])=>x.avatar&&String(x.avatar).includes('/avatars/')).map(async([uid,x])=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(x.avatar,3600);if(data?.signedUrl)profileAvatarUrls[uid]=data.signedUrl}));
+  $('scOwnAvatar').innerHTML=author(marriageUser.id).avatar;
  }
  renderStories();renderFeed();refreshPostLimit();
 }
@@ -121,7 +122,7 @@ function renderStories(){
  const host=$('scStories'),own=author(marriageUser.id),ownStory=stories.some(x=>x.author_id===marriageUser.id);$('scOwnAvatar')?.classList.toggle('has-story',ownStory);let html='<button class="sc-story-add" id="scStoryAdd" type="button"><span class="sc-story-avatar'+(own.frame?' sc-avatar-frame':'')+(ownStory?' has-story':'')+'">'+own.avatar+'</span><b>أضف لحظتك</b><small>＋</small></button>'; 
  const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});
  let start=0;for(const [uid,list] of groups){const a=author(uid);html+='<button class="sc-story-card" data-story-index="'+start+'" type="button"><span class="sc-story-avatar has-story'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+list.length+' لحظة</small></button>';start+=list.length}
- host.innerHTML=html;$('scStoryAdd').onclick=()=>{$('scAsStory').checked=true;$('scPostBody').focus();$('scComposer').scrollIntoView({behavior:'smooth',block:'center'})};
+ host.innerHTML=html;$('scStoryAdd').onclick=()=>{$('scAsStory').checked=true;refreshPostLimit();$('scPostBody').focus();$('scComposer').scrollIntoView({behavior:'smooth',block:'center'})};
  host.querySelectorAll('[data-story-index]').forEach(b=>b.onclick=()=>openStory(Number(b.dataset.storyIndex)));
 }
 function renderFeed(){
