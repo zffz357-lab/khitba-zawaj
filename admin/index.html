@@ -430,7 +430,7 @@ async function grantSubscription(){
  const start=new Date(),end=new Date(start.getTime()+p.duration_days*86400000);
  const {error}=await db.from('marriage_vip_subscriptions').insert({
   user_id,package_id,audience:p.audience,starts_at:start.toISOString(),
-  ends_at:end.toISOString(),payment_status,active:true
+  ends_at:end.toISOString(),payment_status,active:true,source_type:'admin_grant',admin_note:'تفعيل يدوي من لوحة الإدارة'
  });
  if(error)return msg('subscriptionMsg','تعذر تسجيل الاشتراك: '+error.message);
  const flag=p.audience==='male'?'vip_women_access':'vip_men_access';
@@ -459,7 +459,7 @@ async function grantSubscription(){
  }
 })();
 </script>
-<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-2"></script><script src="announcements.js?v=20261216-2"></script><script src="contact-requests.js?v=20261216-5"></script><script src="support.js?v=20261216-1"></script>
+<script src="requests.js?v=20261216-1"></script><script src="settings.js?v=20261216-2"></script><script src="announcements.js?v=20261216-2"></script><script src="contact-requests.js?v=20261216-5"></script><script src="support.js?v=20261216-1"></script><script src="social.js?v=20261224-1"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
