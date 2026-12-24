@@ -43,7 +43,7 @@ jobs:
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
           grep -q 'js/app.js?v=20261216-10' /tmp/pages-check.out
-          grep -q 'sw.js?v=20261224-2' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261224-3' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
@@ -57,16 +57,18 @@ jobs:
           grep -q 'updateAnnouncementsAdmin' /tmp/pages-check.out
           check "/admin/contact-requests.js?v=20261216-4"
           check "/admin/support.js?v=20261216-1"
+          check "/admin/social.js?v=20261224-3"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
-          check "/css/style.css?v=20261216-10"
+          check "/css/style.css?v=20261224-social-3"
           check "/js/app.js?v=20261216-9"
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
+          check "/js/social-community.js?v=20261224-social-3"
           check "/manifest.webmanifest"
           check "/sw.js"
-          grep -q "zawaj-public-pwa-v80" /tmp/pages-check.out
+          grep -q "zawaj-public-pwa-v83" /tmp/pages-check.out
           check "/js/update-announcements.js?v=20261216-1"
           check "/icons/app.svg"
           check "/admin/sw.js"
