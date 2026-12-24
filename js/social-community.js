@@ -23,14 +23,31 @@ function shell(){
  $('scAsStory').onchange=()=>{$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.'};
 }
 async function waitForApp(){let t=Date.now();while(Date.now()-t<18000){if(typeof marriageDB!=='undefined'&&marriageDB)return true;await new Promise(r=>setTimeout(r,150))}return false}
+let activeUserId=null,authWatcherReady=false,socialChannel=null;
+async function activateForCurrentUser(){
+ if(!marriageUser||!marriageMember||marriageMember.status!=='approved'){
+  activeUserId=null;if(heartbeat){clearInterval(heartbeat);heartbeat=null}
+  if(socialChannel){try{marriageDB.removeChannel(socialChannel)}catch(e){}socialChannel=null}
+  showGate();return;
+ }
+ if(activeUserId===marriageUser.id)return;
+ activeUserId=marriageUser.id;$('scGate').hidden=true;$('scApp').hidden=false;
+ await loadEntitlements();await loadCommunity();startActivity();
+ if(socialChannel){try{marriageDB.removeChannel(socialChannel)}catch(e){}}
+ socialChannel=marriageDB.channel('social-notifications-'+marriageUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_social_notifications',filter:'recipient_id=eq.'+marriageUser.id},refreshUnread).subscribe();
+ refreshUnread();
+}
 async function init(){
  shell();if(!await waitForApp())return;
+ if(!authWatcherReady){
+  authWatcherReady=true;
+  marriageDB.auth.onAuthStateChange((event)=>{
+   if(event==='SIGNED_OUT'){activeUserId=null;setTimeout(()=>activateForCurrentUser(),100);return}
+   if(event==='SIGNED_IN'||event==='INITIAL_SESSION')setTimeout(()=>activateForCurrentUser(),400);
+  });
+ }
  let t=Date.now();while(Date.now()-t<12000&&!marriageUser)await new Promise(r=>setTimeout(r,200));
- if(!marriageUser||!marriageMember||marriageMember.status!=='approved'){showGate();return}
- $('scGate').hidden=true;$('scApp').hidden=false;await loadEntitlements();await loadCommunity();startActivity();
- const channel=marriageDB.channel('social-notifications-'+marriageUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_social_notifications',filter:'recipient_id=eq.'+marriageUser.id},refreshUnread).subscribe();
- window.addEventListener('beforeunload',()=>{try{marriageDB.removeChannel(channel)}catch(e){}});
- refreshUnread();
+ await activateForCurrentUser();
 }
 function showGate(){
  $('scGate').hidden=false;$('scApp').hidden=true;
