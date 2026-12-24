@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>new Date(v).toLocaleString('ar-SY',{dateStyle:'medium',timeStyle:'short'});
-let settings=null,isVip=false,trialActive=false,posts=[],stories=[],profiles={},liked=new Set(),followed=new Set(),mediaUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false;
+let settings=null,isVip=false,trialActive=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false;
 function shell(){
  const el=$('online-teaser');if(!el||$('socialCommunity'))return;
  el.id='socialCommunity';el.className='social-community-section';
@@ -73,14 +73,16 @@ async function loadCommunity(){
  marriageDB.from('marriage_social_posts').select('id,author_id,body,media_path,media_type,created_at,expires_at').eq('post_type','story').eq('status','published').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60)
  ]);
  if(p.error){host.innerHTML='<div class="sc-error">تعذر تحميل المجتمع حالياً. '+esc(p.error.message)+'</div>';return}
- posts=p.data||[];stories=s.data||[];const ids=[...new Set([...posts,...stories].map(x=>x.author_id))];profiles={};liked=new Set();followed=new Set();mediaUrls={};
+ posts=p.data||[];stories=s.data||[];const ids=[...new Set([...posts,...stories].map(x=>x.author_id).concat([marriageUser.id]))];profiles={};profileCosmetics={};liked=new Set();followed=new Set();mediaUrls={};
  if(ids.length){
-  const [pr,mr,lr,fr]=await Promise.all([
+  const [cosmetics,pr,mr,lr,fr]=await Promise.all([
+   marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:ids}),
    marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids),
    marriageDB.from('marriage_members').select('user_id,gender,created_at').in('user_id',ids),
    marriageDB.from('marriage_social_likes').select('post_id,user_id').in('post_id',posts.map(x=>x.id)),
    marriageDB.from('marriage_social_follows').select('followed_id').eq('follower_id',marriageUser.id).in('followed_id',ids)
   ]);
+  profileCosmetics=cosmetics.data||{};
   (pr.data||[]).forEach(x=>profiles[x.user_id]={...x});(mr.data||[]).forEach(x=>profiles[x.user_id]={...(profiles[x.user_id]||{}),gender:x.gender,joined:x.created_at});
   (lr.data||[]).forEach(x=>{if(x.user_id===marriageUser.id)liked.add(x.post_id)});(fr.data||[]).forEach(x=>followed.add(x.followed_id));
   const paths=[...new Set([...posts,...stories].map(x=>x.media_path).filter(Boolean))];
@@ -88,7 +90,12 @@ async function loadCommunity(){
  }
  renderStories();renderFeed();
 }
-function author(id){const p=profiles[id]||{},name=p.nickname||'عضو المجتمع';return {name,gender:p.gender==='female'?'عضوة':'عضو',joined:p.joined,avatar:p.avatar?'<img alt="" src="'+esc(p.avatar)+'">':esc(name.charAt(0)||'♡')}}
+function author(id){
+ const p=profiles[id]||{},name=p.nickname||'عضو المجتمع',cos=profileCosmetics[id]||[];
+ const colorItem=cos.find(x=>x.category==='name_color'),color=String(colorItem?.visual?.color||'');
+ const nameColor=/^#[0-9a-f]{6}$/i.test(color)?color:'';
+ return {name,gender:p.gender==='female'?'عضوة':'عضو',joined:p.joined,avatar:p.avatar?'<img alt="" src="'+esc(p.avatar)+'">':esc(name.charAt(0)||'♡'),nameColor,glow:cos.some(x=>x.category==='glow'),crown:cos.some(x=>x.category==='crown'),frame:cos.some(x=>x.category==='avatar_frame'),cosmetics:cos};
+}
 function renderStories(){
  const host=$('scStories'),own=author(marriageUser.id);let html='<button class="sc-story-add" id="scStoryAdd" type="button"><span class="sc-story-avatar">'+own.avatar+'</span><b>أضف لحظتك</b><small>＋</small></button>';
  const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});
