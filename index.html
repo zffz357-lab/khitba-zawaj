@@ -3,32 +3,412 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101d35">
-<meta name="robots" content="noindex,nofollow">
-<title>خطبة وزواج | تم إغلاق الموقع</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#263d63 0%,#142541 48%,#080f1d 100%);color:#fff;font-family:Tahoma,Arial,sans-serif;text-align:center}
-main{width:min(100%,520px);padding:38px 26px;border:1px solid #d8bd8366;border-radius:28px;background:#ffffff0b;box-shadow:0 24px 80px #0006;backdrop-filter:blur(12px)}
-.logo{width:76px;height:76px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid #d8bd83;border-radius:50%;font-size:38px;color:#e8ce9a;box-shadow:0 0 34px #d8bd8328}
-h1{font-size:clamp(25px,6vw,34px);margin:0 0 14px;color:#f2dfb9}
-p{font-size:16px;line-height:2;color:#e2e8f2;margin:0}
-.line{width:64px;height:2px;background:#d8bd83;margin:24px auto}
-small{display:block;color:#c4cede;font-size:12px;letter-spacing:.4px}
-</style>
+<meta name="theme-color" content="#172b52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="زواج">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/app.svg" type="image/svg+xml">
+<title>خطبة وزواج بالحلال</title>
+<link rel="stylesheet" href="css/style.css?v=20261216-10">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+
 </head>
-<body>
-<main>
-<div class="logo" aria-hidden="true">💍</div>
-<h1>تم إغلاق الموقع</h1>
-<p>تم إغلاق موقع خطبة وزواج.</p>
-<div class="line"></div>
-<small>شكراً لكم</small>
-</main>
+<body class="auth-state-pending">
+
+<!-- First-visit cinematic intro -->
+<style>
+#cinemaIntro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 70% 38%,#294777 0%,#142544 42%,#080f20 100%);color:#fff;display:grid;place-items:center;overflow:hidden;font-family:Tahoma,Arial,sans-serif;opacity:1;visibility:visible;transition:opacity .7s,visibility .7s}
+#cinemaIntro.cinema-out{opacity:0;visibility:hidden;pointer-events:none}
+#cinemaIntro:before,#cinemaIntro:after{content:"";position:absolute;width:72vmin;height:72vmin;border:1px solid #d8bd8330;border-radius:50%;animation:cinemaOrbit 24s linear infinite}
+#cinemaIntro:after{width:95vmin;height:95vmin;border-color:#fff1;animation-direction:reverse}
+@keyframes cinemaOrbit{to{transform:rotate(360deg)}}
+.cinema-scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;opacity:0;transform:translateY(18px) scale(.985);transition:opacity .55s,transform .65s;pointer-events:none}
+.cinema-scene.is-active{opacity:1;transform:none}
+.cinema-kicker{color:#d8bd83;letter-spacing:2px;font-size:12px;font-weight:bold;margin-bottom:16px}
+.cinema-title{font-size:clamp(32px,7vw,72px);line-height:1.4;font-weight:900;max-width:900px}
+.cinema-title em{font-style:normal;color:#e5c994}
+.cinema-copy{font-size:clamp(14px,2vw,19px);line-height:1.8;color:#d9e0ed;max-width:650px;margin-top:14px}
+.cinema-emblem{font-size:clamp(70px,12vw,126px);margin-bottom:16px;filter:drop-shadow(0 10px 30px #d8bd8370);animation:cinemaFloat 3s ease-in-out infinite}
+@keyframes cinemaFloat{50%{transform:translateY(-9px) rotate(-5deg)}}
+.cinema-bottom{position:absolute;bottom:20px;left:20px;right:20px;display:flex;align-items:center;gap:14px;z-index:4}
+#cinemaProgress{height:2px;background:#ffffff30;flex:1;overflow:hidden}
+#cinemaProgress span{display:block;width:0;height:100%;background:#d8bd83}
+#cinemaSkip{border:1px solid #ffffff55;background:#ffffff12;color:white;border-radius:30px;padding:8px 18px;font:inherit;cursor:pointer}
+.cinema-brand{position:absolute;top:20px;right:24px;z-index:4;color:#fff;font-weight:bold}
+.cinema-brand small{display:block;color:#d8bd83;font-size:10px;font-weight:normal}
+.cinema-clash{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:radial-gradient(circle,#253b60 0%,#0a1427 70%);animation:clashFade 1.55s ease forwards}
+.cinema-rings{position:relative;width:210px;height:150px}
+.cinema-ring{position:absolute;top:35px;width:94px;height:94px;border:9px solid #e4c27e;border-radius:50%;box-shadow:0 0 18px #e4c27e80,inset 0 0 12px #e4c27e60}
+.cinema-ring:after{content:"";position:absolute;width:19px;height:19px;top:-16px;left:28px;transform:rotate(45deg);background:linear-gradient(135deg,#fff8d8,#c99a45);border-radius:4px;box-shadow:0 0 16px #fff2a8}
+.cinema-ring:first-child{left:10px;animation:ringLeft 1.15s cubic-bezier(.2,.8,.2,1) forwards}
+.cinema-ring:last-child{right:10px;animation:ringRight 1.15s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes ringLeft{0%{transform:translateX(-85px) rotate(-28deg)}65%{transform:translateX(38px) rotate(8deg)}100%{transform:translateX(27px) rotate(0)}}
+@keyframes ringRight{0%{transform:translateX(85px) rotate(28deg)}65%{transform:translateX(-38px) rotate(-8deg)}100%{transform:translateX(-27px) rotate(0)}}
+.cinema-flash{position:absolute;width:18px;height:18px;border-radius:50%;background:#fff8c8;box-shadow:0 0 18px 10px #ffe6a0,0 0 65px 30px #e7bd69;opacity:0;animation:flashHit .55s ease .82s forwards}
+@keyframes flashHit{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.7)}100%{opacity:0;transform:scale(5)}}
+@keyframes clashFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#cinemaIntro:before,#cinemaIntro:after,.cinema-emblem,.cinema-clash,.cinema-ring,.cinema-flash{animation:none}.cinema-scene,#cinemaIntro{transition:none}}
+</style>
+<div id="cinemaIntro" aria-label="العرض التقديمي لزواج بالحلال">
+ <div class="cinema-clash" aria-hidden="true"><div class="cinema-rings"><i class="cinema-ring"></i><i class="cinema-ring"></i></div><i class="cinema-flash"></i></div>
+ <div class="cinema-brand">💍 زواج بالحلال<small>BY 5EDMA</small></div>
+ <section class="cinema-scene is-active"><div class="cinema-emblem">💍</div><div class="cinema-kicker">حكاية تبدأ من هنا</div><h1 class="cinema-title">ليس مجرد تعارف…<br><em>بل بداية حكاية</em></h1><p class="cinema-copy">مساحة للباحثين عن شريك الحياة، على أساس التفاهم والاحترام والخصوصية.</p></section>
+ <section class="cinema-scene"><div class="cinema-kicker">الفكرة</div><h2 class="cinema-title">حين يصبح البحث عن شريك الحياة<br><em>أكثر وضوحاً واطمئناناً</em></h2><p class="cinema-copy">منصة عربية للزواج الجاد، تجمع الطلبات في تجربة منظمة وتحترم خصوصية الجميع.</p></section>
+ <section class="cinema-scene"><div class="cinema-kicker">مساحات تناسب احتياجات مختلفة</div><h2 class="cinema-title">ثلاث وجهات…<br><em>وهدف واحد</em></h2><p class="cinema-copy">طلبات عادية معتمدة · عروض نسائية VIP · عروض رجالية VIP</p><div class="cinema-emblem">♧　✿　♛</div></section>
+ <section class="cinema-scene"><div class="cinema-kicker">الخصوصية أولاً</div><h2 class="cinema-title">الثقة لا تُبنى<br><em>بالتسرّع</em></h2><p class="cinema-copy">رقم الهاتف لا يظهر للأعضاء، والطلبات تمر بمراجعة الإدارة قبل النشر.</p><div class="cinema-emblem">🔒</div></section>
+ <section class="cinema-scene"><div class="cinema-kicker">رحلتك تبدأ بخطوات بسيطة</div><h2 class="cinema-title">من الحساب…<br><em>إلى بداية جديدة</em></h2><p class="cinema-copy">أنشئ حسابك · انتظر مراجعة الإدارة · أرسل طلبك</p></section>
+ <section class="cinema-scene"><div class="cinema-emblem">♡</div><div class="cinema-kicker">زواج بالحلال · BY 5EDMA</div><h2 class="cinema-title">قد تكون هذه اللحظة…<br><em>أول سطر في حكايتكما</em></h2><p class="cinema-copy">خصوصية · احترام · توافق</p></section>
+ <div class="cinema-bottom"><div id="cinemaProgress"><span></span></div><button id="cinemaSkip" type="button">تخطي ←</button></div>
+</div>
 <script>
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261216-15").catch(()=>{}));
-}
+(()=>{const root=document.getElementById('cinemaIntro');if(!root)return;const seenKey='zawaj_cinematic_intro_seen_v2';let seen=false;try{seen=localStorage.getItem(seenKey)==='1'}catch(e){}
+if(seen){root.remove();return}
+try{localStorage.setItem(seenKey,'1')}catch(e){}
+const scenes=[...root.querySelectorAll('.cinema-scene')],bar=root.querySelector('#cinemaProgress span'),skip=root.querySelector('#cinemaSkip');let i=0,timer=null,started=Date.now(),duration=2100,clash=1550;
+function end(){clearInterval(timer);root.classList.add('cinema-out');setTimeout(()=>root.remove(),750)}
+function play(){i=0;started=Date.now();scenes.forEach((s,n)=>s.classList.toggle('is-active',n===0));bar.style.width='0%';clearInterval(timer);timer=setInterval(()=>{const elapsed=Date.now()-started;bar.style.width=Math.min(100,elapsed/(duration*scenes.length)*100)+'%';const next=Math.floor(elapsed/duration);if(next>i){scenes[i].classList.remove('is-active');i=Math.min(next,scenes.length-1);scenes[i].classList.add('is-active')}if(elapsed>=duration*scenes.length){end()}},60)}
+skip.addEventListener('click',end);setTimeout(play,clash);
+})();
 </script>
-</body>
-</html>
+
+<header class="topbar">
+<a class="brand official-brand" href="#" aria-label="خطبة وزواج"><span class="brand-icon brand-emblem-wrap"><svg class="brand-emblem" viewBox="0 0 56 56" role="img" aria-label="شعار خاتمين متداخلين"><defs><linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e8bf"/><stop offset=".52" stop-color="#c7a66a"/><stop offset="1" stop-color="#94703c"/></linearGradient></defs><g class="brand-ring brand-ring-a"><ellipse cx="22" cy="31" rx="12.5" ry="17" fill="none" stroke="url(#brandGold)" stroke-width="4"/></g><g class="brand-ring brand-ring-b"><ellipse cx="34" cy="31" rx="12.5" ry="17" fill="none" stroke="url(#brandGold)" stroke-width="4"/></g><path class="brand-diamond" d="M28 5 33 11 28 17 23 11Z" fill="#f3dba7" stroke="#b48b4e" stroke-width="1"/><path d="M28 17v4" stroke="#c7a66a" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="official-brand-copy"><b>خطبة وزواج</b><small lang="en" dir="ltr">5etbe w Zawaj</small></span></a>
+<div id="siteClockTop" class="site-clock" aria-label="الوقت والتاريخ" hidden></div>
+<div class="top-actions">
+<button class="ghost-btn top-action-add" onclick="openModal('requestModal')">＋ إضافة طلب</button>
+<button class="login-btn top-action-login" onclick="openModal('loginModal')">دخول / حساب جديد</button>
+</div>
+</header>
+<main>
+<section class="hero">
+<div class="hero-content">
+<span class="eyebrow">منصة راقية للزواج الجاد</span>
+<h1>بداية حكاية<br><span>تُبنى على التفاهم</span></h1>
+<p>مساحة جادة للباحثين عن شريك الحياة، بخصوصية واحترام وإشراف إدارة التطبيق.</p>
+<button class="primary-btn" onclick="openModal('loginModal')">ابدأ رحلتك ←</button>
+</div>
+<div class="hero-art"><div class="ring">💍</div><div class="art-caption">المودة · الاحترام · التوافق</div></div>
+</section>
+
+<section class="section welcome">
+<div><span class="eyebrow purple">مساحتك الخاصة</span><h2>اختر القسم المناسب</h2><p>تصفح الأقسام حسب نوع الحساب والاشتراك.</p></div>
+<div class="preview-note">الطلبات المنشورة والمعتمدة من إدارة التطبيق فقط.</div>
+</section>
+
+<section class="category-grid" id="categories">
+<article class="category free-card" onclick="selectCategory('free')">
+<div class="category-icon">♧</div><span class="category-label">مجاني للنساء المسجلات</span>
+<h3>طلبات الزواج العادية</h3><p>طلبات الرجال العادية المعتمدة، متاحة للنساء المسجلات.</p><span class="category-link">تصفح الطلبات ←</span><div class="gender-art">♂　♀</div>
+</article>
+<article class="category women-card" onclick="selectCategory('women')">
+<div class="category-icon">✿</div><span class="category-label vip-label">VIP · للرجال</span>
+<h3>عروض النساء المميزة</h3><p>عروض نسائية مميزة تتطلب اشتراكاً فعالاً.</p><span class="category-link">اكتشف العروض ←</span><div class="flower-art">✿</div>
+</article>
+<article class="category men-card" onclick="selectCategory('men')">
+<div class="category-icon">♛</div><span class="category-label vip-label">VIP · للنساء</span>
+<h3>عروض الرجال المميزة</h3><p>طلبات رجال مميزة للنساء المشتركات في VIP.</p><span class="category-link">اكتشف العروض ←</span><div class="crown-art">♛</div>
+</article>
+
+</section>
+
+<section class="online-teaser online-teaser-glass" id="online-teaser" aria-label="قريباً: نبض الروح">
+  <div class="online-teaser-glow" aria-hidden="true"></div>
+  <div class="online-teaser-heading"><span class="online-teaser-kicker"><i></i> تجربة تعارف اجتماعية جديدة</span><span class="online-coming-badge">قريباً</span></div>
+  <div class="online-teaser-intro"><div class="online-teaser-symbol" aria-hidden="true"><span>✧</span><i></i></div><div><h2>نبض الروح</h2><p>وجوه جديدة، اهتمامات مشتركة، وفرصة لبداية حكاية جميلة… اكتشف التجربة القادمة قريباً.</p></div></div>
+  <div class="online-preview-shell online-preview-glass" aria-hidden="true">
+    <div class="online-preview-top"><div><b>تصفّح البطاقات</b><small>لمحة صغيرة عمّا ينتظرك</small></div><span class="online-preview-live"><i></i> أجواء التفاعل</span></div>
+    <div class="online-preview-tabs"><span class="is-selected">الكل</span><span>نشطون الآن</span><span>نشطون مؤخراً</span><span>الأعضاء الجدد</span></div>
+    <div class="online-flip-stage">
+      <article class="online-flip-card online-flip-one"><div class="online-flip-inner">
+        <div class="online-flip-face online-flip-front"><span class="online-card-coming">قريباً</span><div class="online-profile-art art-sally"><span>س</span><i></i></div><b>بطاقة جديدة بانتظارك</b><small>اضغط بخيالك… واكتشف الوجه الآخر</small><span class="online-flip-hint">✧ تقلب البطاقة تلقائياً</span></div>
+        <div class="online-flip-face online-flip-back"><span class="online-card-coming">معاينة تجريبية</span><div class="online-profile-art art-sally"><span>س</span><i></i></div><b class="online-profile-name">سالي</b><small>24 سنة · تحب السفر والقراءة</small><div class="online-mini-actions"><span>♡ إعجاب</span><span>تعليق</span><span>طلب تواصل</span></div></div>
+      </div></article>
+      <article class="online-flip-card online-flip-two"><div class="online-flip-inner">
+        <div class="online-flip-face online-flip-front"><span class="online-card-coming">قريباً</span><div class="online-profile-art art-narjis"><span>ن</span><i></i></div><b>يمكن أن تجد من يشبهك</b><small>اهتمامات مشتركة وبدايات لطيفة</small><span class="online-flip-hint">✧ تقلب البطاقة تلقائياً</span></div>
+        <div class="online-flip-face online-flip-back"><span class="online-card-coming">معاينة تجريبية</span><div class="online-profile-art art-narjis"><span>ن</span><i></i></div><b class="online-profile-name">نرجس</b><small>27 سنة · تحب الفن والطبيعة</small><div class="online-mini-actions"><span>♡ إعجاب</span><span>تعليق</span><span>طلب تواصل</span></div></div>
+      </div></article>
+    </div>
+    <div class="online-preview-foot"><span>♡</span> تفاعل راقٍ… والتواصل بقبول الطرفين</div>
+  </div>
+  <div class="online-teaser-footer"><span>نبض الروح · قريباً على خطبة وزواج</span><span class="online-teaser-lock">✧ قيد التحضير</span></div>
+</section>
+
+<section id="categoryWorkspace" class="category-workspace" hidden>
+  <div class="workspace-top">
+    <button type="button" class="workspace-back" onclick="closeCategoryWorkspace()">‹ رجوع للرئيسية</button>
+    <div><span class="eyebrow purple">مساحة التصفح</span><h2 id="workspaceTitle">الطلبات</h2></div>
+    <span class="workspace-mark">💍</span>
+  </div>
+  <div id="categoryFeedHost"></div>
+</section>
+
+
+
+<section class="direct-marriage-contact" id="direct-marriage-contact">
+  <div class="direct-contact-icon">💌</div>
+  <div class="direct-contact-content">
+    <span class="direct-contact-label">تنويه خاص للفتيات</span>
+    <h2>حابة تقدمي طلب زواج بشكل مباشر؟</h2>
+    <p>
+      إذا كنتِ ترغبين بالتواصل مع صاحب الموقع مباشرة لتقديم طلب زواج بالحلال،
+      أو واجهتِ صعوبة في التسجيل أو استخدام الموقع، فيكِ تتواصلي معنا مباشرة عبر واتساب.
+    </p>
+    <a class="direct-contact-button"
+       href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D9%86%D8%A7%20%D9%81%D8%AA%D8%A7%D8%A9%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%B5%D8%A7%D8%AD%D8%A8%20%D9%85%D9%88%D9%82%D8%B9%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%A8%D8%B4%D9%83%D9%84%20%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%20%D9%84%D8%AA%D9%82%D8%AF%D9%8A%D9%85%20%D8%B7%D9%84%D8%A8%20%D8%B2%D9%88%D8%A7%D8%AC%20%D8%A8%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D9%84%D8%8C%20%D9%88%D8%A3%D9%88%D8%AF%20%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D8%B7%D8%B1%D9%8A%D9%82%D8%A9%20%D8%AA%D9%82%D8%AF%D9%8A%D9%85%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8."
+       target="_blank" rel="noopener">
+       <span>تواصلي مباشرة عبر واتساب</span>
+       <span class="direct-contact-whatsapp">✆</span>
+    </a>
+    <small>سيتم استقبال رسالتك والتواصل معك لمتابعة طلبك بكل خصوصية واحترام.</small>
+  </div>
+</section>
+
+<section class="vip-intro-strip" aria-label="عضوية VIP">
+  <div class="vip-intro-mark">✦</div>
+  <div class="vip-intro-copy">
+    <span>عضوية VIP</span>
+    <h2>مساحة أرقى للعروض المميزة</h2>
+    <p>تظهر البطاقات المعتمدة فقط، وتُعرض تفاصيلها وفق صلاحية العضوية.</p>
+    <span class="syrian-flag-wrap" aria-label="علم سوريا"><svg class="syrian-flag" viewBox="0 0 36 24" role="img" aria-hidden="true"><path fill="#16834a" d="M0 0h36v8H0z"/><path fill="#fff" d="M0 8h36v8H0z"/><path fill="#111" d="M0 16h36v8H0z"/><g fill="#d92732"><path d="m8 10 1.1 2.2 2.4.3-1.8 1.7.4 2.4L8 15.5l-2.1 1.1.4-2.4-1.8-1.7 2.4-.3z"/><path d="m18 10 1.1 2.2 2.4.3-1.8 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.8-1.7 2.4-.3z"/><path d="m28 10 1.1 2.2 2.4.3-1.8 1.7.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.8-1.7 2.4-.3z"/></g></svg></span>
+  </div>
+  <div class="vip-strip-actions"><button type="button" class="vip-packages-button" onclick="openModal('vipModal')">اكتشف الباقات ←</button><a class="vip-owner-whatsapp" href="https://wa.me/963932054064?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D9%83%20%D8%A8%D8%A8%D8%A7%D9%82%D8%A7%D8%AA%20VIP" target="_blank" rel="noopener">اشتراك VIP عبر واتساب</a></div>
+</section>
+
+
+
+<section class="section list-section" id="listSection">
+<div class="section-heading"><div><span class="eyebrow purple">تصفح</span><h2 id="sectionTitle">طلبات الزواج العادية</h2></div><span class="count" id="resultCount">0 طلب</span></div>
+
+
+
+<div class="cards" id="offerCards"></div>
+<p class="empty-message" id="emptyMessage">لا توجد طلبات منشورة حالياً في هذا القسم.</p>
+</section>
+
+<section class="section how"><span class="eyebrow purple">كيف تبدأ؟</span><h2>خطوات واضحة</h2>
+<div class="steps"><article><b>01</b><h3>أنشئ حسابك</h3><p>رقم هاتف وكلمة مرور وتحديد الجنس.</p></article><article><b>02</b><h3>تأكيد الإدارة</h3><p>تفعيل الحساب يدوياً بعد مراجعة الإدارة.</p></article><article><b>03</b><h3>أرسل طلبك</h3><p>تعبئة البيانات وإرسالها للمراجعة.</p></article></div>
+</section>
+<section class="trust-strip"><div>🔒 <b>خصوصية البيانات</b><small>عرض المعلومات وفق الصلاحيات</small></div><div>✓ <b>مراجعة إدارية</b><small>لا ينشر أي طلب تلقائياً</small></div><div>♡ <b>تواصل منظم</b><small>وفق موافقة الطرفين</small></div></section>
+</main>
+<section class="owner-contact-panel" aria-label="التواصل مع صاحب التطبيق">
+  <div class="owner-contact-heading">
+    <span class="owner-contact-kicker">نحن قريبون منك</span>
+    <h2>خطبة وزواج… بثقة وخصوصية</h2>
+    <p>عندك استفسار أو اقتراح أو واجهتك مشكلة؟ راسل صاحب التطبيق مباشرة، ويسعدنا نسمع منك.</p>
+  </div>
+  <div class="owner-trust-points">
+    <div><span>🔒</span><b>معلوماتك الخاصة</b><small>لا تظهر للأعضاء إلا وفق صلاحيات التطبيق</small></div>
+    <div><span>✓</span><b>مراجعة قبل النشر</b><small>طلبات الزواج تخضع لمراجعة الإدارة</small></div>
+    <div><span>♡</span><b>تواصل مباشر</b><small>نحن هنا للمساعدة والرد على استفساراتك</small></div>
+  </div>
+  <button class="owner-contact-button support-open-button" type="button" onclick="openSupportCenter()">
+    <span>تواصل مع الدعم الفني</span><span aria-hidden="true">✉</span>
+  </button>
+  <a class="support-secondary-whatsapp" href="https://wa.me/963932054064" target="_blank" rel="noopener">واتساب مباشر كخيار إضافي</a>
+</section>
+<div class="modal-backdrop" id="supportCenterModal"><form class="modal support-center-modal" id="supportCenterForm" onsubmit="submitSupportMessage(event)">
+  <button type="button" class="close" onclick="closeSupportCenter()" aria-label="إغلاق">×</button>
+  <div class="modal-symbol">✉</div><span class="support-kicker">نحن هنا لمساعدتك</span><h2>تواصل مع الدعم الفني</h2>
+  <p>أرسل استفسارك أو شكواك مباشرة إلى إدارة التطبيق. ستصل رسالتك إلى لوحة الإدارة.</p>
+  <label>اسمك<input name="sender_name" required minlength="2" maxlength="80" placeholder="الاسم أو الاسم المستعار"></label>
+  <label>وسيلة للتواصل معك<input name="contact" required minlength="3" maxlength="120" placeholder="رقم هاتف أو بريد إلكتروني"></label>
+  <label>موضوع الرسالة<select name="subject" required><option value="">اختر الموضوع</option><option>مشكلة في الحساب أو التسجيل</option><option>شكوى أو بلاغ</option><option>مشكلة في طلب زواج</option><option>مشكلة في الدردشة</option><option>اقتراح أو استفسار</option><option>موضوع آخر</option></select></label>
+  <label>تفاصيل الرسالة<textarea name="message" required minlength="10" maxlength="3000" rows="5" placeholder="اشرح لنا المشكلة أو طلبك بالتفصيل..."></textarea></label>
+  <div class="notice support-privacy-note">ستظهر الرسالة ووسيلة التواصل في لوحة الإدارة للمخولين فقط.</div>
+  <div id="supportCenterFeedback" class="notice" hidden role="status"></div>
+  <button type="submit" class="primary-btn full" id="supportCenterSubmit">إرسال إلى الدعم الفني</button>
+</form></div>
+
+<footer class="official-footer">
+  <b>خطبة وزواج</b>
+  <span>من تطوير 5EDMA</span>
+  <button type="button" class="footer-support-link" onclick="openSupportCenter()">الدعم الفني والشكاوى</button>
+  <a class="footer-facebook-link" href="https://www.facebook.com/share/1JjLorfi5q/" target="_blank" rel="noopener noreferrer" aria-label="تابع صفحتنا خطبة وزواج في سوريا على فيسبوك"><span aria-hidden="true">f</span> تابع صفحتنا على فيسبوك</a>
+  <small lang="en" dir="ltr">Made in Latakia</small>
+  <div id="siteClockFooter" class="site-clock site-clock-footer" aria-label="الوقت والتاريخ" hidden></div>
+</footer>
+
+<div class="modal-backdrop auth-backdrop" id="loginModal">
+<form class="modal auth-modal" id="marriageAuthForm" autocomplete="on">
+<button type="button" class="close" onclick="closeModal('loginModal')" aria-label="إغلاق">×</button>
+<div class="auth-topline"><span class="auth-mark">♡</span><span class="auth-brand-name">زواج بالحلال</span><small>By 5EDMA</small></div>
+<div class="auth-heading"><h2 id="authHeading">أهلاً بعودتك</h2><p id="authSubheading">سجّل دخولك إلى مساحتك الخاصة</p></div>
+<div class="auth-tabs" role="tablist" aria-label="نوع الحساب">
+<button type="button" id="authLoginTab" class="active" onclick="setAuthMode('login')" role="tab" aria-selected="true">دخول</button>
+<button type="button" id="authRegisterTab" onclick="setAuthMode('register')" role="tab" aria-selected="false">حساب جديد</button></div>
+<div class="auth-fields">
+<label for="phone">رقم الهاتف</label><div class="auth-phone-shell"><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" required placeholder="مثلاً 932123456" dir="ltr"></div>
+<small class="auth-field-hint">اختر بلدك أولاً، ثم اكتب الرقم بدون الصفر الأول</small>
+<label for="password">كلمة المرور</label><div class="auth-password-wrap"><input id="password" name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="••••••••"><button type="button" id="toggleAuthPassword" class="auth-password-toggle">إظهار</button></div>
+</div>
+<div class="auth-register-only" hidden><div class="auth-register-title">خلّينا نتعرّف عليك</div>
+<div class="gender-options auth-gender-options"><label class="gender-choice"><input type="radio" name="gender" value="male" required><span>رجل</span></label><label class="gender-choice"><input type="radio" name="gender" value="female" required><span>امرأة</span></label></div>
+<label class="auth-age-check"><input id="authAdultCheck" type="checkbox" required> أؤكد أن عمري 18 عاماً أو أكثر</label>
+<label class="auth-terms-check"><input id="authTermsCheck" type="checkbox" required> أوافق على سياسة الخصوصية وشروط الاستخدام</label>
+<button type="button" class="auth-terms-link" onclick="openModal('termsModal')">قراءة سياسة الخصوصية والشروط</button></div>
+<div class="auth-privacy-note"><span>✦</span><p>رقمك لا يظهر للأعضاء. لا نطلب رمز تحقق أو بريداً إلكترونياً.</p></div>
+<div id="marriageAuthMessage" class="notice auth-message" hidden></div>
+<button class="auth-submit" type="submit" id="authSubmitButton">دخول إلى حسابي</button>
+<div class="auth-footnote">خصوصيتك محفوظة <span>•</span> زواج بالحلال</div>
+</form></div>
+
+<div class="modal-backdrop" id="marriageProfileModal">
+  <form class="modal marriage-profile-modal" id="marriageProfileForm">
+    <button type="button" class="close" onclick="closeModal('marriageProfileModal')">×</button>
+    <div class="modal-symbol">✨</div>
+    <h2>إعدادات حسابي</h2>
+    <p>اختَر اسماً مستعاراً ورمزاً شخصياً يظهران على بطاقة طلبك.</p>
+    <label class="profile-field">
+      الاسم المستعار
+      <input name="nickname" type="text" minlength="2" maxlength="24"
+        required placeholder="اكتب الاسم الذي تحب أن يظهر">
+    </label>
+    <div class="profile-avatar-title">اختر الرمز الشخصي</div>
+    <div id="marriageAvatarChoices" class="marriage-avatar-grid"></div>
+    <div class="profile-completion-panel" style="margin:14px 0;padding:14px;border:1px solid rgba(198,160,76,.35);border-radius:16px;background:rgba(16,35,65,.045)">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>اكتمال ملفك الشخصي</b><strong id="profileCompletionPercent">0%</strong></div>
+      <div style="height:9px;background:rgba(100,110,130,.16);border-radius:20px;overflow:hidden;margin:9px 0"><div id="profileCompletionBar" style="height:100%;width:0%;background:linear-gradient(90deg,#b58b3b,#e5cb83);border-radius:20px;transition:width .35s"></div></div>
+      <small id="profileCompletionHint">أكمل معلوماتك لتحسين جودة التوافق.</small>
+    </div>
+    <div class="profile-extra-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label class="profile-field">العمر<input name="age" type="number" min="18" max="90" inputmode="numeric" placeholder="العمر"></label>
+      <label class="profile-field">المدينة<input name="city" maxlength="80" placeholder="مدينتك"></label>
+      <label class="profile-field">الحالة الاجتماعية<select name="marital_status"><option value="">لم أحدد</option><option value="single">أعزب / عزباء</option><option value="divorced">مطلق / مطلقة</option><option value="widowed">أرمل / أرملة</option><option value="married" data-male-only>متزوج</option></select></label>
+      <label class="profile-field">المستوى التعليمي<select name="education_level"><option value="">لم أحدد</option><option value="ابتدائي">ابتدائي</option><option value="إعدادي">إعدادي</option><option value="ثانوي">ثانوي</option><option value="جامعي">جامعي</option></select></label>
+      <label class="profile-field">الاختصاص التعليمي<input name="education_specialty" maxlength="120" placeholder="الاختصاص إن وجد"></label>
+      <label class="profile-field">الطول (سم)<input name="height_cm" type="number" min="100" max="250" step="0.1" placeholder="مثلاً 175"></label>
+      <label class="profile-field">دقة الطول<select name="height_accuracy"><option value="">لم أحدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label>
+      <label class="profile-field">الوزن (كغ)<input name="weight_kg" type="number" min="25" max="350" step="0.1" placeholder="مثلاً 70"></label>
+      <label class="profile-field">دقة الوزن<select name="weight_accuracy"><option value="">لم أحدد</option><option value="exact">دقيق</option><option value="approximate">تقريبي</option></select></label>
+      <label class="profile-field">هل ترغب بالأطفال؟<select name="wants_children"><option value="">لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="depends">حسب الظروف</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select></label>
+      <label class="profile-field">هل لديك أطفال؟<select name="has_children"><option value="">لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select></label>
+      <label class="profile-field">التدخين<select name="smoking_status"><option value="">لم أحدد</option><option value="smoker">مدخن</option><option value="non_smoker">غير مدخن</option><option value="prefer_not_to_say">أفضل عدم الإفصاح</option></select></label>
+      <label class="profile-field">الدين / المذهب<input name="religion" maxlength="80" placeholder="اختياري"></label>
+      <label class="profile-field">المستوى المادي<input name="financial_level" maxlength="80" placeholder="اختياري"></label>
+      <label class="profile-field" style="grid-column:1/-1">الهوايات (حتى 5)<input name="hobbies_text" maxlength="250" placeholder="مثلاً: القراءة، السفر، الرياضة"></label>
+      <label class="profile-field">بلد الإقامة<input name="residence_country" maxlength="80" placeholder="مثلاً: سوريا"></label>
+      <label class="profile-field">مدينة الإقامة<input name="residence_city" maxlength="80" placeholder="المدينة الحالية"></label>
+      <label class="profile-field">مكان الأصل / المنشأ<input name="origin_city" maxlength="100" placeholder="المدينة أو البلد الأصلي"></label>
+      <label class="profile-field">المهنة الحالية<input name="occupation" maxlength="100" placeholder="المهنة أو مجال العمل"></label>
+      <div style="grid-column:1/-1;border:1px solid rgba(198,160,76,.3);border-radius:13px;padding:11px;background:#fffdf8">
+        <b style="display:block;margin-bottom:8px">تفضيلات الشريك المناسب</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label class="profile-field">العمر من<input name="preferred_age_min" type="number" min="18" max="90" placeholder="من"></label>
+          <label class="profile-field">العمر إلى<input name="preferred_age_max" type="number" min="18" max="90" placeholder="إلى"></label>
+          <label class="profile-field" style="grid-column:1/-1">الدين / المذهب المفضل<input name="preferred_religion" maxlength="80" placeholder="اختياري"></label>
+          <label class="profile-field" style="grid-column:1/-1">هوايات الشريك المفضلة<input name="preferred_hobbies_text" maxlength="250" placeholder="مثلاً: القراءة، الرياضة"></label>
+          <div style="grid-column:1/-1">
+            <small style="display:block;margin-bottom:6px">الحالات الاجتماعية التي تقبلها</small>
+            <div style="display:flex;flex-wrap:wrap;gap:9px;font-size:11px">
+              <label><input type="checkbox" name="preferred_partner_statuses" value="any"> <span>الكل</span></label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="single"> <span>أعزب</span></label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="divorced"> <span>مطلق</span></label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="widowed"> <span>أرمل</span></label>
+              <label><input type="checkbox" name="preferred_partner_statuses" value="married"> <span>متزوج</span></label>
+            </div>
+          </div>
+          <label class="profile-field" id="profilePolygamyField" style="grid-column:1/-1;display:flex;align-items:center;gap:8px">
+            <input type="checkbox" name="accepts_polygamy"> أقبل الزواج من رجل متزوج (التعدد)
+          </label>
+        </div>
+      </div>
+      <label class="profile-field" style="grid-column:1/-1">المدخول السنوي التقريبي
+        <select name="annual_income_range">
+          <option value="">لم أحدد</option><option value="prefer_not">أفضل عدم الإفصاح</option>
+          <option value="under_5000">أقل من 5,000</option><option value="5000_15000">5,000 – 15,000</option>
+          <option value="15000_30000">15,000 – 30,000</option><option value="30000_60000">30,000 – 60,000</option>
+          <option value="60000_plus">أكثر من 60,000</option>
+        </select>
+        <select name="annual_income_currency" aria-label="عملة المدخول"><option value="USD">دولار أمريكي</option><option value="SYP">ليرة سورية</option><option value="EUR">يورو</option><option value="TRY">ليرة تركية</option><option value="SAR">ريال سعودي</option><option value="AED">درهم إماراتي</option><option value="other">عملة أخرى</option></select>
+        <small>المدخول تقريبي، ولا نطلب منك رقماً دقيقاً.</small>
+      </label>
+      <label class="profile-field" style="grid-column:1/-1">نبذة تعريفية<textarea name="profile_bio" maxlength="700" rows="3" placeholder="اكتب نبذة مختصرة عن نفسك..."></textarea></label>
+      <label style="grid-column:1/-1;display:flex;align-items:center;gap:9px;font-size:13px"><input type="checkbox" name="share_income"> أسمح بإظهار نطاق مدخولي عند عرض ملفي بطلب تعارف</label>
+    </div>
+    <div id="marriageProfileMessage" class="notice">
+      هذا الاسم المستعار سيظهر على بطاقتك عند نشر طلبك. يمكنك تغييره مرة كل 15 يوماً فقط. للتغيير قبل انتهاء المدة، تواصل مع الإدارة.
+    </div>
+    <button class="primary-btn full" type="submit">حفظ التعديلات</button>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="requestModal"><form class="modal wide-modal" id="marriageRequestForm" onsubmit="submitMarriageRequest(event)">
+<button type="button" class="close" onclick="closeModal('requestModal')">×</button><div class="modal-symbol" aria-hidden="true"></div><h2>إرسال طلب زواج للإدارة</h2><p>طلبك لا يُنشر تلقائياً؛ الإدارة تراجعه وتتواصل معك.</p>
+<div class="request-publish-identity"><b>اسم النشر:</b> <strong id="requestPublishNickname">الاسم المستعار من إعدادات حسابي</strong><small>سيظهر هذا الاسم على بطاقة طلبك. تغييره مسموح مرة كل 15 يوماً فقط؛ وللتغيير قبل انتهاء المدة راجع الإدارة.</small></div><div class="form-grid">
+<label>الجنس<select name="gender" required><option value="">اختر الجنس</option><option>رجل</option><option>امرأة</option></select></label>
+<label>الحالة الاجتماعية<select name="marital_status" required><option value="">اختر حالتك الاجتماعية</option></select></label>
+<div class="full-field preference-field"><b class="preference-heading">الحالة الاجتماعية التي تناسبك في الشريك</b><div id="partnerStatusChoices" class="preference-chips"></div><small>يمكنك اختيار أكثر من حالة، أو اختيار «لا يهمني».</small></div>
+<div class="full-field" id="requestPolygamyField" hidden><label>هل تقبلين الزواج برجل متزوج (زوجة ثانية)؟<select name="accepts_polygamy" id="requestPolygamy"><option value="">اختاري نعم أو لا</option><option value="true">نعم، أقبل</option><option value="false">لا أقبل</option></select></label></div>
+<label>المستوى الدراسي<select name="education_level" id="requestEducation"><option value="">اختياري — لم أحدد</option><option value="primary">ابتدائي</option><option value="preparatory">إعدادي</option><option value="secondary">ثانوي</option><option value="university">جامعي</option></select></label><label id="educationSpecialtyField" hidden>الاختصاص الجامعي (اختياري)<input name="education_specialty" maxlength="100" placeholder="مثلاً: هندسة معلوماتية"></label><label>العمر<input name="age" type="number" min="18" max="90" required></label><label>الوزن (كغ) — اختياري<input name="weight_kg" type="number" min="25" max="350" step="0.1" placeholder="مثلاً 72"></label><label>دقة الوزن<select name="weight_accuracy"><option value="">اختر عند إدخال الوزن</option><option value="exact">دقيق — هذا هو وزني بالضبط</option><option value="approximate">تقريبي — حوالي هذا الوزن</option></select></label><label>الطول (سم) — اختياري<input name="height_cm" type="number" min="100" max="250" step="0.1" placeholder="مثلاً 175"></label><label>دقة الطول<select name="height_accuracy"><option value="">اختر عند إدخال الطول</option><option value="exact">دقيق — هذا هو طولي بالضبط</option><option value="approximate">تقريبي — حوالي هذا الطول</option></select></label>
+<label>هل ترغب بإنجاب أطفال مستقبلاً؟<select name="wants_children"><option value="">اختياري — لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="depends">حسب الظروف</option><option value="prefer_not_to_say">أفضل عدم الإجابة</option></select></label>
+<label>هل لديك أطفال من زواج سابق؟<select name="has_children"><option value="">اختياري — لم أحدد</option><option value="yes">نعم</option><option value="no">لا</option><option value="prefer_not_to_say">أفضل عدم الإجابة</option></select></label>
+<label>حالة التدخين<select name="smoking_status"><option value="">اختياري — لم أحدد</option><option value="smoker">مدخن</option><option value="non_smoker">غير مدخن</option><option value="prefer_not_to_say">أفضل عدم الإجابة</option></select></label>
+<label>المهنة<input name="job" required placeholder="المهنة"></label>
+<label>المدينة / المنطقة<input name="city" required placeholder="مثلاً: دمشق"></label>
+<label>الطائفة<select name="religion"><option>أفضل عدم الإجابة</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>الطائفة المطلوبة<select name="preferred_religion"><option>جميع الطوائف</option><option>سني</option><option>علوي</option><option>درزي</option><option>مسيحي</option><option>شيعي</option><option>أخرى</option></select></label>
+<label>العمر المطلوب من / إلى<div class="age-range"><input name="age_from" type="number" min="18" placeholder="من"><input name="age_to" type="number" min="18" placeholder="إلى"></div></label>
+<div class="full-field hobby-field"><b>هواياتي واهتماماتي (اختياري · حتى 5)</b><button type="button" onclick="toggleHobbyPicker('requestHobbies')">اختيار الهوايات ＋</button><div id="requestHobbies" class="hobby-chip-grid" hidden></div><small id="requestHobbiesCount">لم يتم اختيار أي هاشتاغ</small></div><div class="full-field hobby-field"><b>هوايات أحب وجودها عند الشريك (اختياري · حتى 5)</b><button type="button" onclick="toggleHobbyPicker('requestPreferredHobbies')">اختيار الهوايات ＋</button><div id="requestPreferredHobbies" class="hobby-chip-grid" hidden></div><small id="requestPreferredHobbiesCount">لم يتم اختيار أي هاشتاغ</small></div><div class="full-field request-photo-field"><label>صورة شخصية للبطاقة (اختياري)<input type="file" id="requestPhoto" name="request_photo" accept="image/jpeg,image/png,image/webp"></label><small>ستظهر الصورة على واجهة البطاقة، ويمكنك تركها فارغة. الحد الأقصى 5 ميغابايت.</small><div id="requestPhotoPreview" hidden></div><input type="hidden" name="request_photo_url" id="requestPhotoUrl"></div><label class="full-field">نبذة عن صاحب الطلب<textarea name="about" rows="3" required placeholder="نبذة عنك دون اسم كامل أو رقم هاتف..."></textarea></label>
+<label class="full-field">مواصفات الشريك المطلوب<textarea name="partner" rows="3" required placeholder="الصفات التي تبحث عنها..."></textarea></label>
+<label>طريقة التواصل<select name="contact" id="requestContactMethod" onchange="updateContactFields()"><option value="direct" selected>الاتصال المباشر</option><option value="guardian">التواصل مع ولي الأمر</option><option value="admin">عن طريق إدارة التطبيق</option></select></label>
+<div class="full-field" id="privateContactField"><label>رقم موبايلك<input name="private_contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" minlength="7" maxlength="30" placeholder="09XXXXXXXX"><small>رقمك سري، ما بيشوفه إلا مدير التطبيق، وهو بيتواصل معك.</small></label></div>
+<div class="full-field" id="publicContactField" hidden><label id="publicContactLabel">رقم هاتفك<input name="contact_phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" minlength="7" maxlength="30" placeholder="09XXXXXXXX"><small id="publicContactHint" hidden>هذا الرقم رح يظهر ضمن بطاقة طلب الزواج.</small></label></div>
+<div class="notice form-notice">يُحفظ طلبك داخل التطبيق أولاً، ثم تراجعه الإدارة وتتواصل معك بشأن النشر والرسوم عند الحاجة.</div>
+</div>
+<label id="requestTypeLabel">نوع الطلب<select name="request_type" required><option value="عادي">طلب عادي</option><option value="VIP">طلب VIP</option></select></label><div id="requestTypeHint" class="notice request-type-hint" hidden></div>
+<div class="notice">سيُحفظ الطلب بسرية في حسابك، ولن يظهر للأعضاء قبل مراجعة الإدارة والموافقة عليه.</div>
+<div id="marriageRequestMessage" class="notice" hidden></div><button class="primary-btn full" type="submit">حفظ الطلب وإرساله للمراجعة</button></form></div>
+
+<div class="modal-backdrop" id="vipModal"><div class="modal"><button class="close" onclick="closeModal('vipModal')">×</button><div class="modal-symbol">♛</div><h2>عروض VIP</h2><p id="vipText">مشاهدة العروض تتطلب حساباً مناسباً واشتراكاً فعالاً.</p><div class="notice">بعد طلب الاشتراك، تتواصل معك الإدارة لترتيب الدفع وتفعيل الباقة. الأسعار والمدد تحددها الإدارة.</div><button class="primary-btn full" onclick="closeModal('vipModal')">حسناً</button></div></div>
+<div class="modal-backdrop" id="marriageRequestsModal">
+  <div class="modal wide-modal">
+    <button type="button" class="close" onclick="closeModal('marriageRequestsModal')">×</button>
+    <div class="modal-symbol">📋</div>
+    <h2>طلباتي</h2>
+    <p>تابع حالة طلبات الزواج التي أرسلتها إلى الإدارة.</p>
+    <div id="marriageMyRequestsList" class="my-requests-list">جارٍ تحميل طلباتك...</div>
+    <button type="button" class="primary-btn full" onclick="closeModal('marriageRequestsModal')">إغلاق</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="termsModal">
+  <div class="modal terms-modal">
+    <button type="button" class="close" onclick="closeModal('termsModal')" aria-label="إغلاق">×</button>
+    <div class="modal-symbol">🔒</div>
+    <h2>سياسة الخصوصية وشروط الاستخدام</h2>
+    <div class="terms-content">
+      <h3>أولاً: سياسة الخصوصية</h3>
+      <p><b>المعلومات:</b> نجمع المعلومات التي تدخلها عند إنشاء الحساب أو استخدام الخدمات، مثل رقم الهاتف والجنس وبيانات طلب الزواج والصور والنبذة التي تختار إضافتها.</p>
+      <p><b>استخدام المعلومات:</b> تُستخدم المعلومات لتشغيل الحساب ومراجعة العضويات والطلبات وتوفير التواصل والمحادثات داخل التطبيق.</p>
+      <p><b>الخصوصية:</b> رقم الهاتف المستخدم لتسجيل الدخول ليس معروضاً تلقائياً للأعضاء. أما أرقام التواصل التي يضيفها المستخدم إلى طلبه فتُعرض أو تُشارك وفق خيار التواصل الموضح عند تقديم الطلب.</p>
+      <p><b>وصول الإدارة:</b> قد تتمكن الإدارة المخولة من الاطلاع على المعلومات اللازمة لمراجعة الطلبات ومعالجة البلاغات وحماية الخدمة.</p>
+      <p><b>الحماية والاحتفاظ:</b> نستخدم ضوابط تقنية وصلاحيات وصول لحماية البيانات، ونحتفظ بها ما دامت لازمة لتشغيل الخدمة أو للمتطلبات الأمنية والقانونية. لا يمكن ضمان الحماية المطلقة لأي خدمة عبر الإنترنت.</p>
+      <p><b>الحذف:</b> يمكنك التواصل مع الإدارة لطلب حذف الحساب والبيانات المرتبطة به، مع مراعاة أي معلومات يلزم الاحتفاظ بها لأسباب أمنية أو قانونية.</p>
+      <h3>ثانياً: شروط الاستخدام</h3>
+      <p><b>العمر:</b> استخدام التطبيق وإنشاء الحساب متاحان لمن أتم 18 عاماً. يجب تأكيد ذلك بصدق عند التسجيل.</p>
+      <p><b>صحة البيانات:</b> يلتزم المستخدم بتقديم معلومات صحيحة، واستخدام رقم هاتف يحق له استخدامه، وعدم انتحال شخصية الغير.</p>
+      <p><b>حساب واحد:</b> يخصص رقم الهاتف لحساب واحد، ويُمنع التحايل على قيود التسجيل أو إنشاء حسابات مكررة.</p>
+      <p><b>السلوك المحترم:</b> يمنع التهديد أو التحرش أو الابتزاز أو الإساءة أو نشر صور ومعلومات الآخرين دون إذنهم.</p>
+      <p><b>الغرض من الخدمة:</b> التطبيق مخصص للتعارف الجاد بقصد الزواج، ويمنع استخدامه للخداع أو الاحتيال أو نشر محتوى مخالف للقانون.</p>
+      <p><b>المراجعة والإيقاف:</b> تخضع العضويات والطلبات للمراجعة، ويحق للإدارة إخفاء المحتوى المخالف أو تعليق الحساب أو إيقافه عند إساءة الاستخدام.</p>
+      <p><b>التواصل والمسؤولية:</b> يتحمل المستخدم مسؤولية المعلومات التي يقدمها وقرارات التواصل التي يتخذها. لا يضمن التطبيق صحة كل ما يقدمه الأعضاء أو نجاح أي علاقة.</p>
+      <p><b>التحديثات:</b> قد تُحدّث هذه السياسة والشروط عند الحاجة، وتُطلب موافقة المستخدم مجدداً إذا كان التغيير جوهرياً.</p>
+      <p class="terms-version">نسخة الشروط: 2026-12-15-v1</p>
+    </div>
+    <button type="button" class="primary-btn full" onclick="closeModal('termsModal')">إغلاق</button>
+  </div>
+</div>
+
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script async src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+<script src="js/home-banners.js?v=20261209-3"></script>
+<script src="js/app.js?v=20261216-10"></script>
+<script src="js/support-center.js?v=20261215-2"></script>
+<script src="js/card-preview.js?v=20261216-1"></script>
+<script src="js/account-center.js?v=20261216-6"></script>
+<script src="js/private-chat.js?v=20261216-3"></script>
+<script src="js/site-clock.js?v=20261216-1"></script>
+<script src="js/update-announcements.js?v=20261216-1"></script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261224-1").catch(error=>console.warn("PWA:",error)));</script>
+
+</body></html>
