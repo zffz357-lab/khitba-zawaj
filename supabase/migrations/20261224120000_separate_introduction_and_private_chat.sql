@@ -51,7 +51,7 @@ end; $$;
 
 create or replace function public.marriage_my_private_chat_requests()
 returns table(contact_request_id uuid,is_incoming boolean,status text,other_label text,other_avatar text,created_at timestamptz,updated_at timestamptz)
-language plpgsql security definer set search_path=pg_catalog,public,auth,pg_temp as $
+language plpgsql security definer set search_path=pg_catalog,public,auth,pg_temp as $$
 begin
  if auth.uid() is null then raise exception 'يجب تسجيل الدخول'; end if;
  if not exists(select 1 from public.marriage_members m where m.user_id=auth.uid() and m.status='approved') then raise exception 'العضوية غير مفعّلة'; end if;
@@ -144,7 +144,7 @@ begin
 end; $$;
 
 create or replace function public.marriage_my_contact_unread_count()
-returns integer language sql stable security definer set search_path=pg_catalog,public,auth,pg_temp as $
+returns integer language sql stable security definer set search_path=pg_catalog,public,auth,pg_temp as $$
  select (
    select count(*)::integer from public.marriage_contact_requests c
    where c.recipient_id=auth.uid() and c.status='pending' and c.read_at is null
@@ -154,7 +154,7 @@ returns integer language sql stable security definer set search_path=pg_catalog,
  )
  where auth.uid() is not null
  and exists(select 1 from public.marriage_members m where m.user_id=auth.uid() and m.status='approved');
-$;
+$$;
 revoke all on function public.marriage_my_contact_unread_count() from public,anon;
 grant execute on function public.marriage_my_contact_unread_count() to authenticated;
 
