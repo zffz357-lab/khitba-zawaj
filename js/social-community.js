@@ -211,8 +211,8 @@ async function publish(){
    const {error}=await marriageDB.storage.from('marriage-social-media').upload(path,upload,{contentType:upload.type,upsert:false});if(error)throw error
   }
   const {error}=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});if(error){if(path)await marriageDB.storage.from('marriage-social-media').remove([path]);throw error}
-  $('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك بنجاح.');await loadCommunity();
- }catch(e){toast(e.message||'تعذر النشر.')}finally{busy=false;btn.disabled=!(trialActive||isVip);btn.textContent='نشر ✦'}
+  $('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك بنجاح.');busy=false;await loadCommunity();
+ }catch(e){toast(e.message||'تعذر النشر.')}finally{busy=false;btn.textContent='نشر ✦';refreshPostLimit()}
 }
 function openStory(index){
  const all=[];const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});groups.forEach(a=>all.push(...a));const s=all[index];if(!s)return;const a=author(s.author_id),src=mediaUrls[s.media_path],modal=document.createElement('div');modal.className='sc-story-viewer';if(s.author_id!==marriageUser.id)marriageDB.rpc('marriage_social_record_story_view',{p_story_id:s.id}).catch(()=>{});
