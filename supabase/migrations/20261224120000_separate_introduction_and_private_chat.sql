@@ -4,11 +4,17 @@ create table if not exists public.marriage_private_chat_requests (
  requester_id uuid not null references public.marriage_members(user_id) on delete cascade,
  recipient_id uuid not null references public.marriage_members(user_id) on delete cascade,
  status text not null default 'pending' check(status in ('pending','accepted','declined')),
- created_at timestamptz not null default now(),updated_at timestamptz not null default now(),responded_at timestamptz,
+ created_at timestamptz not null default now(),updated_at timestamptz not null default now(),responded_at timestamptz,read_at timestamptz,
  constraint marriage_private_chat_requests_distinct_members check(requester_id<>recipient_id)
 );
 create index if not exists marriage_private_chat_requests_recipient_status_idx on public.marriage_private_chat_requests(recipient_id,status,created_at desc);
 create index if not exists marriage_private_chat_requests_requester_status_idx on public.marriage_private_chat_requests(requester_id,status,created_at desc);
+-- Preserve only conversations that were already actively used before the new consent step.
+insert into public.marriage_private_chat_requests(contact_request_id,requester_id,recipient_id,status,created_at,updated_at,responded_at,read_at)
+select c.id,c.sender_id,c.recipient_id,'accepted',c.created_at,coalesce(c.updated_at,c.created_at),coalesce(c.updated_at,c.created_at),now()
+from public.marriage_contact_requests c
+where c.status='accepted' and exists(select 1 from public.marriage_chat_messages msg where msg.contact_request_id=c.id)
+on conflict(contact_request_id) do nothing;
 alter table public.marriage_private_chat_requests enable row level security;
 revoke all on public.marriage_private_chat_requests from public,anon,authenticated;
 grant select on public.marriage_private_chat_requests to authenticated;
@@ -45,10 +51,11 @@ end; $$;
 
 create or replace function public.marriage_my_private_chat_requests()
 returns table(contact_request_id uuid,is_incoming boolean,status text,other_label text,other_avatar text,created_at timestamptz,updated_at timestamptz)
-language plpgsql stable security definer set search_path=pg_catalog,public,auth,pg_temp as $$
+language plpgsql security definer set search_path=pg_catalog,public,auth,pg_temp as $
 begin
  if auth.uid() is null then raise exception 'يجب تسجيل الدخول'; end if;
  if not exists(select 1 from public.marriage_members m where m.user_id=auth.uid() and m.status='approved') then raise exception 'العضوية غير مفعّلة'; end if;
+ update public.marriage_private_chat_requests cr set read_at=now() where cr.recipient_id=auth.uid() and cr.status='pending' and cr.read_at is null;
  return query select cr.contact_request_id,cr.recipient_id=auth.uid(),cr.status,coalesce(mp.nickname,'عضو مسجل'),coalesce(mp.avatar,'👤'),cr.created_at,cr.updated_at
  from public.marriage_private_chat_requests cr
  left join public.marriage_member_profiles mp on mp.user_id=case when cr.requester_id=auth.uid() then cr.recipient_id else cr.requester_id end
@@ -135,6 +142,21 @@ begin
  from public.marriage_chat_messages m left join public.marriage_member_profiles p on p.user_id=m.sender_id
  where m.contact_request_id=p_contact_request_id order by m.created_at;
 end; $$;
+
+create or replace function public.marriage_my_contact_unread_count()
+returns integer language sql stable security definer set search_path=pg_catalog,public,auth,pg_temp as $
+ select (
+   select count(*) from public.marriage_contact_requests c
+   where c.recipient_id=auth.uid() and c.status='pending' and c.read_at is null
+ ) + (
+   select count(*) from public.marriage_private_chat_requests cr
+   where cr.recipient_id=auth.uid() and cr.status='pending' and cr.read_at is null
+ )
+ where auth.uid() is not null
+ and exists(select 1 from public.marriage_members m where m.user_id=auth.uid() and m.status='approved');
+$;
+revoke all on function public.marriage_my_contact_unread_count() from public,anon;
+grant execute on function public.marriage_my_contact_unread_count() to authenticated;
 
 revoke all on function public.marriage_request_private_chat(uuid) from public,anon; grant execute on function public.marriage_request_private_chat(uuid) to authenticated;
 revoke all on function public.marriage_respond_private_chat_request(uuid,text) from public,anon; grant execute on function public.marriage_respond_private_chat_request(uuid,text) to authenticated;
