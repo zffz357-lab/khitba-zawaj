@@ -25,6 +25,7 @@ function shell(){
 async function waitForApp(){let t=Date.now();while(Date.now()-t<18000){if(typeof marriageDB!=='undefined'&&marriageDB)return true;await new Promise(r=>setTimeout(r,150))}return false}
 let activeUserId=null,authWatcherReady=false,socialChannel=null;
 async function activateForCurrentUser(){
+ if(marriageUser&&!marriageMember){const waitStart=Date.now();while(!marriageMember&&Date.now()-waitStart<5000)await new Promise(r=>setTimeout(r,150))}
  if(!marriageUser||!marriageMember||marriageMember.status!=='approved'){
   activeUserId=null;if(heartbeat){clearInterval(heartbeat);heartbeat=null}
   if(socialChannel){try{marriageDB.removeChannel(socialChannel)}catch(e){}socialChannel=null}
