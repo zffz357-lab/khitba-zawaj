@@ -231,6 +231,7 @@
       .subscribe();
     chatRequestChannel=marriageDB.channel('private-chat-requests-'+marriageUser.id)
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_private_chat_requests',filter:'recipient_id=eq.'+marriageUser.id},()=>{
+        refreshUnreadBadge();
         showContactToast('وصلك طلب بدء محادثة خاصة بعد قبول التعارف.','مراجعة الطلب',()=>openContactCenter());
         if($('marriageContactCenterModal')?.classList.contains('show'))openContactCenter();
       })
