@@ -39,6 +39,8 @@ jobs:
 
           test "$(tr -d '\r\n' < CNAME)" = "5etba-w-zawaj.devs.li"
           check "/"
+          grep -q 'id="scOpenCommunity"' /tmp/pages-check.out
+          grep -q 'مجتمع خطبة وزواج' /tmp/pages-check.out
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
