@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>new Date(v).toLocaleString('ar-SY',{dateStyle:'medium',timeStyle:'short'});
-let settings=null,isVip=false,trialActive=false,socialTestMode=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0,stagedMedia=null,uploadingMedia=false,mediaUploadXhr=null;
+let settings=null,isVip=false,trialActive=false,socialTestMode=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0,stagedMedia=null,uploadingMedia=false,mediaUploadXhr=null,mediaSelectionToken=0;
 function shell(){
  const launch=$('online-teaser');if(!launch||$('socialCommunity'))return;
  launch.classList.add('social-community-launch');
@@ -188,7 +188,7 @@ function inferVideoMime(file){
  return '';
 }
 async function previewMedia(){
- const input=$('scMedia'),file=input.files?.[0],box=$('scMediaPreview');
+ const selection=++mediaSelectionToken,input=$('scMedia'),file=input.files?.[0],box=$('scMediaPreview');
  if(mediaUploadXhr){try{mediaUploadXhr.abort()}catch(e){}mediaUploadXhr=null}
  if(stagedMedia?.path)marriageDB.storage.from('marriage-social-media').remove([stagedMedia.path]).catch(()=>{});
  stagedMedia=null;uploadingMedia=false;
@@ -200,18 +200,18 @@ async function previewMedia(){
  if(isImage)box.innerHTML='<img class="sc-media-preview-image" src="'+previewUrl+'" alt="معاينة الصورة"><div class="sc-upload-status"><span>الصورة المحددة</span><button type="button" id="scRemoveMedia">إزالة</button></div>';
  else box.innerHTML='<video class="sc-media-preview-video" src="'+previewUrl+'" controls playsinline preload="metadata"></video><div class="sc-upload-status"><span>معاينة الفيديو</span><button type="button" id="scRemoveMedia">إزالة</button></div>';
  box.insertAdjacentHTML('beforeend','<div class="sc-upload-progress"><div class="sc-upload-progress-track"><i id="scUploadProgressBar"></i></div><small id="scUploadProgressText">جارٍ تجهيز الملف…</small></div>');
- $('scRemoveMedia').onclick=()=>{if(mediaUploadXhr)mediaUploadXhr.abort();if(stagedMedia?.path)marriageDB.storage.from('marriage-social-media').remove([stagedMedia.path]).catch(()=>{});stagedMedia=null;uploadingMedia=false;input.value='';box.hidden=true;box.innerHTML='';refreshPublishButton()};
+ $('scRemoveMedia').onclick=()=>{mediaSelectionToken++;if(mediaUploadXhr)mediaUploadXhr.abort();if(stagedMedia?.path)marriageDB.storage.from('marriage-social-media').remove([stagedMedia.path]).catch(()=>{});stagedMedia=null;uploadingMedia=false;input.value='';box.hidden=true;box.innerHTML='';refreshPublishButton()};
  if(videoMime){const v=box.querySelector('video');try{await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('تعذر قراءة معلومات الفيديو. جرّب MP4 بصيغة H.264.')),8000);v.onloadedmetadata=()=>{clearTimeout(timer);resolve()};v.onerror=()=>{clearTimeout(timer);reject(new Error('تعذر تشغيل معاينة الفيديو. جرّب تحويله إلى MP4.'))}});if(v.duration>Number(settings?.max_video_seconds||30)||v.videoWidth>1280||v.videoHeight>720)throw new Error('الفيديو يجب ألا يتجاوز 30 ثانية ودقة 720p.')}catch(e){URL.revokeObjectURL(previewUrl);input.value='';box.hidden=true;box.innerHTML='';toast(e.message);refreshPublishButton();return}}
  refreshPublishButton();
  try{
-  let upload=file;if(isImage)upload=await compressImage(file);
+  let upload=file;if(isImage)upload=await compressImage(file);if(selection!==mediaSelectionToken)return;
   if(upload.size>Number(settings?.max_media_bytes||15728640))throw new Error('حجم الملف بعد ضغط الصورة أكبر من الحد المسموح.');
   const mime=videoMime||upload.type||'image/webp',kind=videoMime?'video':'image';
   const ext=kind==='video'?(mime==='video/webm'?'webm':mime==='video/quicktime'?'mov':mime==='video/3gpp'?'3gp':mime==='video/3gpp2'?'3g2':mime==='video/x-m4v'?'m4v':'mp4'):'webp';
   const path=marriageUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
   uploadingMedia=true;refreshPublishButton();await uploadMediaWithProgress(path,upload,mime);
   stagedMedia={path,type:kind,name:file.name};const status=$('scUploadProgressText');if(status)status.textContent='الوسائط جاهزة ضمن هذا المنشور';const bar=$('scUploadProgressBar');if(bar)bar.style.width='100%';refreshPublishButton();
- }catch(e){stagedMedia=null;uploadingMedia=false;input.value='';const message=explainUploadError(e);const status=$('scUploadProgressText');if(status)status.textContent=message;toast(message);refreshPublishButton()}
+ }catch(e){if(selection!==mediaSelectionToken)return;stagedMedia=null;uploadingMedia=false;input.value='';const message=explainUploadError(e);const status=$('scUploadProgressText');if(status)status.textContent=message;toast(message);refreshPublishButton()}
 }
 function refreshPublishButton(){const btn=$('scPublish');if(!btn)return;const allowed=featureOpen('publish_text')||featureOpen('publish_media')||($('scAsStory')?.checked&&featureOpen('stories'));btn.disabled=busy||uploadingMedia||!allowed;btn.textContent=uploadingMedia?'جارٍ رفع الوسائط…':'نشر ✦'}
 function explainUploadError(e){const msg=String(e?.message||e||'');if(/row-level security|violates.*policy|Unauthorized|403/i.test(msg))return 'تعذر رفع الملف بسبب صلاحيات التخزين. سجّل الخروج ثم الدخول، وإذا تكررت المشكلة أرسل صورة الخطأ للإدارة.';if(/Failed to fetch|NetworkError|timeout|timed out/i.test(msg))return 'انقطع الاتصال أثناء رفع الملف. تأكد من الإنترنت ثم اختر الملف مجدداً.';if(/Payload too large|413|maximum allowed size/i.test(msg))return 'حجم الملف أكبر من الحد المسموح به.';if(/Duplicate|already exists|409/i.test(msg))return 'تعذر حفظ الملف بسبب تعارض في اسمه. أعد اختيار الملف.';return msg||'تعذر رفع الملف. حاول مرة أخرى.'}
