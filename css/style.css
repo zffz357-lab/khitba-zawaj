@@ -2973,3 +2973,17 @@ body.sc-community-open{overflow:hidden!important}
  #socialCommunity .sc-heading h2{font-size:22px}
  #socialCommunity .sc-post-body{font-size:14px;line-height:1.9}
 }
+
+
+/* Instagram-style media staging and upload progress */
+#socialCommunity .sc-media-preview{display:block;padding:12px;background:#fff;border:1px solid #dce6f2;border-radius:16px}
+#socialCommunity .sc-media-preview[hidden]{display:none!important}
+#socialCommunity .sc-media-preview-image,
+#socialCommunity .sc-media-preview-video{display:block;width:100%;max-height:420px;object-fit:contain;background:#101827;border-radius:12px}
+#socialCommunity .sc-upload-status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 2px 4px;color:#294b70;font-size:12px;font-weight:700}
+#socialCommunity .sc-upload-status button{border:1px solid #e0b8c1;border-radius:9px;padding:5px 11px;background:#fff3f5;color:#a3344e;font:inherit;font-size:11px}
+#socialCommunity .sc-upload-progress{margin-top:9px}
+#socialCommunity .sc-upload-progress-track{height:8px;overflow:hidden;border-radius:99px;background:#e5edf7}
+#socialCommunity .sc-upload-progress-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#2184df,#37c5dd);transition:width .15s ease}
+#socialCommunity .sc-upload-progress small{display:block;margin-top:6px;color:#526984;font-size:11px}
+#socialCommunity #scPublish:disabled{opacity:.55;filter:saturate(.6);cursor:wait}
