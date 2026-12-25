@@ -2987,3 +2987,16 @@ body.sc-community-open{overflow:hidden!important}
 #socialCommunity .sc-upload-progress-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#2184df,#37c5dd);transition:width .15s ease}
 #socialCommunity .sc-upload-progress small{display:block;margin-top:6px;color:#526984;font-size:11px}
 #socialCommunity #scPublish:disabled{opacity:.55;filter:saturate(.6);cursor:wait}
+
+
+/* Social-community sound feedback companion animations */
+@keyframes scHeartPop{0%{transform:scale(1)}35%{transform:scale(1.22)}65%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes scTapGlow{0%{filter:brightness(1)}35%{filter:brightness(1.28)}100%{filter:brightness(1)}}
+@keyframes scPostEnter{0%{opacity:.55;transform:translateY(14px) scale(.985)}65%{opacity:1;transform:translateY(-2px) scale(1.003)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes scStoryHalo{0%{box-shadow:0 0 0 0 rgba(75,169,255,.0)}35%{box-shadow:0 0 0 7px rgba(75,169,255,.24),0 0 26px rgba(75,169,255,.42)}100%{box-shadow:0 0 0 0 rgba(75,169,255,0)}}
+.sc-tap-feedback{animation:scTapGlow .42s ease-out}
+.sc-post-actions [data-like].sc-tap-feedback{animation:scHeartPop .48s cubic-bezier(.2,.8,.2,1)}
+.sc-post-enter{animation:scPostEnter .55s cubic-bezier(.2,.75,.25,1)}
+.sc-story-created{animation:scStoryHalo .8s ease-out}
+.sc-comment-success{animation:scTapGlow .5s ease-out}
+@media(prefers-reduced-motion:reduce){.sc-tap-feedback,.sc-post-enter,.sc-story-created,.sc-comment-success{animation:none!important}}
