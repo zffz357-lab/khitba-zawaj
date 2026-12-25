@@ -4,6 +4,38 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>new Date(v).toLocaleString('ar-SY',{dateStyle:'medium',timeStyle:'short'});
 let settings=null,isVip=false,trialActive=false,socialTestMode=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0,stagedMedia=null,uploadingMedia=false,mediaUploadXhr=null,mediaSelectionToken=0;
+
+/* Gentle social UI sounds and micro-interactions (Web Audio; no external audio files). */
+let scAudioContext=null;
+function scSound(kind,target){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  if(!scAudioContext)scAudioContext=new Audio();
+  const ctx=scAudioContext;if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  const patterns={
+   like:[[660,0,.09],[880,.07,.13]],unlike:[[440,0,.1]],
+   comment:[[520,0,.08],[660,.09,.1]],
+   publish:[[523,0,.11],[659,.1,.11],[784,.2,.16]],
+   story:[[587,0,.1],[784,.1,.1],[988,.2,.18]],
+   follow:[[587,0,.09],[740,.08,.12]],
+   send:[[494,0,.08],[659,.08,.13]],
+   gift:[[659,0,.1],[784,.1,.1],[1047,.2,.2]]
+  };
+  (patterns[kind]||patterns.comment).forEach(([freq,delay,duration])=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+delay;
+   osc.type='sine';osc.frequency.setValueAtTime(freq,start);
+   gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.055,start+.012);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.025);
+  });
+  if(target)scFx(target,'sc-tap-feedback');
+ }catch(e){}
+}
+function scFx(target,className){
+ if(!target)return;target.classList.remove(className);void target.offsetWidth;target.classList.add(className);
+ window.setTimeout(()=>target.classList.remove(className),850);
+}
+
 function shell(){
  const launch=$('online-teaser');if(!launch||$('socialCommunity'))return;
  launch.classList.add('social-community-launch');
@@ -167,16 +199,16 @@ async function refreshStats(){
  const lc={},cc={};(l.data||[]).forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);(c.data||[]).forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);
  ids.forEach(id=>{const a=document.querySelector('[data-likes-count="'+id+'"]'),b=document.querySelector('[data-comments-count="'+id+'"]');if(a)a.textContent='♡ '+(lc[id]||0);if(b)b.textContent=(cc[id]||0)+' تعليق'});
 }
-async function toggleLike(id,b){b.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_toggle_like',{p_post_id:id});b.disabled=false;if(error){toast(error.message);return}if(data)liked.add(id);else liked.delete(id);b.classList.toggle('is-liked',!!data);b.textContent=(data?'♥':'♡')+' إعجاب';refreshStats()}
+async function toggleLike(id,b){b.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_toggle_like',{p_post_id:id});b.disabled=false;if(error){toast(error.message);return}if(data)liked.add(id);else liked.delete(id);b.classList.toggle('is-liked',!!data);b.textContent=(data?'♥':'♡')+' إعجاب';if(data)scSound('like',b);else scSound('unlike',b);refreshStats()}
 async function toggleComments(id){
  const box=$('scComments-'+id);if(!box.hidden){box.hidden=true;return}box.hidden=false;box.innerHTML='<small>جارٍ تحميل التعليقات...</small>';
  const {data,error}=await marriageDB.from('marriage_social_comments').select('id,author_id,body,created_at').eq('post_id',id).eq('status','published').order('created_at').limit(50);
  if(error){box.innerHTML='<small>تعذر تحميل التعليقات.</small>';return}
  const html=(data||[]).map(x=>'<div class="sc-comment"><b>'+esc(author(x.author_id).name)+'</b><span>'+esc(x.body)+'</span></div>').join('');
  box.innerHTML=html+'<div class="sc-comment-compose">' + ((featureOpen('comments'))?'<input id="scCommentInput-'+id+'" maxlength="1000" placeholder="اكتب تعليقاً محترماً..."><button id="scCommentSend-'+id+'" type="button">إرسال</button>':'<small>التعليق متاح خلال التجربة أو مع VIP.</small>')+'</div>';
- $('scCommentSend-'+id)?.addEventListener('click',async()=>{const input=$('scCommentInput-'+id),body=input.value.trim();if(!body)return;const btn=$('scCommentSend-'+id);btn.disabled=true;const {error}=await marriageDB.rpc('marriage_social_add_comment',{p_post_id:id,p_body:body});if(error){toast(error.message);btn.disabled=false;return}box.hidden=true;refreshStats()});
+ $('scCommentSend-'+id)?.addEventListener('click',async()=>{const input=$('scCommentInput-'+id),body=input.value.trim();if(!body)return;const btn=$('scCommentSend-'+id);btn.disabled=true;const {error}=await marriageDB.rpc('marriage_social_add_comment',{p_post_id:id,p_body:body});if(error){toast(error.message);btn.disabled=false;return}box.hidden=true;scSound('comment',btn);scFx(document.querySelector('[data-comment="'+id+'"]'),'sc-comment-success');refreshStats()});
 }
-async function toggleFollow(uid,b){if(!featureOpen('follow')){toast('المتابعة غير متاحة حالياً لهذه العضوية.');return}b.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_follow',{p_target_id:uid});b.disabled=false;if(error){toast(error.message);return}if(data)followed.add(uid);else followed.delete(uid);b.textContent=data?'✓ تتابعه':'＋ متابعة'}
+async function toggleFollow(uid,b){if(!featureOpen('follow')){toast('المتابعة غير متاحة حالياً لهذه العضوية.');return}b.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_follow',{p_target_id:uid});b.disabled=false;if(error){toast(error.message);return}if(data)followed.add(uid);else followed.delete(uid);b.textContent=data?'✓ تتابعه':'＋ متابعة';if(data)scSound('follow',b)}
 function inferVideoMime(file){
  const type=String(file.type||'').toLowerCase(),name=String(file.name||'').toLowerCase();
  if(type.startsWith('video/'))return type;
@@ -231,7 +263,7 @@ async function publish(){
  if(story&&!featureOpen('stories')){toast('الستوريات غير متاحة حالياً لهذه العضوية.');return}if(file&&!featureOpen('publish_media')){toast('رفع الصور والفيديو غير متاح حالياً لهذه العضوية.');return}if(!file&&!story&&!featureOpen('publish_text')){toast('نشر النصوص غير متاح حالياً لهذه العضوية.');return}
  busy=true;refreshPublishButton();const path=stagedMedia?.path||null,type=stagedMedia?.type||null;
  try{const {error}=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});if(error)throw error;
- stagedMedia=null;$('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك بنجاح.');await loadCommunity();
+ stagedMedia=null;$('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك بنجاح.');scSound(story?'story':'publish',$('scPublish'));await loadCommunity();if(story)scFx($('scStories'),'sc-story-created');else scFx($('scFeed').querySelector('.sc-post'),'sc-post-enter');
  }catch(e){const message=String(e?.message||'');if(path&&/العضوية غير مفعّلة|انتهت|صلاحية|غير متاح|يمكنك نشر منشور جديد|وصلت إلى حد/i.test(message)){await marriageDB.storage.from('marriage-social-media').remove([path]).catch(()=>{});stagedMedia=null;$('scMedia').value='';$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML=''}toast(message||'تعذر نشر المنشور. بقي الملف في صندوق النشر؛ تحقق من الاتصال وحاول مجدداً.')}
  finally{busy=false;refreshPublishButton();refreshPostLimit()}
 }
@@ -250,7 +282,7 @@ async function requestIntroduction(uid){
  const message='لفتني منشورك وأرغب بالتعرف عليك باحترام.';
  const {data,error}=await marriageDB.rpc('marriage_social_request_introduction',{p_recipient_id:uid,p_message:message});
  if(error){toast(error.message);return}
- toast('تم إرسال طلب التعارف. لا تُفتح المحادثة إلا بعد قبول الطرف الآخر وطلب المراسلة بشكل منفصل.');
+ toast('تم إرسال طلب التعارف. لا تُفتح المحادثة إلا بعد قبول الطرف الآخر وطلب المراسلة بشكل منفصل.');scSound('send',$('scNotifications'));
  refreshUnread();
 }
 async function showProfile(uid){
@@ -275,7 +307,7 @@ async function giftItemFlow(uid){
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';
  modal.innerHTML='<div class="sc-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-profile-emblem">✧</div><span class="sc-profile-label">هدية من خزانتي</span><h3>إهداء مقتنى إلى '+esc(author(uid).name)+'</h3><label class="sc-select-label">اختر المقتنى<select id="scItemGiftSelect">'+eligible.map(x=>'<option value="'+x.id+'">'+esc(x.item.name)+'</option>').join('')+'</select></label><input id="scItemGiftMessage" maxlength="300" placeholder="رسالة قصيرة (اختياري)"><p class="sc-private-note">ستبقى نسختك في خزانتك، وسيحصل العضو الآخر على نسخة مستقلة.</p><button class="sc-gold-btn" id="scItemGiftSend" type="button">إرسال الهدية ✦</button></div>';
  document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
- $('scItemGiftSend').onclick=async()=>{const btn=$('scItemGiftSend');btn.disabled=true;const {error}=await marriageDB.rpc('marriage_social_gift_item',{p_inventory_id:$('scItemGiftSelect').value,p_recipient_id:uid,p_message:$('scItemGiftMessage').value.trim()});if(error){toast(error.message);btn.disabled=false;return}toast('تم إرسال الهدية، وستبقى نسختك في خزانتك.');modal.remove();refreshUnread()};
+ $('scItemGiftSend').onclick=async()=>{const btn=$('scItemGiftSend');btn.disabled=true;const {error}=await marriageDB.rpc('marriage_social_gift_item',{p_inventory_id:$('scItemGiftSelect').value,p_recipient_id:uid,p_message:$('scItemGiftMessage').value.trim()});if(error){toast(error.message);btn.disabled=false;return}toast('تم إرسال الهدية، وستبقى نسختك في خزانتك.');scSound('gift',btn);modal.remove();refreshUnread()};
 }
 async function giftFlow(uid){
  if(uid===marriageUser.id)return;const a=author(uid),modal=document.createElement('div');modal.className='sc-dialog-backdrop';
