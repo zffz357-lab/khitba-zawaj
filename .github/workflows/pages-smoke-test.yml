@@ -61,13 +61,13 @@ jobs:
           check "/admin/support.js?v=20261216-1"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261224-3"
-          check "/css/style.css?v=20261225-media-stage-2"
+          check "/css/style.css?v=20261225-social-sounds-1"
           check "/js/app.js?v=20261216-9"
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
-          check "/js/social-community.js?v=20261225-media-stage-2"
+          check "/js/social-community.js?v=20261225-social-sounds-1"
           check "/manifest.webmanifest"
           check "/sw.js"
           grep -q "zawaj-public-pwa-v93" /tmp/pages-check.out
