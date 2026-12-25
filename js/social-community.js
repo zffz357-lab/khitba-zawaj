@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>new Date(v).toLocaleString('ar-SY',{dateStyle:'medium',timeStyle:'short'});
-let settings=null,isVip=false,trialActive=false,socialTestMode=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0;
+let settings=null,isVip=false,trialActive=false,socialTestMode=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0,stagedMedia=null,uploadingMedia=false,mediaUploadXhr=null;
 function shell(){
  const launch=$('online-teaser');if(!launch||$('socialCommunity'))return;
  launch.classList.add('social-community-launch');
@@ -188,34 +188,52 @@ function inferVideoMime(file){
  return '';
 }
 async function previewMedia(){
- const f=$('scMedia').files?.[0],box=$('scMediaPreview');box.hidden=!f;if(!f){box.innerHTML='';return}
- if(f.size>Number(settings?.max_media_bytes||15728640)){$('scMedia').value='';box.hidden=true;toast('حجم الملف أكبر من الحد المحدد في إعدادات المجتمع.');return}
- const videoMime=inferVideoMime(f);
- if(videoMime){
-  const u=URL.createObjectURL(f),v=document.createElement('video');v.preload='metadata';v.src=u;box.textContent='▣ فيديو جاهز للنشر';
-  v.onloadedmetadata=()=>{const d=v.duration,w=v.videoWidth,h=v.videoHeight;URL.revokeObjectURL(u);if(d>Number(settings?.max_video_seconds||30)||w>1280||h>720){$('scMedia').value='';box.hidden=true;toast('الفيديو يجب ألا يتجاوز 30 ثانية ودقة 720p.')}};
-  v.onerror=()=>{URL.revokeObjectURL(u);box.textContent='▣ تم اختيار الفيديو؛ سيُتحقق من إمكانية تشغيله بعد الرفع.'};
- }else if(f.type.startsWith('image/')){const u=URL.createObjectURL(f);box.innerHTML='<img src="'+u+'" alt="معاينة الصورة"><span>صورة جاهزة للنشر</span>'}
- else{$('scMedia').value='';box.hidden=true;toast('صيغة الملف غير مدعومة. اختر MP4 أو MOV أو 3GP أو WebM.')}
+ const input=$('scMedia'),file=input.files?.[0],box=$('scMediaPreview');
+ if(mediaUploadXhr){try{mediaUploadXhr.abort()}catch(e){}mediaUploadXhr=null}
+ if(stagedMedia?.path)marriageDB.storage.from('marriage-social-media').remove([stagedMedia.path]).catch(()=>{});
+ stagedMedia=null;uploadingMedia=false;
+ if(!file){box.hidden=true;box.innerHTML='';refreshPublishButton();return}
+ if(file.size>Number(settings?.max_media_bytes||15728640)){input.value='';box.hidden=true;toast('حجم الملف أكبر من الحد المسموح به في إعدادات المجتمع.');refreshPublishButton();return}
+ const videoMime=inferVideoMime(file),isImage=file.type.startsWith('image/');
+ if(!videoMime&&!isImage){input.value='';box.hidden=true;toast('صيغة الملف غير مدعومة. اختر صورة أو فيديو MP4 أو MOV أو 3GP أو WebM.');refreshPublishButton();return}
+ box.hidden=false;const previewUrl=URL.createObjectURL(file);
+ if(isImage)box.innerHTML='<img class="sc-media-preview-image" src="'+previewUrl+'" alt="معاينة الصورة"><div class="sc-upload-status"><span>الصورة المحددة</span><button type="button" id="scRemoveMedia">إزالة</button></div>';
+ else box.innerHTML='<video class="sc-media-preview-video" src="'+previewUrl+'" controls playsinline preload="metadata"></video><div class="sc-upload-status"><span>معاينة الفيديو</span><button type="button" id="scRemoveMedia">إزالة</button></div>';
+ box.insertAdjacentHTML('beforeend','<div class="sc-upload-progress"><div class="sc-upload-progress-track"><i id="scUploadProgressBar"></i></div><small id="scUploadProgressText">جارٍ تجهيز الملف…</small></div>');
+ $('scRemoveMedia').onclick=()=>{if(mediaUploadXhr)mediaUploadXhr.abort();if(stagedMedia?.path)marriageDB.storage.from('marriage-social-media').remove([stagedMedia.path]).catch(()=>{});stagedMedia=null;uploadingMedia=false;input.value='';box.hidden=true;box.innerHTML='';refreshPublishButton()};
+ if(videoMime){const v=box.querySelector('video');try{await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('تعذر قراءة معلومات الفيديو. جرّب MP4 بصيغة H.264.')),8000);v.onloadedmetadata=()=>{clearTimeout(timer);resolve()};v.onerror=()=>{clearTimeout(timer);reject(new Error('تعذر تشغيل معاينة الفيديو. جرّب تحويله إلى MP4.'))}});if(v.duration>Number(settings?.max_video_seconds||30)||v.videoWidth>1280||v.videoHeight>720)throw new Error('الفيديو يجب ألا يتجاوز 30 ثانية ودقة 720p.')}catch(e){URL.revokeObjectURL(previewUrl);input.value='';box.hidden=true;box.innerHTML='';toast(e.message);refreshPublishButton();return}}
+ refreshPublishButton();
+ try{
+  let upload=file;if(isImage)upload=await compressImage(file);
+  if(upload.size>Number(settings?.max_media_bytes||15728640))throw new Error('حجم الملف بعد ضغط الصورة أكبر من الحد المسموح.');
+  const mime=videoMime||upload.type||'image/webp',kind=videoMime?'video':'image';
+  const ext=kind==='video'?(mime==='video/webm'?'webm':mime==='video/quicktime'?'mov':mime==='video/3gpp'?'3gp':mime==='video/3gpp2'?'3g2':mime==='video/x-m4v'?'m4v':'mp4'):'webp';
+  const path=marriageUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  uploadingMedia=true;refreshPublishButton();await uploadMediaWithProgress(path,upload,mime);
+  stagedMedia={path,type:kind,name:file.name};const status=$('scUploadProgressText');if(status)status.textContent='الوسائط جاهزة ضمن هذا المنشور';const bar=$('scUploadProgressBar');if(bar)bar.style.width='100%';refreshPublishButton();
+ }catch(e){stagedMedia=null;uploadingMedia=false;input.value='';const message=explainUploadError(e);const status=$('scUploadProgressText');if(status)status.textContent=message;toast(message);refreshPublishButton()}
+}
+function refreshPublishButton(){const btn=$('scPublish');if(!btn)return;const allowed=featureOpen('publish_text')||featureOpen('publish_media')||($('scAsStory')?.checked&&featureOpen('stories'));btn.disabled=busy||uploadingMedia||!allowed;btn.textContent=uploadingMedia?'جارٍ رفع الوسائط…':'نشر ✦'}
+function explainUploadError(e){const msg=String(e?.message||e||'');if(/row-level security|violates.*policy|Unauthorized|403/i.test(msg))return 'تعذر رفع الملف بسبب صلاحيات التخزين. سجّل الخروج ثم الدخول، وإذا تكررت المشكلة أرسل صورة الخطأ للإدارة.';if(/Failed to fetch|NetworkError|timeout|timed out/i.test(msg))return 'انقطع الاتصال أثناء رفع الملف. تأكد من الإنترنت ثم اختر الملف مجدداً.';if(/Payload too large|413|maximum allowed size/i.test(msg))return 'حجم الملف أكبر من الحد المسموح به.';if(/Duplicate|already exists|409/i.test(msg))return 'تعذر حفظ الملف بسبب تعارض في اسمه. أعد اختيار الملف.';return msg||'تعذر رفع الملف. حاول مرة أخرى.'}
+async function uploadMediaWithProgress(path,file,mime){
+ const {data:{session},error:sessionError}=await marriageDB.auth.getSession();if(sessionError||!session?.access_token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مجدداً ثم أعد اختيار الملف.');
+ const url='https://wjqconzpvuzmnmzsyebw.supabase.co/storage/v1/object/marriage-social-media/'+path.split('/').map(encodeURIComponent).join('/');
+ await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();mediaUploadXhr=xhr;xhr.open('POST',url,true);xhr.timeout=120000;xhr.setRequestHeader('apikey','sb_publishable_cvNBkrL518XOoQh_zcJIdA_iVvCpEkF');xhr.setRequestHeader('Authorization','Bearer '+session.access_token);xhr.setRequestHeader('Content-Type',mime);xhr.setRequestHeader('x-upsert','false');xhr.setRequestHeader('cache-control','3600');
+ xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100),bar=$('scUploadProgressBar'),label=$('scUploadProgressText');if(bar)bar.style.width=p+'%';if(label)label.textContent='جارٍ رفع الملف… '+p+'%'}};
+ xhr.onload=()=>{mediaUploadXhr=null;if(xhr.status>=200&&xhr.status<300){resolve();return}let detail='';try{const j=JSON.parse(xhr.responseText);detail=j.message||j.error||j.statusCode||''}catch(e){detail=xhr.responseText}reject(new Error(detail||('فشل الرفع (HTTP '+xhr.status+').')))};
+ xhr.onerror=()=>{mediaUploadXhr=null;reject(new Error('Failed to fetch'))};xhr.ontimeout=()=>{mediaUploadXhr=null;reject(new Error('انتهت مهلة رفع الملف. حاول مجدداً مع اتصال أفضل.'))};xhr.onabort=()=>{mediaUploadXhr=null;reject(new Error('تم إلغاء رفع الملف.'))};xhr.send(file)});
 }
 async function compressImage(f){if(f.size<650*1024)return f;const img=await createImageBitmap(f),scale=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/webp',.78));return blob&&blob.size<f.size?new File([blob],'community-'+Date.now()+'.webp',{type:'image/webp'}):f}
 async function publish(){
- if(busy)return;const body=$('scPostBody').value.trim(),file=$('scMedia').files?.[0],story=$('scAsStory').checked;if(!body&&!file){toast('اكتب شيئاً أو اختر صورة أو فيديو.');return}if(!story&&!socialTestMode&&postCooldownUntil>Date.now()){toast('يمكنك نشر منشور جديد بعد '+Math.ceil((postCooldownUntil-Date.now())/60000)+' دقيقة. التعديل متاح الآن.');return}
+ if(busy||uploadingMedia)return;const body=$('scPostBody').value.trim(),file=$('scMedia').files?.[0],story=$('scAsStory').checked;
+ if(!body&&!file){toast('اكتب شيئاً أو اختر صورة أو فيديو.');return}if(file&&!stagedMedia){toast('انتظر حتى يكتمل رفع الصورة أو الفيديو قبل النشر.');return}
+ if(!story&&!socialTestMode&&postCooldownUntil>Date.now()){toast('يمكنك نشر منشور جديد بعد '+Math.ceil((postCooldownUntil-Date.now())/60000)+' دقيقة. التعديل متاح الآن.');return}
  if(story&&!featureOpen('stories')){toast('الستوريات غير متاحة حالياً لهذه العضوية.');return}if(file&&!featureOpen('publish_media')){toast('رفع الصور والفيديو غير متاح حالياً لهذه العضوية.');return}if(!file&&!story&&!featureOpen('publish_text')){toast('نشر النصوص غير متاح حالياً لهذه العضوية.');return}
- busy=true;const btn=$('scPublish');btn.disabled=true;btn.textContent='جارٍ النشر...';let path=null,type=null;
- try{
-  if(file){
-   let upload=file;if(file.type.startsWith('image/'))upload=await compressImage(file);
-   if(upload.size>Number(settings?.max_media_bytes||15728640))throw new Error('حجم الملف بعد المعالجة أكبر من الحد المحدد في إعدادات المجتمع.');
-   const videoMime=inferVideoMime(upload),isVideo=!!videoMime;type=isVideo?'video':'image';
-   if(isVideo&&upload.type!==videoMime)upload=new File([upload],upload.name||('community-video-'+Date.now()),{type:videoMime});
-   const ext=isVideo?(videoMime==='video/webm'?'webm':videoMime==='video/quicktime'?'mov':videoMime==='video/3gpp'?'3gp':videoMime==='video/3gpp2'?'3g2':videoMime==='video/x-m4v'?'m4v':'mp4'):'webp';
-   path=marriageUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-   const {error}=await marriageDB.storage.from('marriage-social-media').upload(path,upload,{contentType:upload.type,upsert:false});if(error)throw error
-  }
-  const {error}=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});if(error){if(path)await marriageDB.storage.from('marriage-social-media').remove([path]);throw error}
-  $('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك بنجاح.');busy=false;await loadCommunity();
- }catch(e){toast(e.message||'تعذر النشر.')}finally{busy=false;btn.textContent='نشر ✦';refreshPostLimit()}
+ busy=true;refreshPublishButton();const path=stagedMedia?.path||null,type=stagedMedia?.type||null;
+ try{const {error}=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});if(error)throw error;
+ stagedMedia=null;$('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك بنجاح.');await loadCommunity();
+ }catch(e){const message=String(e?.message||'');if(path&&/العضوية غير مفعّلة|انتهت|صلاحية|غير متاح|يمكنك نشر منشور جديد|وصلت إلى حد/i.test(message)){await marriageDB.storage.from('marriage-social-media').remove([path]).catch(()=>{});stagedMedia=null;$('scMedia').value='';$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML=''}toast(message||'تعذر نشر المنشور. بقي الملف في صندوق النشر؛ تحقق من الاتصال وحاول مجدداً.')}
+ finally{busy=false;refreshPublishButton();refreshPostLimit()}
 }
 function openStory(index){
  const all=[];const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});groups.forEach(a=>all.push(...a));const s=all[index];if(!s)return;const a=author(s.author_id),src=mediaUrls[s.media_path],modal=document.createElement('div');modal.className='sc-story-viewer';if(s.author_id!==marriageUser.id)marriageDB.rpc('marriage_social_record_story_view',{p_story_id:s.id}).catch(()=>{});
