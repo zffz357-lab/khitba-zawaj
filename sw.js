@@ -43,7 +43,7 @@ self.addEventListener("fetch", event => {
   // Signed private marriage photos must never be persisted in the offline cache.
   if (url.pathname.includes('/storage/v1/object/sign/marriage-request-photos/')) return;
 
-  const isStaticAsset = /\\.(?:css|js|mjs|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname);
+  const isStaticAsset = /\.(?:css|js|mjs|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname);
   if (isStaticAsset) {
     const cachedPromise = caches.match(request);
     const networkPromise = fetch(request).then(response => {
