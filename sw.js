@@ -1,4 +1,4 @@
-const CACHE = "zawaj-public-pwa-v99";
+const CACHE = "zawaj-public-pwa-v100";
 const FILES = [
   "./",
   "./index.html",
@@ -44,18 +44,18 @@ self.addEventListener("fetch", event => {
 
   const isStaticAsset = /\.(?:css|js|mjs|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname);
   if (isStaticAsset) {
-    const cachedPromise = caches.match(request);
-    const networkPromise = fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
-      }
-      return response;
-    });
-    event.respondWith(cachedPromise.then(cached => cached || networkPromise).catch(() =>
-      caches.match(request, {ignoreSearch: true})
-    ));
-    event.waitUntil(networkPromise.catch(() => {}));
+    event.respondWith(
+      caches.match(request).then(cached => {
+        if (cached) return cached;
+        return fetch(request).then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
+          return response;
+        });
+      }).catch(() => caches.match(request, {ignoreSearch: true}))
+    );
     return;
   }
 

@@ -87,7 +87,7 @@ async function activateForCurrentUser(){
  refreshUnread();
 }
 async function init(){
- shell();if(!await waitForApp())return;
+ shell();window.__socialCommunityShellReady=true;window.dispatchEvent(new Event('social-community-shell-ready'));if(!await waitForApp())return;
  if(!authWatcherReady){
   authWatcherReady=true;
   marriageDB.auth.onAuthStateChange((event)=>{

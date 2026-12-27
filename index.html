@@ -403,13 +403,17 @@ skip.addEventListener('click',end);setTimeout(play,clash);
   if(loaded||loading)return;
   loading=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='js/social-community.js?v=20261228-community-fast-3';
+   script.src='js/social-community.js?v=20261228-community-fast-4';
    script.onload=resolve;
    script.onerror=()=>reject(new Error('تعذر تحميل المجتمع'));
    document.body.appendChild(script);
   }).then(()=>{
    loaded=true;loading=null;
-   if(shouldOpen){shouldOpen=false;document.getElementById('scOpenCommunity')?.click()}
+   const openWhenReady=()=>{
+    if(shouldOpen){shouldOpen=false;document.getElementById('scOpenCommunity')?.click()}
+   };
+   if(window.__socialCommunityShellReady)openWhenReady();
+   else window.addEventListener('social-community-shell-ready',openWhenReady,{once:true});
   }).catch(error=>{loading=null;console.warn('Community:',error)});
  }
  button?.addEventListener('click',ensureCommunity);
@@ -417,6 +421,6 @@ skip.addEventListener('click',end);setTimeout(play,clash);
  if(location.hash==='#community')ensureCommunity();
 })();
 </script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-8").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-9").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
