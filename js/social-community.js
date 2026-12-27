@@ -383,5 +383,5 @@ function startActivity(){
  if(heartbeat)clearInterval(heartbeat);heartbeat=setInterval(async()=>{if(document.visibilityState!=='visible'||Date.now()-lastInteraction>120000)return;const {error}=await marriageDB.rpc('marriage_social_heartbeat',{p_active_seconds:60});if(error)console.warn('Social activity:',error.message)},60000);
 }
 function toast(msg){let el=$('scToast');if(!el){el=document.createElement('div');el.id='scToast';el.className='sc-toast';document.body.appendChild(el)}el.textContent=msg;el.classList.add('show');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('show'),3000)}
-document.addEventListener('DOMContentLoaded',init,{once:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

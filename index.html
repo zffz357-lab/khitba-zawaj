@@ -394,7 +394,29 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 <script src="js/private-chat.js?v=20261224-2"></script>
 <script src="js/site-clock.js?v=20261216-1"></script>
 <script src="js/update-announcements.js?v=20261216-1"></script>
-<script src="js/social-community.js?v=20261228-community-fast-2"></script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-7").catch(error=>console.warn("PWA:",error)));</script>
+<script>
+(()=> {
+ let loaded=false,loading=null,shouldOpen=false;
+ const button=document.getElementById('scOpenCommunity');
+ function ensureCommunity(){
+  shouldOpen=true;
+  if(loaded||loading)return;
+  loading=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='js/social-community.js?v=20261228-community-fast-3';
+   script.onload=resolve;
+   script.onerror=()=>reject(new Error('تعذر تحميل المجتمع'));
+   document.body.appendChild(script);
+  }).then(()=>{
+   loaded=true;loading=null;
+   if(shouldOpen){shouldOpen=false;document.getElementById('scOpenCommunity')?.click()}
+  }).catch(error=>{loading=null;console.warn('Community:',error)});
+ }
+ button?.addEventListener('click',ensureCommunity);
+ window.addEventListener('hashchange',()=>{if(location.hash==='#community')ensureCommunity()});
+ if(location.hash==='#community')ensureCommunity();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-8").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
