@@ -1,4 +1,4 @@
-const CACHE = "zawaj-public-pwa-v97";
+const CACHE = "zawaj-public-pwa-v98";
 const FILES = [
   "./",
   "./index.html",
@@ -37,21 +37,38 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET") return;
+  if (request.method !== "GET" || request.headers.has("range")) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   // Signed private marriage photos must never be persisted in the offline cache.
   if (url.pathname.includes('/storage/v1/object/sign/marriage-request-photos/')) return;
 
-  event.respondWith(
-    fetch(request).then(response => {
+  const isStaticAsset = /\\.(?:css|js|mjs|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname);
+  if (isStaticAsset) {
+    const cachedPromise = caches.match(request);
+    const networkPromise = fetch(request).then(response => {
       if (response.ok) {
         const copy = response.clone();
         caches.open(CACHE).then(cache => cache.put(request, copy));
       }
       return response;
+    });
+    event.respondWith(cachedPromise.then(cached => cached || networkPromise).catch(() =>
+      caches.match(request, {ignoreSearch: true})
+    ));
+    event.waitUntil(networkPromise.catch(() => {}));
+    return;
+  }
+
+  event.respondWith(
+    fetch(request).then(response => {
+      if (response.ok && request.mode === "navigate") {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(request, copy));
+      }
+      return response;
     }).catch(() =>
-      caches.match(request, {ignoreSearch: true}).then(cached =>
+      caches.match(request).then(cached =>
         cached || (request.mode === "navigate" ? caches.match("./index.html") : undefined)
       )
     )

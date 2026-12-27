@@ -941,19 +941,28 @@ function marriageRequestPhotoPath(value) {
 async function signMarriageRequestPhotos(rows) {
   if(!Array.isArray(rows)||!marriageDB)return rows;
   const bucket=marriageDB.storage.from('marriage-request-photos');
-  await Promise.all(rows.map(async row=>{
+  const rowsByPath=new Map();
+  for(const row of rows){
     const raw=String(row?.request_photo_url||'').trim();
-    if(!raw)return;
+    if(!raw)continue;
     const isStoragePath=raw.includes('/storage/v1/object/public/marriage-request-photos/')||raw.includes('/storage/v1/object/sign/marriage-request-photos/');
     if(/^https?:\/\//i.test(raw)&&!isStoragePath){
       if(!/^https:\/\//i.test(raw))row.request_photo_url=null;
-      return;
+      continue;
     }
     const path=marriageRequestPhotoPath(raw);
-    if(!path){row.request_photo_url=null;return;}
-    const {data,error}=await bucket.createSignedUrl(path,3600);
-    row.request_photo_url=!error&&data?.signedUrl?data.signedUrl:null;
-  }));
+    if(!path){row.request_photo_url=null;continue;}
+    if(!rowsByPath.has(path))rowsByPath.set(path,[]);
+    rowsByPath.get(path).push(row);
+  }
+  const paths=[...rowsByPath.keys()];
+  if(!paths.length)return rows;
+  const {data,error}=await bucket.createSignedUrls(paths,3600);
+  const signedByPath=new Map((data||[]).filter(item=>item.path&&item.signedUrl).map(item=>[item.path,item.signedUrl]));
+  for(const [path,pathRows] of rowsByPath.entries()){
+    const signed=!error?signedByPath.get(path):null;
+    pathRows.forEach(row=>{row.request_photo_url=signed||null});
+  }
   return rows;
 }
 
