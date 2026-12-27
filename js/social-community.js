@@ -138,8 +138,16 @@ async function loadCommunity(){
   (lr.data||[]).forEach(x=>{if(x.user_id===marriageUser.id)liked.add(x.post_id)});(fr.data||[]).forEach(x=>followed.add(x.followed_id));
   if(posts.length>5){const likes={},comments={};(lr.data||[]).forEach(x=>likes[x.post_id]=(likes[x.post_id]||0)+1);(cr.data||[]).forEach(x=>comments[x.post_id]=(comments[x.post_id]||0)+1);const newest=posts.slice(0,5),older=posts.slice(5),tie=new Map(older.map(x=>[x.id,Math.random()]));older.sort((a,b)=>((likes[b.id]||0)+2*(comments[b.id]||0))-((likes[a.id]||0)+2*(comments[a.id]||0))||(tie.get(b.id)-tie.get(a.id)));posts=[...newest,...older];}
   const paths=[...new Set([...posts,...stories].map(x=>x.media_path).filter(Boolean))];
-  await Promise.all(paths.map(async path=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(path,3600);if(data?.signedUrl)mediaUrls[path]=data.signedUrl}));
-  await Promise.all(Object.entries(profiles).filter(([uid,x])=>x.avatar&&String(x.avatar).includes('/avatars/')).map(async([uid,x])=>{const {data}=await marriageDB.storage.from('marriage-social-media').createSignedUrl(x.avatar,3600);if(data?.signedUrl)profileAvatarUrls[uid]=data.signedUrl}));
+  if(paths.length){
+   const {data,error}=await marriageDB.storage.from('marriage-social-media').createSignedUrls(paths,3600);
+   if(!error)(data||[]).forEach(item=>{if(item.path&&item.signedUrl)mediaUrls[item.path]=item.signedUrl});
+  }
+  const avatarEntries=Object.entries(profiles).filter(([uid,x])=>x.avatar&&String(x.avatar).includes('/avatars/'));
+  const avatarPaths=[...new Set(avatarEntries.map(([,x])=>x.avatar))];
+  if(avatarPaths.length){
+   const {data,error}=await marriageDB.storage.from('marriage-social-media').createSignedUrls(avatarPaths,3600);
+   if(!error){const byPath=new Map((data||[]).filter(x=>x.path&&x.signedUrl).map(x=>[x.path,x.signedUrl]));avatarEntries.forEach(([uid,x])=>{const signed=byPath.get(x.avatar);if(signed)profileAvatarUrls[uid]=signed})}
+  }
   $('scOwnAvatar').innerHTML=author(marriageUser.id).avatar;
  }
  renderStories();renderFeed();refreshPostLimit();
