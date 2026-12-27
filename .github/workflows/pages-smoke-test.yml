@@ -44,7 +44,7 @@ jobs:
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
-          grep -q 'js/app.js?v=20261216-10' /tmp/pages-check.out
+          grep -q 'js/app.js?v=20261216-11' /tmp/pages-check.out
           grep -q 'sw.js?v=20261228-10' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
