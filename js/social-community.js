@@ -199,7 +199,28 @@ async function refreshStats(){
  const lc={},cc={};(l.data||[]).forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);(c.data||[]).forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);
  ids.forEach(id=>{const a=document.querySelector('[data-likes-count="'+id+'"]'),b=document.querySelector('[data-comments-count="'+id+'"]');if(a)a.textContent='♡ '+(lc[id]||0);if(b)b.textContent=(cc[id]||0)+' تعليق'});
 }
-async function toggleLike(id,b){b.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_toggle_like',{p_post_id:id});b.disabled=false;if(error){toast(error.message);return}if(data)liked.add(id);else liked.delete(id);b.classList.toggle('is-liked',!!data);b.textContent=(data?'♥':'♡')+' إعجاب';if(data)scSound('like',b);else scSound('unlike',b);refreshStats()}
+async function toggleLike(id,b){
+ if(b.dataset.likePending==='1')return;
+ const wasLiked=liked.has(id),nextLiked=!wasLiked,countEl=document.querySelector('[data-likes-count="'+id+'"]');
+ const previousCount=countEl?Number((countEl.textContent.match(/\d+/)||['0'])[0]):0;
+ b.dataset.likePending='1';b.disabled=true;
+ if(nextLiked)liked.add(id);else liked.delete(id);
+ b.classList.toggle('is-liked',nextLiked);b.textContent=(nextLiked?'♥':'♡')+' إعجاب';
+ if(countEl)countEl.textContent='♡ '+Math.max(0,previousCount+(nextLiked?1:-1));
+ scSound(nextLiked?'like':'unlike',b);
+ const {data,error}=await marriageDB.rpc('marriage_social_toggle_like',{p_post_id:id});
+ if(error){
+  if(wasLiked)liked.add(id);else liked.delete(id);
+  b.classList.toggle('is-liked',wasLiked);b.textContent=(wasLiked?'♥':'♡')+' إعجاب';
+  if(countEl)countEl.textContent='♡ '+previousCount;
+  toast(error.message||'تعذر تحديث الإعجاب. تحقق من الاتصال.');
+ }else if(Boolean(data)!==nextLiked){
+  if(data)liked.add(id);else liked.delete(id);
+  b.classList.toggle('is-liked',Boolean(data));b.textContent=(data?'♥':'♡')+' إعجاب';
+  if(countEl)countEl.textContent='♡ '+Math.max(0,previousCount+(data?1:-1));
+ }
+ delete b.dataset.likePending;b.disabled=false;
+}
 async function toggleComments(id){
  const box=$('scComments-'+id);if(!box.hidden){box.hidden=true;return}box.hidden=false;box.innerHTML='<small>جارٍ تحميل التعليقات...</small>';
  const {data,error}=await marriageDB.from('marriage_social_comments').select('id,author_id,body,created_at').eq('post_id',id).eq('status','published').order('created_at').limit(50);
