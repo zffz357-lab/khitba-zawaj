@@ -1067,14 +1067,19 @@ async function loadFeed(category) {
   document.getElementById('resultCount').textContent =
     currentRequests.length + ' طلب';
 
-  const cards = await Promise.all(currentRequests.map(renderRequestCard));
+  const profileIds=[...new Set(currentRequests.filter(r=>r.member_id&&r.is_vip_teaser!==true).map(r=>r.member_id))];
+  const profileResult=profileIds.length
+    ? await marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',profileIds)
+    : {data:[]};
+  const publicProfilesById=new Map((profileResult.data||[]).map(profile=>[profile.user_id,profile]));
+  const cards = await Promise.all(currentRequests.map(r=>renderRequestCard(r,publicProfilesById.get(r.member_id)||null)));
   box.innerHTML = cards.join('');
   await renderBanners(currentRequests,marriageMember.gender);
   applyFilters();
 }
 
 
-async function renderRequestCard(r) {
+async function renderRequestCard(r, publicProfile=null) {
   if (r.is_vip_teaser === true) {
     return `<article class="offer-card real-offer women-vip vip-teaser-card" data-age="${Number(r.age)||''}">
       <div class="offer-top">
@@ -1131,14 +1136,7 @@ async function renderRequestCard(r) {
     ? (r.gender === 'female' ? 'women-vip' : 'men-vip')
     : 'free-offer';
 
-  let publicProfile = null;
-  if (r.member_id) {
-    const {data} = await marriageDB.from('marriage_member_profiles')
-      .select('nickname,avatar')
-      .eq('user_id',r.member_id)
-      .maybeSingle();
-    publicProfile = data || null;
-  }
+  publicProfile = publicProfile || null;
   const displayName = publicProfile?.nickname
     ? escapeHTML(publicProfile.nickname)
     : (r.gender === 'female' ? 'عضوة' : 'عضو');
@@ -1146,7 +1144,7 @@ async function renderRequestCard(r) {
   const avatarMarkup=r.request_photo_url ? '<img class="offer-photo" src="'+escapeHTML(r.request_photo_url)+'" alt="الصورة الشخصية" loading="lazy">' : '<div class="avatar">'+displayAvatar+'</div>';
   const compatibilityMarkup=!owner?compatibilitySummaryMarkup(r.compatibility_score,r.compatibility_factors):'';
 
-  return `<article class="offer-card real-offer ${theme}" data-city="${escapeHTML(r.city||'')}"
+  return `<article class="offer-card real-offer ${theme}" data-request-id="${escapeHTML(r.id)}" data-city="${escapeHTML(r.city||'')}"
     data-age="${r.age}" data-job="${escapeHTML(r.job||'')}">
     <div class="offer-top">
       ${avatarMarkup}
@@ -1164,7 +1162,7 @@ async function renderRequestCard(r) {
     </div>
     <div class="offer-footer">
       <button class="details-button" onclick="openRequestDetails('${r.id}')">عرض التفاصيل كاملة ←</button>
-      <button class="like-button ${liked?'liked':''}" onclick="toggleLike('${r.id}')">
+      <button class="like-button ${liked?'liked':''}" data-request-like onclick="toggleLike('${r.id}')">
         ${liked?'♥':'♡'} <span>${likes}</span> إعجاب
       </button>
       ${privateStats}
@@ -1322,12 +1320,27 @@ async function toggleLike(id) {
   if (!marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal'); return;
   }
-  const {error} = await marriageDB.rpc('marriage_toggle_like',{p_request_id:id});
-  if (error) {
-    alert('تعذر تسجيل الإعجاب: '+error.message);
-    return;
+  const card=[...document.querySelectorAll('.offer-card[data-request-id]')].find(node=>node.dataset.requestId===String(id));
+  const button=card?.querySelector('[data-request-like]');
+  const countNode=button?.querySelector('span');
+  const wasLiked=button?.classList.contains('liked')===true;
+  const previousCount=Number(countNode?.textContent||0);
+  if(button){
+    button.disabled=true;
+    button.classList.toggle('liked',!wasLiked);
+    if(countNode)countNode.textContent=String(Math.max(0,previousCount+(wasLiked?-1:1)));
+    if(button.firstChild)button.firstChild.textContent=wasLiked?'♡ ':'♥ ';
   }
-  await loadFeed(currentCategory);
+  const {error}=await marriageDB.rpc('marriage_toggle_like',{p_request_id:id});
+  if(button){
+    button.disabled=false;
+    if(error){
+      button.classList.toggle('liked',wasLiked);
+      if(countNode)countNode.textContent=String(previousCount);
+      if(button.firstChild)button.firstChild.textContent=wasLiked?'♥ ':'♡ ';
+    }
+  }
+  if(error)alert('تعذر تسجيل الإعجاب: '+error.message);
 }
 
 async function renderBanners(requests,viewerGender) {
