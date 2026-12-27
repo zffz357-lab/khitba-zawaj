@@ -257,15 +257,26 @@ async function uploadMediaWithProgress(path,file,mime){
 }
 async function compressImage(f){if(f.size<650*1024)return f;const img=await createImageBitmap(f),scale=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/webp',.78));return blob&&blob.size<f.size?new File([blob],'community-'+Date.now()+'.webp',{type:'image/webp'}):f}
 async function publish(){
- if(busy||uploadingMedia)return;const body=$('scPostBody').value.trim(),file=$('scMedia').files?.[0],story=$('scAsStory').checked;
- if(!body&&!file){toast('اكتب شيئاً أو اختر صورة أو فيديو.');return}if(file&&!stagedMedia){toast('انتظر حتى يكتمل رفع الصورة أو الفيديو قبل النشر.');return}
+ if(busy||uploadingMedia)return;
+ const body=$('scPostBody').value.trim(),file=$('scMedia').files?.[0],story=$('scAsStory').checked;
+ const hasStagedMedia=!!(stagedMedia&&stagedMedia.path);
+ if(file&&!hasStagedMedia){toast('الفيديو أو الصورة ما زال قيد الرفع. انتظر حتى تظهر رسالة «الوسائط جاهزة ضمن هذا المنشور» ثم اضغط نشر.');return}
+ if(!body&&!hasStagedMedia){toast('أضف نصاً أو ارفع صورة أو فيديو قبل النشر.');return}
  if(!story&&!socialTestMode&&postCooldownUntil>Date.now()){toast('يمكنك نشر منشور جديد بعد '+Math.ceil((postCooldownUntil-Date.now())/60000)+' دقيقة. التعديل متاح الآن.');return}
- if(story&&!featureOpen('stories')){toast('الستوريات غير متاحة حالياً لهذه العضوية.');return}if(file&&!featureOpen('publish_media')){toast('رفع الصور والفيديو غير متاح حالياً لهذه العضوية.');return}if(!file&&!story&&!featureOpen('publish_text')){toast('نشر النصوص غير متاح حالياً لهذه العضوية.');return}
- busy=true;refreshPublishButton();const path=stagedMedia?.path||null,type=stagedMedia?.type||null;
- try{const {error}=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});if(error)throw error;
- stagedMedia=null;$('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك بنجاح.');scSound(story?'story':'publish',$('scPublish'));await loadCommunity();if(story)scFx($('scStories'),'sc-story-created');else scFx($('scFeed').querySelector('.sc-post'),'sc-post-enter');
- }catch(e){const message=String(e?.message||'');if(path&&/العضوية غير مفعّلة|انتهت|صلاحية|غير متاح|يمكنك نشر منشور جديد|وصلت إلى حد/i.test(message)){await marriageDB.storage.from('marriage-social-media').remove([path]).catch(()=>{});stagedMedia=null;$('scMedia').value='';$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML=''}toast(message||'تعذر نشر المنشور. بقي الملف في صندوق النشر؛ تحقق من الاتصال وحاول مجدداً.')}
- finally{busy=false;refreshPublishButton();refreshPostLimit()}
+ if(story&&!featureOpen('stories')){toast('الستوريات غير متاحة حالياً لهذه العضوية.');return}
+ if(hasStagedMedia&&!featureOpen('publish_media')){toast('رفع الصور والفيديو غير متاح حالياً لهذه العضوية.');return}
+ if(!hasStagedMedia&&!story&&!featureOpen('publish_text')){toast('نشر النصوص غير متاح حالياً لهذه العضوية.');return}
+ busy=true;refreshPublishButton();const path=hasStagedMedia?stagedMedia.path:null,type=hasStagedMedia?stagedMedia.type:null;
+ try{
+  const {data,error}=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});
+  if(error)throw error;
+  stagedMedia=null;$('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';
+  toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك مع الوسائط بنجاح.');scSound(story?'story':'publish',$('scPublish'));await loadCommunity();if(story)scFx($('scStories'),'sc-story-created');else scFx($('scFeed').querySelector('.sc-post'),'sc-post-enter');
+ }catch(e){
+  const message=String(e?.message||'');
+  if(path&&/العضوية غير مفعّلة|انتهت|صلاحية|غير متاح|يمكنك نشر منشور جديد|وصلت إلى حد/i.test(message)){await marriageDB.storage.from('marriage-social-media').remove([path]).catch(()=>{});stagedMedia=null;$('scMedia').value='';$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML=''}
+  toast(message||'تعذر نشر المنشور. بقي الملف في صندوق النشر؛ تحقق من الاتصال وحاول مجدداً.')
+ }finally{busy=false;refreshPublishButton();refreshPostLimit()}
 }
 function openStory(index){
  const all=[];const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});groups.forEach(a=>all.push(...a));const s=all[index];if(!s)return;const a=author(s.author_id),src=mediaUrls[s.media_path],modal=document.createElement('div');modal.className='sc-story-viewer';if(s.author_id!==marriageUser.id)marriageDB.rpc('marriage_social_record_story_view',{p_story_id:s.id}).catch(()=>{});
