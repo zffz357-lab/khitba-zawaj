@@ -4457,3 +4457,16 @@ body{font-size:15px!important}
  #socialCommunity .sc-post-actions>button{flex:1 1 calc(50% - 8px)!important}
  #socialCommunity .sc-wheel span{min-height:68px}
 }
+
+.sc-dialog-backdrop .sc-report-dialog label{display:block;text-align:right;color:#344b69;font-size:12px;font-weight:900;margin:12px 0 6px}
+.sc-dialog-backdrop .sc-report-dialog select,
+.sc-dialog-backdrop .sc-report-dialog textarea{
+ display:block;width:100%;box-sizing:border-box;border:1px solid #bdcfe4;border-radius:12px;
+ background:linear-gradient(145deg,#fff,#f1f6fc);color:#1b3555;padding:11px 12px;
+ font:inherit;font-size:13px;outline:none;box-shadow:inset 0 1px 3px #18395d12;
+}
+.sc-dialog-backdrop .sc-report-dialog textarea{margin-top:10px;resize:vertical;min-height:78px}
+.sc-dialog-backdrop .sc-report-dialog select:focus,
+.sc-dialog-backdrop .sc-report-dialog textarea:focus{border-color:#d2a84d;box-shadow:0 0 0 3px #d2a84d25}
+.sc-dialog-backdrop .sc-report-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.sc-dialog-backdrop .sc-report-actions>*{flex:1}
