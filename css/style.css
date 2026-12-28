@@ -4100,3 +4100,35 @@ body{font-size:15px!important}
 .sc-dialog-backdrop .sc-story-video .sc-story-sound:hover{opacity:.92!important;outline:2px solid #f1d18c!important;outline-offset:2px!important}
 #socialCommunity .sc-feed-video .sc-video-sound:active,
 .sc-dialog-backdrop .sc-story-video .sc-story-sound:active{transform:scale(.92)!important}
+
+
+/* FINAL FIX — the outer ZawajBook welcome panel itself must be fully opaque */
+#socialCommunity #scGate,
+#socialCommunity .sc-gate#scGate,
+#scGate.sc-gate{
+ opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
+ background-color:#14244f!important;
+ background-image:linear-gradient(135deg,#241044 0%,#172b5b 48%,#0a1e43 100%)!important;
+ border:2px solid #d6b66e!important;border-radius:28px!important;
+ box-shadow:0 24px 60px #020817cc,0 0 0 4px #d6b66e24,inset 0 1px 0 #ffffff35!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+#socialCommunity #scGate::before,
+#socialCommunity .sc-gate#scGate::before,
+#scGate.sc-gate::before{
+ content:none!important;display:none!important;opacity:0!important;
+}
+#socialCommunity #scGate::after,
+#socialCommunity .sc-gate#scGate::after,
+#scGate.sc-gate::after{
+ opacity:.22!important;pointer-events:none!important;
+}
+#socialCommunity #scGate>b,
+#socialCommunity #scGate p,
+#socialCommunity #scGate .sc-gate-brand,
+#socialCommunity #scGate .sc-gate-foot{
+ position:relative!important;z-index:2!important;
+}
+#socialCommunity #scGate>b{color:#fff3d4!important}
+#socialCommunity #scGate p{color:#e0e9fa!important}
+#socialCommunity #scGate .sc-gate-foot{color:#c3d3ee!important}
