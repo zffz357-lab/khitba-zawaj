@@ -148,7 +148,7 @@ async function activateForCurrentUser(){
   showGate();return;
  }
  if(activeUserId===marriageUser.id)return;
- activeUserId=marriageUser.id;$('scGate').hidden=true;$('scApp').hidden=false;
+ activeUserId=marriageUser.id;$('scGate').hidden=true;$('scApp').hidden=false;$('socialCommunity').classList.add('sc-member-view');
  await loadEntitlements();await loadCommunity();startActivity();
  if(socialChannel){try{marriageDB.removeChannel(socialChannel)}catch(e){}}
  socialChannel=marriageDB.channel('social-notifications-'+marriageUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_social_notifications',filter:'recipient_id=eq.'+marriageUser.id},refreshUnread).on('postgres_changes',{event:'INSERT',schema:'public',table:'marriage_social_posts',filter:'post_type=eq.post'},()=>loadCommunity()).subscribe();
@@ -167,7 +167,7 @@ async function init(){
  await activateForCurrentUser();
 }
 function showGate(){
- $('scGate').hidden=false;$('scApp').hidden=true;
+ $('socialCommunity').classList.remove('sc-member-view');$('scGate').hidden=false;$('scApp').hidden=true;
  if(marriageUser&&marriageMember?.status!=='approved'){$('scGate').querySelector('b').textContent='حسابك بانتظار اعتماد الإدارة';$('scGate').querySelector('p').textContent='يظهر المجتمع للأعضاء الذين تمت الموافقة على عضويتهم فقط.';$('scLogin').hidden=true}
 }
 function featureOpen(name){if(socialTestMode)return true;if(!settings?.feature_flags?.[name])return false;if(['publish_media','stories','comments','follow'].includes(name))return isVip;return trialActive||isVip}
