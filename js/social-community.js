@@ -207,7 +207,7 @@ function showGate(){
  $('socialCommunity').classList.remove('sc-member-view');$('scGate').hidden=false;$('scApp').hidden=true;
  if(marriageUser&&marriageMember?.status!=='approved'){$('scGate').querySelector('b').textContent='حسابك بانتظار اعتماد الإدارة';$('scGate').querySelector('p').textContent='يظهر المجتمع للأعضاء الذين تمت الموافقة على عضويتهم فقط.';$('scLogin').hidden=true}
 }
-function featureOpen(name){if(socialTestMode)return true;if(settings?.feature_flags&&Object.prototype.hasOwnProperty.call(settings.feature_flags,name)&&settings.feature_flags[name]===false)return false;const trialable=['publish_media','stories','comments','follow'];if(trialable.includes(name))return trialActive||(isVip&&vipFeatures[name]!==false);const vipOnly=['browse_profiles','profile_visitors','vip_profile_details','view_vip_listings','advanced_search','priority_profile','exclusive_cosmetics'];if(vipOnly.includes(name))return isVip&&vipFeatures[name]!==false;if(!settings?.feature_flags?.[name])return false;return trialActive||(isVip&&vipFeatures[name]!==false)}
+function featureOpen(name){if(socialTestMode)return true;if(settings?.feature_flags&&Object.prototype.hasOwnProperty.call(settings.feature_flags,name)&&settings.feature_flags[name]===false)return false;const trialable=['publish_media','stories','follow'];if(trialable.includes(name))return trialActive||(isVip&&vipFeatures[name]!==false);const vipOnly=['browse_profiles','profile_visitors','vip_profile_details','view_vip_listings','advanced_search','priority_profile','exclusive_cosmetics'];if(vipOnly.includes(name))return isVip&&vipFeatures[name]!==false;if(!settings?.feature_flags?.[name])return false;return trialActive||(isVip&&vipFeatures[name]!==false)}
 function vipNotice(feature){
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop sc-vip-upsell-backdrop';
  modal.innerHTML='<div class="sc-dialog sc-vip-upsell"><button class="sc-dialog-close" type="button">×</button><div class="sc-vip-upsell-mark">VIP ✦</div><h3>افتح تجربة زواج بوك الكاملة</h3><p>ميزة «'+esc(feature)+'» متاحة ضمن باقات VIP. فعّل باقتك واستمتع بتصفح أوسع وميزات أكثر.</p><button class="sc-gold-btn" id="scVipExplore" type="button">استعرض باقات VIP</button><button class="sc-vip-later" type="button">لاحقاً</button></div>';
@@ -228,7 +228,7 @@ async function loadEntitlements(){
  }
  isVip=!!activeSubs.length;const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
  $('scEntitlement').textContent=socialTestMode?'صلاحيات اختبار مؤقتة لحسابك':isVip?'عضوية VIP '+({silver:'فضية',gold:'ذهبية',royal:'ملكية'}[vipTier]||'فعّالة')+' · مزايا باقتك متاحة':trialActive?'عضوية مجانية · التصفح والإعجاب متاحان، والميزات المميزة لـ VIP':'عضوية مجانية · 5 إعجابات يومياً · طلبا تعارف أسبوعياً';
- $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل لحسابك.':isVip?'عضوية VIP فعّالة: أدوات النشر والتفاعل متاحة وفق مزايا باقتك.':'يمكنك التصفح والإعجاب 5 مرات يومياً وإرسال طلبَي تعارف أسبوعياً. الصور والفيديو والتعليقات والمتابعة ونشر الستوري حصرياً لـ VIP.';
+ $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل لحسابك.':isVip?'عضوية VIP فعّالة: '+(vipTier==='silver'?'10 تعليقات و4 طلبات صداقة يومياً.':vipTier==='gold'?'20 تعليقاً و7 طلبات صداقة يومياً، مع عرض إعجابات الرجال فقط.':'تعليقات وطلبات صداقة بلا حد، مع عرض إعجابات الرجال والنساء.'):'يمكنك التصفح والإعجاب 5 مرات يومياً وإرسال طلبَي تعارف أسبوعياً. التعليقات والصداقة والمراسلة الخاصة تتطلب VIP.';
  $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=false;$('scMedia').disabled=false;document.querySelector('label[for="scMedia"]')?.classList.remove('sc-disabled');$('scAsStory').disabled=false;
  $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';const wheelEntry=$('scWomenWheelEntry');if(wheelEntry)wheelEntry.hidden=marriageMember?.gender!=='female';
  const {data:p}=await marriageDB.from('marriage_member_profiles').select('nickname,avatar').eq('user_id',marriageUser.id).maybeSingle();
@@ -704,11 +704,9 @@ function bindImageViewer(root){
 }
 async function showNotifications(){
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><span class="sc-profile-label">مركز التنبيهات</span><h3>إشعاراتك</h3><div id="scNoticeList">جارٍ التحميل...</div></div>';document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
- const {data,error}=await marriageDB.from('marriage_social_notifications').select('id,actor_id,kind,entity_id,body,created_at,read_at').eq('recipient_id',marriageUser.id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await marriageDB.rpc('marriage_social_get_notifications');
  const list=$('scNoticeList');if(error){list.textContent='تعذر تحميل الإشعارات.';return}if(!data?.length){list.innerHTML='<p class="sc-private-note">لا توجد إشعارات جديدة.</p>';return}
- const actorIds=[...new Set(data.map(n=>n.actor_id).filter(Boolean))];let actorMap={};
- if(actorIds.length){const {data:pub}=await marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:actorIds});actorMap=pub||{}}
- const canShowLikeActor=n=>n.kind!=='like'||(vipTier==='royal'&&isVip)||(vipTier==='gold'&&isVip&&actorMap[n.actor_id]?.gender==='male');
+ const canShowLikeActor=n=>n.kind!=='like'||!!n.actor_id;
  const actionFor=n=>n.kind==='friend_request'?'<button data-notice-action="friends" type="button">مراجعة طلب الصداقة</button>':(['private_request','private_message','private_response'].includes(n.kind)?'<button data-notice-action="messages" type="button">فتح الرسائل</button>':n.kind==='post_report'?'<span class="sc-admin-report-note">بلاغ إداري جديد</span>':'');
  list.innerHTML=data.map(n=>'<div class="sc-notice '+(n.read_at?'':'is-unread')+'"><b>'+esc(n.body||'إشعار جديد')+'</b><small>'+fmt(n.created_at)+'</small>'+(n.actor_id&&canShowLikeActor(n)?'<button type="button" class="sc-notice-profile" data-notice-profile="'+n.actor_id+'">عرض الملف الشخصي</button>':'')+actionFor(n)+'</div>').join('');
  list.querySelectorAll('[data-notice-profile]').forEach(btn=>btn.onclick=()=>{modal.remove();showProfile(btn.dataset.noticeProfile)});
