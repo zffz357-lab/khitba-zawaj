@@ -4239,3 +4239,70 @@ body{font-size:15px!important}
 .sc-dialog-backdrop .sc-dialog .sc-cosmetics span{background:linear-gradient(120deg,#fff6dc,#ead6a7)!important;color:#65491c!important;border-color:#d6b66e!important}
 .sc-dialog-backdrop .sc-dialog .sc-profile-pills span{background:linear-gradient(145deg,#fff8e8,#eee2c6)!important;color:#244764!important}
 .sc-dialog-backdrop .sc-dialog #scProfileDetails *{text-shadow:none}
+
+
+/* VIP cosmetics refresh: real visible frames, not a halo around the name */
+#socialCommunity .sc-avatar.sc-avatar-frame,
+#socialCommunity .sc-story-avatar.sc-avatar-frame,
+#socialCommunity .sc-own-avatar.sc-avatar-frame,
+.sc-dialog-backdrop .sc-profile-emblem.sc-avatar-frame{
+ position:relative!important;overflow:visible!important;isolation:isolate!important;
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+#socialCommunity .sc-avatar.sc-avatar-frame::after,
+#socialCommunity .sc-story-avatar.sc-avatar-frame::after,
+#socialCommunity .sc-own-avatar.sc-avatar-frame::after,
+.sc-dialog-backdrop .sc-profile-emblem.sc-avatar-frame::after{
+ content:"";position:absolute;inset:-7px;z-index:6;pointer-events:none;
+ border:5px double #f4d17c;border-radius:inherit;
+ box-shadow:inset 0 0 0 2px #fff9,0 0 0 2px #9b6b27,0 0 0 5px #f4d17c66,0 7px 18px #3a281c55;
+}
+#socialCommunity .sc-avatar.sc-frame-royal::after,#socialCommunity .sc-story-avatar.sc-frame-royal::after,#socialCommunity .sc-own-avatar.sc-frame-royal::after,.sc-dialog-backdrop .sc-profile-emblem.sc-frame-royal::after{inset:-9px;border:6px double #ffe5a0;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #9c641b,0 0 0 6px #d9a83f,0 0 20px 6px #f2c65d,0 8px 20px #39270f77}
+#socialCommunity .sc-avatar.sc-frame-silver::after,#socialCommunity .sc-story-avatar.sc-frame-silver::after,#socialCommunity .sc-own-avatar.sc-frame-silver::after,.sc-dialog-backdrop .sc-profile-emblem.sc-frame-silver::after{border-color:#edf4fc;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #6d819b,0 0 0 5px #b8c8da,0 0 17px 4px #d9e5f3}
+#socialCommunity .sc-avatar.sc-frame-blue::after,#socialCommunity .sc-story-avatar.sc-frame-blue::after,#socialCommunity .sc-own-avatar.sc-frame-blue::after,.sc-dialog-backdrop .sc-profile-emblem.sc-frame-blue::after{border-color:#8ed8ff;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #1769aa,0 0 0 5px #42a8e9,0 0 18px 5px #58c5ff}
+#socialCommunity .sc-avatar.sc-frame-emerald::after,#socialCommunity .sc-story-avatar.sc-frame-emerald::after,#socialCommunity .sc-own-avatar.sc-frame-emerald::after,.sc-dialog-backdrop .sc-profile-emblem.sc-frame-emerald::after{border-color:#a5f2d1;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #176b53,0 0 0 5px #2aa77e,0 0 18px 5px #57d5a5}
+#socialCommunity .sc-avatar.sc-frame-rose::after,#socialCommunity .sc-story-avatar.sc-frame-rose::after,#socialCommunity .sc-own-avatar.sc-frame-rose::after,.sc-dialog-backdrop .sc-profile-emblem.sc-frame-rose::after{border-color:#ffd0e5;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #8f3c65,0 0 0 5px #d66b9c,0 0 18px 5px #f08fbd}
+#socialCommunity .sc-avatar.sc-frame-midnight::after,#socialCommunity .sc-story-avatar.sc-frame-midnight::after,#socialCommunity .sc-own-avatar.sc-frame-midnight::after,.sc-dialog-backdrop .sc-profile-emblem.sc-frame-midnight::after{border-color:#b9c7e9;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #303e69,0 0 0 5px #596fae,0 0 18px 5px #7f9bdc}
+#socialCommunity .sc-profile-emblem.sc-avatar-frame{overflow:visible!important;margin-bottom:16px!important}
+#socialCommunity .sc-profile-emblem.sc-avatar-frame img{border-radius:16px!important}
+.sc-item-preview-frame.sc-frame-blue{border-color:#8ed8ff;box-shadow:0 0 0 2px #fff,0 0 0 5px #1769aa,0 0 15px 5px #58c5ff}
+.sc-item-preview-frame.sc-frame-emerald{border-color:#a5f2d1;box-shadow:0 0 0 2px #fff,0 0 0 5px #176b53,0 0 15px 5px #57d5a5}
+.sc-item-preview-frame.sc-frame-rose{border-color:#ffd0e5;box-shadow:0 0 0 2px #fff,0 0 0 5px #8f3c65,0 0 15px 5px #f08fbd}
+.sc-item-preview-frame.sc-frame-midnight{border-color:#b9c7e9;box-shadow:0 0 0 2px #fff,0 0 0 5px #303e69,0 0 15px 5px #7f9bdc}
+.sc-name-tone-emerald .sc-name-text,.sc-item-preview-name.sc-name-tone-emerald{color:#16866b!important;text-shadow:0 0 7px #73e0b8,0 0 15px #35b58b!important;font-weight:950!important}
+.sc-name-tone-rose .sc-name-text,.sc-item-preview-name.sc-name-tone-rose{color:#c45b91!important;text-shadow:0 0 7px #f6b6d5,0 0 15px #df78ae!important;font-weight:950!important}
+.sc-name-tone-midnight .sc-name-text,.sc-item-preview-name.sc-name-tone-midnight{color:#526aab!important;text-shadow:0 0 7px #a9baf0,0 0 15px #718bd3!important;font-weight:950!important}
+.sc-crown-blue{background:radial-gradient(circle at 35% 25%,#e6f8ff,#63b7e9 55%,#17558c)!important;color:#103c66!important}
+.sc-crown-emerald{background:radial-gradient(circle at 35% 25%,#e5fff4,#5bc79d 55%,#176b53)!important;color:#124c3a!important}
+.sc-crown-rose{background:radial-gradient(circle at 35% 25%,#fff0f7,#e98bb9 55%,#8f3c65)!important;color:#6b2348!important}
+.sc-item-preview{min-width:52px;min-height:46px}
+.sc-item-preview-frame{width:48px;height:48px}
+.sc-inventory-copy>span:last-child b{font-size:12px!important;color:#193650!important}
+.sc-inventory-copy>span:last-child small{font-size:10px!important;color:#60758a!important;line-height:1.55}
+.sc-cabinet-section{padding:15px!important;margin:15px 0 19px!important;border:1px solid #d9c79e!important;box-shadow:0 6px 18px #213c5c0b}
+.sc-cabinet-section-head b{font-size:14px!important}
+.sc-cabinet-section>p{font-size:11px!important;color:#536b7e!important;line-height:1.7}
+.sc-cabinet-empty{font-size:12px!important;color:#66798b!important;padding:17px!important}
+.sc-cabinet-section .sc-inventory-item{padding:13px 4px!important;gap:12px!important}
+.sc-cabinet-section .sc-inventory-item button{font-size:10px!important;min-height:36px!important;min-width:112px!important}
+.sc-dialog-backdrop .sc-dialog #scCabinetList{color:#193650!important}
+.sc-dialog-backdrop .sc-dialog .sc-cabinet-stats small{color:#61778d!important;font-size:10px!important}
+.sc-dialog-backdrop .sc-dialog .sc-cabinet-stats b{font-size:23px!important;color:#193650!important}
+
+/* Sound opt-in: tiny translucent first-visit button; it disappears after activation */
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound{width:29px!important;height:29px!important;right:9px!important;bottom:9px!important;border:1px solid #ffffff55!important;background:#06172b55!important;color:#fff!important;font-size:12px!important;box-shadow:0 2px 8px #0005!important;backdrop-filter:blur(5px)!important;opacity:.78!important;padding:0!important}
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound[hidden]{display:none!important}
+
+/* Compact the two VIP discovery cards without shrinking the free category */
+.category.women-card,.category.men-card{min-height:178px!important;padding:15px 17px!important;border-radius:19px!important}
+.category.women-card .category-icon,.category.men-card .category-icon{width:40px!important;height:40px!important;font-size:21px!important;border-radius:13px!important}
+.category.women-card h3,.category.men-card h3{font-size:17px!important;margin:5px 0!important}
+.category.women-card p,.category.men-card p{font-size:11px!important;line-height:1.65!important;margin:3px 0!important}
+.category.women-card .category-label,.category.men-card .category-label{font-size:9px!important;padding:3px 8px!important;margin:5px 0!important}
+.category.women-card .flower-art,.category.men-card .crown-art{font-size:82px!important;opacity:.08!important}
+@media(max-width:700px){.category.women-card,.category.men-card{min-height:145px!important;padding:12px 14px!important}.category.women-card h3,.category.men-card h3{font-size:15px!important}.category.women-card p,.category.men-card p{font-size:10px!important;max-width:82%!important}.category.women-card .category-icon,.category.men-card .category-icon{width:35px!important;height:35px!important;font-size:18px!important}}
+
+/* Give the Zawaj Book entry and full community surface a restrained premium glow */
+.social-community-launch{box-shadow:0 0 0 1px #d7bb7b,0 0 18px 3px #d8b86b55,0 12px 34px #142b4c22!important}
+#socialCommunity{box-shadow:0 0 0 1px #d9bd7d,0 0 0 4px #d9bd7d22,0 0 30px 7px #d8b86b44,0 18px 48px #10274622!important}
+@media(prefers-reduced-motion:reduce){#socialCommunity .sc-avatar.sc-avatar-frame::after,#socialCommunity .sc-story-avatar.sc-avatar-frame::after,#socialCommunity .sc-own-avatar.sc-avatar-frame::after,.sc-dialog-backdrop .sc-profile-emblem.sc-avatar-frame::after{animation:none!important}}
