@@ -46,7 +46,7 @@ jobs:
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
           grep -q "vipPackagesList" /tmp/pages-check.out
-          grep -q 'js/app.js?v=20261228-vip-post-entitlement-2' /tmp/pages-check.out
+          grep -q 'js/app.js?v=20261228-vip-post-entitlement-3' /tmp/pages-check.out
           grep -q 'sw.js?v=20261228-37' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
@@ -64,7 +64,7 @@ jobs:
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261228-launch-settings-2"
           check "/css/style.css?v=20261228-vip-listing-gate-1"
-          check "/js/app.js?v=20261228-vip-post-entitlement-2"
+          check "/js/app.js?v=20261228-vip-post-entitlement-3"
           grep -q "vip-listing-access-card" /tmp/pages-check.out
           grep -q "loadVipPackages" /tmp/pages-check.out
           check "/js/card-preview.js?v=20261216-1"
