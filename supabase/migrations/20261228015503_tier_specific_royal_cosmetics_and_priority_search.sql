@@ -3,7 +3,6 @@ alter table public.marriage_social_inventory_catalog add column if not exists re
 alter table public.marriage_social_inventory_catalog drop constraint if exists marriage_social_inventory_catalog_required_vip_feature_check;
 alter table public.marriage_social_inventory_catalog add constraint marriage_social_inventory_catalog_required_vip_feature_check
  check (required_vip_feature is null or required_vip_feature in ('exclusive_cosmetics','priority_profile','advanced_search'));
-create unique index if not exists marriage_social_inventory_catalog_code_uidx on public.marriage_social_inventory_catalog(code);
 CREATE OR REPLACE FUNCTION public.marriage_social_has_feature(p_user_id uuid, p_feature text)
  RETURNS boolean
  LANGUAGE plpgsql
