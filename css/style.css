@@ -3274,3 +3274,14 @@ body.sc-community-open{overflow:hidden!important}
 .sc-coming-soon-logo{font-size:27px;font-weight:1000;color:#e5c16c;text-shadow:0 0 18px #e6c46d88}
 .sc-coming-soon-logo em{font-style:normal;color:#82c5ff}
 .sc-coming-soon-countdown{margin:18px 0;padding:13px;border:1px solid #c8a55d66;border-radius:14px;background:#ffffff0b;color:#f5d88e;font-size:15px;font-weight:900;direction:rtl}
+
+/* Premium ZawajBook launcher shimmer */
+#online-teaser.social-community-launch{position:relative;isolation:isolate;overflow:hidden;border:1px solid #c8a55d99;box-shadow:0 16px 42px #071a3540,0 0 24px #d8b15d25}
+#online-teaser.social-community-launch::after{content:"";position:absolute;inset:-120% auto -120% -45%;width:35%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff20,#f6d88c55,#ffffff16,transparent);animation:sc-launch-shimmer 7s ease-in-out infinite;pointer-events:none;z-index:-1}
+#online-teaser .sc-launch-brand{filter:drop-shadow(0 0 12px #d6b15d44)}
+#online-teaser .sc-launch-btn{box-shadow:0 9px 22px #071b3d55,0 0 18px #d8b15d33;border:1px solid #e6ca82;transition:transform .18s ease,box-shadow .18s ease}
+#online-teaser .sc-launch-btn:active{transform:translateY(2px) scale(.985)}
+#online-teaser.is-coming-soon{border-color:#e4c36f;box-shadow:0 0 0 1px #e4c36f33,0 0 32px #e4c36f44}
+#online-teaser.is-coming-soon .online-coming-badge{background:linear-gradient(120deg,#f8e6ae,#c79a48);color:#39270a}
+@keyframes sc-launch-shimmer{0%,55%{left:-45%;opacity:0}65%{opacity:1}100%{left:135%;opacity:0}}
+@media(prefers-reduced-motion:reduce){#online-teaser.social-community-launch::after{animation:none}}
