@@ -288,7 +288,7 @@ async function submitAuth(event) {
         user_id:data.user.id,
         phone:phoneToStore,
         gender,
-        status:'pending',
+        status:'approved',
         adult_confirmed:true,
         terms_version:'2026-12-15-v1'
       });
@@ -306,7 +306,7 @@ async function submitAuth(event) {
       marriageMember = member;
       setAuthGenderTheme(member.gender);
       updateLoginButton();
-      authMessage('تم إنشاء حسابك بنجاح. طلب العضوية الآن بانتظار موافقة الإدارة.');
+      authMessage('أهلاً بك في خطبة وزواج! تم تفعيل عضويتك فوراً، ويمكنك الآن تصفح الموقع وإرسال طلب الزواج لمراجعته من الإدارة.');
       // Once signup succeeds, close the welcome/login panel and let the member
       // continue into the site. updateLoginButton() above hides the intro hero.
       window.setTimeout(() => closeModal('loginModal'), 1400);
