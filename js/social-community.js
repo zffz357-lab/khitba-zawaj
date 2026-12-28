@@ -211,9 +211,16 @@ async function loadEntitlements(){
  const {data:s}=await marriageDB.from('marriage_social_settings').select('*').eq('id',true).maybeSingle();settings=s||{};
  const now=Date.now();trialActive=!!settings.trial_enabled&&now>=new Date(settings.trial_started_at).getTime()&&now<new Date(settings.trial_ends_at).getTime();
  const nowIso=new Date().toISOString();
- const [{data:subs},{data:memberVip},{data:testMode}]=await Promise.all([marriageDB.from('marriage_vip_subscriptions').select('id,package_id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','waived']).lte('starts_at',nowIso).gt('ends_at',nowIso).limit(1),marriageDB.from('marriage_members').select('vip_men_access,vip_women_access').eq('user_id',marriageUser.id).maybeSingle(),marriageDB.rpc('marriage_social_is_test_mode')]);socialTestMode=!!testMode;
- vipFeatures={};vipTier='silver';if(subs?.[0]?.package_id){const {data:pack}=await marriageDB.from('marriage_vip_packages').select('tier,feature_flags').eq('id',subs[0].package_id).maybeSingle();vipFeatures=pack?.feature_flags||{};vipTier=pack?.tier||'silver';}
- isVip=!!((subs&&subs.length)&&(memberVip?.vip_men_access||memberVip?.vip_women_access));const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
+ const [{data:subs},{data:memberVip},{data:testMode}]=await Promise.all([marriageDB.from('marriage_vip_subscriptions').select('id,package_id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','waived']).lte('starts_at',nowIso).gt('ends_at',nowIso),marriageDB.from('marriage_members').select('vip_men_access,vip_women_access').eq('user_id',marriageUser.id).maybeSingle(),marriageDB.rpc('marriage_social_is_test_mode')]);socialTestMode=!!testMode;
+ const activeSubs=subs||[];vipFeatures={};vipTier='silver';
+ if(activeSubs.some(x=>!x.package_id)){vipFeatures={};}
+ else if(activeSubs.length){
+  const packageIds=[...new Set(activeSubs.map(x=>x.package_id).filter(Boolean))];
+  const {data:plans,error:plansError}=await marriageDB.from('marriage_vip_packages').select('tier,feature_flags').in('id',packageIds);
+  if(plansError||!plans?.length){vipFeatures={publish_text:false,publish_media:false,stories:false,comments:false,follow:false,browse_profiles:false,profile_visitors:false,vip_profile_details:false,view_vip_listings:false,advanced_search:false,priority_profile:false,exclusive_cosmetics:false};}
+  else{const rank={silver:1,gold:2,royal:3};for(const plan of plans){if((rank[plan.tier]||0)>(rank[vipTier]||0))vipTier=plan.tier;for(const [key,value] of Object.entries(plan.feature_flags||{})){vipFeatures[key]=!!vipFeatures[key]||value===true;}}}
+ }
+ isVip=!!(activeSubs.length&&(memberVip?.vip_men_access||memberVip?.vip_women_access));const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
  $('scEntitlement').textContent=socialTestMode?'صلاحيات اختبار مؤقتة لحسابك':isVip?'عضوية VIP '+({silver:'فضية',gold:'ذهبية',royal:'ملكية'}[vipTier]||'فعّالة')+' · مزايا باقتك متاحة':trialActive?'عضوية مجانية · التصفح والإعجاب متاحان، والميزات المميزة لـ VIP':'عضوية مجانية · 5 إعجابات يومياً · طلبا تعارف أسبوعياً';
  $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل لحسابك.':isVip?'عضوية VIP فعّالة: أدوات النشر والتفاعل متاحة وفق مزايا باقتك.':'يمكنك التصفح والإعجاب 5 مرات يومياً وإرسال طلبَي تعارف أسبوعياً. الصور والفيديو والتعليقات والمتابعة ونشر الستوري حصرياً لـ VIP.';
  $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=false;$('scMedia').disabled=false;document.querySelector('label[for="scMedia"]')?.classList.remove('sc-disabled');$('scAsStory').disabled=false;
