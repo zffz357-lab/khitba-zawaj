@@ -277,21 +277,43 @@ async function loadCommunity(){
 }
 function author(id){
   const p=profiles[id]||{},name=p.nickname||'عضو المجتمع',cos=profileCosmetics[id]||[];
-  const colorItem=cos.find(x=>x.category==='name_color'),visual=colorItem?.visual||{},color=String(visual.color||'');
-  const nameColor=/^#[0-9a-f]{6}$/i.test(color)?color:'';
-  const nameRoyal=visual.glow==='royal'||String(visual.tone||'')==='royal';
+  const byCategory=category=>cos.find(x=>x.category===category)||null;
+  const frameItem=byCategory('avatar_frame'),nameItem=byCategory('name_color'),glowItem=byCategory('glow'),crownItem=byCategory('crown'),badgeItem=byCategory('badge'),titleItem=byCategory('title');
+  const toneOf=(item,fallback='')=>{
+   const v=item?.visual||{},raw=String(v.tone||v.frame||v.crown||'').toLowerCase();
+   if(['royal','gold','silver','blue'].includes(raw))return raw;
+   const code=String(item?.code||'').toLowerCase();
+   return ['royal','gold','silver','blue'].find(t=>code.includes(t))||fallback;
+  };
+  const frameTone=toneOf(frameItem,'gold'),nameTone=toneOf(glowItem,toneOf(nameItem,'custom'));
+  const rawColor=String(nameItem?.visual?.color||''),nameColor=/^#[0-9a-f]{6}$/i.test(rawColor)?rawColor:'';
+  const nameGlow=!!glowItem||!!nameItem?.visual?.glow;
+  const crownTone=toneOf(crownItem,'gold'),crownSymbol=crownTone==='royal'?'♛':crownTone==='silver'?'♕':'♛';
+  const badgeLabel=badgeItem?.visual?.badge==='veteran'?'مخضرم':badgeItem?.name||'';
+  const titleLabel=String(titleItem?.visual?.title||titleItem?.name||'');
   const avatarSrc=profileAvatarUrls[id]||(p.avatar&&String(p.avatar).startsWith('http')?p.avatar:'');
-  return {name,gender:p.gender==='female'?'عضوة':'عضو',joined:p.joined,avatar:avatarSrc?'<img alt="" src="'+esc(avatarSrc)+'">':(p.avatar&&!String(p.avatar).includes('/')?esc(p.avatar):esc(name.charAt(0)||'♡')),nameColor,nameRoyal,glow:cos.some(x=>x.category==='glow')||nameRoyal,crown:cos.some(x=>x.category==='crown'),frame:cos.some(x=>x.category==='avatar_frame'),cosmetics:cos};
+  return {name,gender:p.gender==='female'?'عضوة':'عضو',joined:p.joined,
+   avatar:avatarSrc?'<img alt="" src="'+esc(avatarSrc)+'">':(p.avatar&&!String(p.avatar).includes('/')?esc(p.avatar):esc(name.charAt(0)||'♡')),
+   nameColor,nameTone,nameGlow,frame:!!frameItem,frameTone,crown:!!crownItem,crownTone,crownSymbol,
+   badgeLabel,titleLabel,cosmetics:cos};
  }
- function nameMarkup(a){return (a.crown?'<span class="sc-crown">♛</span>':'')+esc(a.name)}
+ function nameMarkup(a){
+  const style=a.nameColor?' style="--sc-name-color:'+a.nameColor+'"':'';
+  return (a.crown?'<span class="sc-crown sc-crown-'+a.crownTone+'" aria-label="تاج '+a.crownTone+'">'+a.crownSymbol+'</span>':'')+
+   '<span class="sc-name-text"'+style+'>'+esc(a.name)+'</span>'+
+   (a.badgeLabel?'<span class="sc-name-insignia sc-name-badge">✦ '+esc(a.badgeLabel)+'</span>':'')+
+   (a.titleLabel?'<span class="sc-name-insignia sc-name-title">'+esc(a.titleLabel)+'</span>':'');
+ }
  function nameAttrs(a,extraClass){
-  const classes=[a.glow?'sc-name-glow':'',a.nameRoyal?'sc-name-royal':'',extraClass||''].filter(Boolean).join(' ');
-  return (a.nameColor?' style="color:'+a.nameColor+'"':'')+(classes?' class="'+classes+'"':'');
+  const tone=['royal','gold','silver','blue','custom'].includes(a.nameTone)?a.nameTone:'custom';
+  const classes=[a.nameGlow?'sc-name-glow':'','sc-name-tone-'+tone,extraClass||''].filter(Boolean).join(' ');
+  return classes?' class="'+classes+'"':'';
  }
+ function frameAttrs(a){return a.frame?' sc-avatar-frame sc-frame-'+a.frameTone:''}
  function renderStories(){
- const host=$('scStories'),own=author(marriageUser.id),ownStory=stories.some(x=>x.author_id===marriageUser.id),ownAvatar=$('scOwnAvatar');if(ownAvatar){ownAvatar.classList.toggle('has-story',ownStory);ownAvatar.classList.toggle('sc-avatar-frame',own.frame);ownAvatar.innerHTML=own.avatar;}let html='<button class="sc-story-add" id="scStoryAdd" type="button"><span class="sc-story-avatar'+(own.frame?' sc-avatar-frame':'')+(ownStory?' has-story':'')+'">'+own.avatar+'</span><b>أضف لحظتك'+(featureOpen('stories')?'':' · VIP')+'</b><small>＋</small></button>'; 
+ const host=$('scStories'),own=author(marriageUser.id),ownStory=stories.some(x=>x.author_id===marriageUser.id),ownAvatar=$('scOwnAvatar');if(ownAvatar){ownAvatar.classList.toggle('has-story',ownStory);ownAvatar.classList.toggle('sc-avatar-frame',own.frame);['royal','gold','silver'].forEach(t=>ownAvatar.classList.toggle('sc-frame-'+t,own.frameTone===t));ownAvatar.innerHTML=own.avatar;}let html='<button class="sc-story-add" id="scStoryAdd" type="button"><span class="sc-story-avatar'+frameAttrs(own)+(ownStory?' has-story':'')+'">'+own.avatar+'</span><b>أضف لحظتك'+(featureOpen('stories')?'':' · VIP')+'</b><small>＋</small></button>'; 
  const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});
- let start=0;for(const [uid,list] of groups){const a=author(uid);html+='<button class="sc-story-card" data-story-index="'+start+'" type="button"><span class="sc-story-avatar has-story'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+list.length+' لحظة</small></button>';start+=list.length}
+ let start=0;for(const [uid,list] of groups){const a=author(uid);html+='<button class="sc-story-card" data-story-index="'+start+'" type="button"><span class="sc-story-avatar has-story'+frameAttrs(a)+'">'+a.avatar+'</span><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+list.length+' لحظة</small></button>';start+=list.length}
  host.innerHTML=html;$('scStoryAdd').onclick=()=>{if(!featureOpen('stories')){vipNotice('نشر الستوري');return}$('scAsStory').checked=true;refreshPostLimit();$('scPostBody').focus();$('scComposer').scrollIntoView({behavior:'smooth',block:'center'})};
  host.querySelectorAll('[data-story-index]').forEach(b=>b.onclick=()=>openStory(Number(b.dataset.storyIndex)));
 }
@@ -539,7 +561,7 @@ async function showProfile(uid){
  ]);
  const vipTierLabel=publicVipTier==='royal'?'<span class="sc-vip-tier-badge royal">♛ VIP ملكي</span>':publicVipTier==='gold'?'<span class="sc-vip-tier-badge gold">✦ VIP ذهبي</span>':publicVipTier==='silver'?'<span class="sc-vip-tier-badge silver">✧ VIP فضي</span>':'';
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';
- modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-profile-cover"><span>زواج <em>بوك</em></span></div><div class="sc-profile-emblem'+(a.frame?' sc-profile-frame':'')+'">'+a.avatar+'</div><span class="sc-profile-label">الملف الشخصي</span><h3'+nameAttrs(a)+'>'+nameMarkup(a)+'</h3><div class="sc-profile-pills"><span>'+esc(level)+'</span><span>' +a.gender+'</span>'+vipTierLabel+'</div><p>عضو منذ '+joined+'</p>'+(cosmetics?.length?'<div class="sc-cosmetics">'+cosmetics.map(x=>'<span>'+esc(x.name)+'</span>').join('')+'</div>':'')+'<div id="scProfileDetails">'+(profileError?'<p class="sc-private-note">تعذر تحميل التفاصيل حالياً.</p>':profileDetailsMarkup(details))+'</div>'+(own?'<button class="sc-gold-btn" id="scProfileVisitors" type="button">👁 زوار ملفي ('+Number(visitorCount||0)+')'+(featureOpen('profile_visitors')?' · عرض الأسماء':' · الأسماء VIP')+'</button><button class="sc-gold-btn" id="scProfileEdit" type="button">تعديل معلوماتي وخصوصيتي</button>':'<button class="sc-gold-btn" id="scProfileFollow" type="button">'+(followed.has(uid)?'✓ تتابعه':'＋ متابعة')+(featureOpen('follow')?'':' · VIP')+'</button><button class="sc-outline-btn" id="scProfileIntro" type="button">✉ طلب التعارف'+(isVip?'':' · طلبان أسبوعياً')+'</button><button class="sc-outline-btn" id="scProfileItemGift" type="button">✧ إهداء مقتنى</button><button class="sc-outline-btn" id="scProfileGift" type="button">✧ إهداء VIP</button>')+'</div>';
+ modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-profile-cover"><span>زواج <em>بوك</em></span></div><div class="sc-profile-emblem'+(a.frame?' sc-avatar-frame sc-profile-frame sc-frame-'+a.frameTone:'')+'">'+a.avatar+'</div><span class="sc-profile-label">الملف الشخصي</span><h3'+nameAttrs(a)+'>'+nameMarkup(a)+'</h3><div class="sc-profile-pills"><span>'+esc(level)+'</span><span>' +a.gender+'</span>'+vipTierLabel+'</div><p>عضو منذ '+joined+'</p>'+(cosmetics?.length?'<div class="sc-cosmetics">'+cosmetics.map(x=>'<span>'+esc(x.name)+'</span>').join('')+'</div>':'')+'<div id="scProfileDetails">'+(profileError?'<p class="sc-private-note">تعذر تحميل التفاصيل حالياً.</p>':profileDetailsMarkup(details))+'</div>'+(own?'<button class="sc-gold-btn" id="scProfileVisitors" type="button">👁 زوار ملفي ('+Number(visitorCount||0)+')'+(featureOpen('profile_visitors')?' · عرض الأسماء':' · الأسماء VIP')+'</button><button class="sc-gold-btn" id="scProfileEdit" type="button">تعديل معلوماتي وخصوصيتي</button>':'<button class="sc-gold-btn" id="scProfileFollow" type="button">'+(followed.has(uid)?'✓ تتابعه':'＋ متابعة')+(featureOpen('follow')?'':' · VIP')+'</button><button class="sc-outline-btn" id="scProfileIntro" type="button">✉ طلب التعارف'+(isVip?'':' · طلبان أسبوعياً')+'</button><button class="sc-outline-btn" id="scProfileItemGift" type="button">✧ إهداء مقتنى</button><button class="sc-outline-btn" id="scProfileGift" type="button">✧ إهداء VIP</button>')+'</div>';
  document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
  modal.querySelector('#scProfileVisitors')?.addEventListener('click',()=>{modal.remove();showProfileVisitors()});
  modal.querySelector('#scProfileEdit')?.addEventListener('click',()=>{modal.remove();showMyProfileEditor()});
@@ -618,15 +640,26 @@ async function showNotifications(){
 async function refreshUnread(){const {count}=await marriageDB.from('marriage_social_notifications').select('id',{count:'exact',head:true}).eq('recipient_id',marriageUser.id).is('read_at',null);$('scUnreadDot').hidden=!(count>0)}
 async function showCabinet(){
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><span class="sc-profile-label">مقتنياتك وإنجازاتك</span><h3>خزانتي</h3><div id="scCabinetList">جارٍ تجهيز الخزانة...</div></div>';document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
- const [{data:items},{data:act},{data:achievements},{data:itemGifts},{data:vipGifts},{data:catalog}]=await Promise.all([marriageDB.from('marriage_social_inventory').select('id,item_id,equipped,display_on_profile,expires_at,source,item:marriage_social_inventory_catalog(name,category,vip_only,giftable,required_vip_feature)').eq('user_id',marriageUser.id).order('acquired_at',{ascending:false}),marriageDB.from('marriage_social_activity').select('total_active_seconds').eq('user_id',marriageUser.id).maybeSingle(),marriageDB.from('marriage_social_member_achievements').select('awarded_at,achievement:marriage_social_achievements(name,description)').eq('user_id',marriageUser.id).order('awarded_at',{ascending:false}),marriageDB.from('marriage_social_item_gifts').select('id,giver_id,recipient_id,created_at,item:marriage_social_inventory_catalog(name)').or('giver_id.eq.'+marriageUser.id+',recipient_id.eq.'+marriageUser.id).order('created_at',{ascending:false}).limit(30),marriageDB.from('marriage_social_vip_gift_requests').select('id,giver_id,recipient_id,package_months,source,activation_status,created_at').or('giver_id.eq.'+marriageUser.id+',recipient_id.eq.'+marriageUser.id).order('created_at',{ascending:false}).limit(30),marriageDB.from('marriage_social_inventory_catalog').select('id,code,name,category,level_required,vip_only,duration_days,required_vip_feature').eq('active',true).order('level_required',{ascending:true})]);
+ const [{data:items},{data:act},{data:achievements},{data:itemGifts},{data:vipGifts},{data:catalog}]=await Promise.all([marriageDB.from('marriage_social_inventory').select('id,item_id,equipped,display_on_profile,expires_at,source,item:marriage_social_inventory_catalog(name,code,category,visual,vip_only,giftable,required_vip_feature)').eq('user_id',marriageUser.id).order('acquired_at',{ascending:false}),marriageDB.from('marriage_social_activity').select('total_active_seconds').eq('user_id',marriageUser.id).maybeSingle(),marriageDB.from('marriage_social_member_achievements').select('awarded_at,achievement:marriage_social_achievements(name,description)').eq('user_id',marriageUser.id).order('awarded_at',{ascending:false}),marriageDB.from('marriage_social_item_gifts').select('id,giver_id,recipient_id,created_at,item:marriage_social_inventory_catalog(name)').or('giver_id.eq.'+marriageUser.id+',recipient_id.eq.'+marriageUser.id).order('created_at',{ascending:false}).limit(30),marriageDB.from('marriage_social_vip_gift_requests').select('id,giver_id,recipient_id,package_months,source,activation_status,created_at').or('giver_id.eq.'+marriageUser.id+',recipient_id.eq.'+marriageUser.id).order('created_at',{ascending:false}).limit(30),marriageDB.from('marriage_social_inventory_catalog').select('id,code,name,category,visual,level_required,vip_only,duration_days,required_vip_feature').eq('active',true).order('level_required',{ascending:true})]);
  const hours=Math.floor((act?.total_active_seconds||0)/3600),currentLevel=levelNumber(hours),level=levelLabel(hours);
  const validItems=(items||[]).filter(i=>!i.expires_at||new Date(i.expires_at)>new Date());
  const isPurchased=i=>/purchase|purchased|store|shop|checkout|paid/i.test(String(i.source||''));
  const activeItems=validItems.filter(i=>i.equipped),vaultItems=validItems.filter(i=>!i.equipped&&!isPurchased(i)),purchasedItems=validItems.filter(isPurchased);
+ const cosmeticPreview=item=>{
+  const cat=item?.category||'',v=item?.visual||{},tone=String(v.tone||v.frame||v.crown||'gold');
+  const safeTone=['royal','gold','silver','blue'].includes(tone)?tone:'gold';
+  if(cat==='avatar_frame')return '<span class="sc-item-preview sc-item-preview-frame sc-frame-'+safeTone+'"><i>♡</i></span>';
+  if(cat==='name_color')return '<span class="sc-item-preview sc-item-preview-name sc-name-tone-'+(v.glow==='royal'?'royal':safeTone)+'">اسمك</span>';
+  if(cat==='glow')return '<span class="sc-item-preview sc-item-preview-name sc-name-tone-'+safeTone+'">اسمك</span>';
+  if(cat==='crown')return '<span class="sc-item-preview sc-item-preview-crown sc-crown-'+safeTone+'">'+(safeTone==='silver'?'♕':'♛')+'</span>';
+  if(cat==='badge')return '<span class="sc-item-preview sc-item-preview-badge">✦ '+(v.badge==='veteran'?'مخضرم':'شارة')+'</span>';
+  if(cat==='title')return '<span class="sc-item-preview sc-item-preview-title">'+esc(v.title||item.name||'لقب')+'</span>';
+  return '<span class="sc-item-preview sc-item-preview-generic">✧</span>';
+ };
  const itemRow=i=>{
   const blocked=(i.item?.vip_only&&!isVip)||(i.item?.required_vip_feature&&!featureOpen(i.item.required_vip_feature));
   const sourceLabel=i.source==='gift'?'هدية مستلمة':i.source==='vip'?'ميزة VIP':i.source==='level'?'مكافأة مستوى':isPurchased(i)?'شراء':'مقتنى';
-  return '<div class="sc-inventory-item"><div><b>'+esc(i.item?.name||'مقتنى')+'</b><small>'+sourceLabel+(blocked?' · يتطلب باقة أعلى':'')+(i.expires_at?' · حتى '+fmt(i.expires_at):' · دائم')+'</small></div><button type="button" data-equip="'+i.id+'" data-equipped="'+(i.equipped?'true':'false')+'" '+(blocked?'disabled':'')+'>'+(i.equipped?'إلغاء التفعيل':'تفعيل على ملفي')+'</button></div>';
+  return '<div class="sc-inventory-item"><div class="sc-inventory-copy">'+cosmeticPreview(i.item)+'<span><b>'+esc(i.item?.name||'مقتنى')+'</b><small>'+sourceLabel+(blocked?' · يتطلب باقة أعلى':'')+(i.expires_at?' · حتى '+fmt(i.expires_at):' · دائم')+'</small></span></div><button type="button" data-equip="'+i.id+'" data-equipped="'+(i.equipped?'true':'false')+'" '+(blocked?'disabled':'')+'>'+(i.equipped?'إلغاء التفعيل':'تفعيل على ملفي')+'</button></div>';
  };
  const cabinetSection=(title,desc,list,empty)=>'<section class="sc-cabinet-section"><div class="sc-cabinet-section-head"><b>'+title+'</b><span>'+list.length+'</span></div><p>'+desc+'</p>'+(list.length?list.map(itemRow).join(''):'<div class="sc-cabinet-empty">'+empty+'</div>')+'</section>';
  $('scCabinetList').innerHTML='<div class="sc-cabinet-stats"><div><b>'+esc(level)+'</b><small>مستوى الحساب</small></div><div><b>'+hours+'</b><small>ساعة نشاط</small></div></div>'+
@@ -640,7 +673,7 @@ async function showCabinet(){
   const owned=ownedIds.has(item.id),vipBlocked=(item.vip_only&&!isVip)||(item.required_vip_feature&&!featureOpen(item.required_vip_feature)),levelBlocked=currentLevel<Number(item.level_required||1);
   const tierRequired=item.required_vip_feature==='exclusive_cosmetics'?'VIP ملكي':item.required_vip_feature==='advanced_search'?'VIP ذهبي أو ملكي':item.vip_only?'VIP':'';
   const lock=owned?(vipBlocked?'موجودة · فعّل '+tierRequired:'موجود في خزانتي'):vipBlocked?'يتطلب '+tierRequired:levelBlocked?'المستوى '+item.level_required+' مطلوب':'احصل عليه';
-  return '<div class="sc-inventory-item sc-store-item"><div><b>'+esc(item.name)+'</b><small>'+esc(categoryNames[item.category]||item.category)+' · المستوى '+Number(item.level_required||1)+(tierRequired?' · '+tierRequired:'')+(item.duration_days?' · '+item.duration_days+' يوم':' · دائم')+'</small></div><button type="button" data-claim-item="'+esc(item.code)+'" '+(owned||vipBlocked||levelBlocked?'disabled':'')+'>'+lock+'</button></div>';
+  return '<div class="sc-inventory-item sc-store-item"><div class="sc-inventory-copy">'+cosmeticPreview(item)+'<span><b>'+esc(item.name)+'</b><small>'+esc(categoryNames[item.category]||item.category)+' · المستوى '+Number(item.level_required||1)+(tierRequired?' · '+tierRequired:'')+(item.duration_days?' · '+item.duration_days+' يوم':' · دائم')+'</small></span></div><button type="button" data-claim-item="'+esc(item.code)+'" '+(owned||vipBlocked||levelBlocked?'disabled':'')+'>'+lock+'</button></div>';
  }).join('');
  $('scCabinetList').insertAdjacentHTML('beforeend','<h4 class="sc-achievements-title">متجر المقتنيات</h4><p class="sc-private-note">احصل على مقتنيات جديدة من المتجر أو مكافآت النشاط. كل مقتنى تضيفه سيظهر في خزنتك، ويمكنك تفعيله وقتما تريد.</p>'+(storeHtml||'<p class="sc-private-note">لا توجد مقتنيات متاحة حالياً.</p>'));
  $('scCabinetList').querySelectorAll('[data-claim-item]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await marriageDB.rpc('marriage_social_claim_inventory_item',{p_code:b.dataset.claimItem});if(error){toast(error.message);b.disabled=false;return}toast('تمت إضافة المقتنى إلى خزانة حسابك. فعّله ليظهر على ملفك.');modal.remove();showCabinet()});
