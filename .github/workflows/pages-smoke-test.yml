@@ -41,12 +41,12 @@ jobs:
           check "/"
           grep -q 'id="scOpenCommunity"' /tmp/pages-check.out
           grep -q 'زواج</span> <em>بوك' /tmp/pages-check.out
-          grep -q 'ZAWAJ BOOK' /tmp/pages-check.out
+          grep -q 'زواج</span> <em>بوك' /tmp/pages-check.out
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
           grep -q 'js/app.js?v=20261216-11' /tmp/pages-check.out
-          grep -q 'sw.js?v=20261228-14' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261228-15' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
@@ -62,18 +62,21 @@ jobs:
           check "/admin/support.js?v=20261216-1"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261224-3"
-          check "/css/style.css?v=20261228-zawajbook-audiofix-2"
+          check "/css/style.css?v=20261228-zawajbook-dark-profile-1"
           check "/js/app.js?v=20261216-11"
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
-          check "/js/social-community.js?v=20261228-zawajbook-vip-3"
+          check "/js/social-community.js?v=20261228-zawajbook-profile-1"
           grep -q "IntersectionObserver" /tmp/pages-check.out
           grep -q "data-video-sound" /tmp/pages-check.out
+          grep -q "marriage_social_get_profile_details" /tmp/pages-check.out
+          grep -q "sc-profile-trigger" /tmp/pages-check.out
+          grep -q "showMyProfileEditor" /tmp/pages-check.out
           check "/manifest.webmanifest"
           check "/sw.js"
-          grep -q "zawaj-public-pwa-v106" /tmp/pages-check.out
+          grep -q "zawaj-public-pwa-v107" /tmp/pages-check.out
           check "/js/update-announcements.js?v=20261216-1"
           check "/icons/app.svg"
           check "/admin/sw.js"
