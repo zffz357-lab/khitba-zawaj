@@ -274,7 +274,7 @@ async function previewMedia(){
   const uploadMime=mediaMime(upload,kind),ext=(String(upload.name||file.name).toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1]||({image:'jpg',video:'mp4',audio:'mp3'}[kind]);
   const path=marriageUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
   uploadingMedia=true;refreshPublishButton();await uploadMediaWithProgress(path,upload,uploadMime);
-  stagedMedia={path,type:kind,name:file.name};const status=$('scUploadProgressText');if(status)status.textContent='✓ الملف جاهز داخل المنشور — اضغط «نشر» لإظهاره في الخلاصة';const bar=$('scUploadProgressBar');if(bar)bar.style.width='100%';refreshPublishButton();
+  stagedMedia={path,type:kind,name:file.name};const status=$('scUploadProgressText');if(status)status.textContent='✓ تم رفع الملف';const bar=$('scUploadProgressBar');if(bar)bar.style.width='100%';refreshPublishButton();
  }catch(e){if(selection!==mediaSelectionToken)return;stagedMedia=null;uploadingMedia=false;const message=explainUploadError(e);const status=$('scUploadProgressText');if(status)status.textContent='فشل الرفع: '+message;toast(message);refreshPublishButton()}
 }
 function refreshPublishButton(){const btn=$('scPublish');if(!btn)return;const allowed=featureOpen('publish_text')||featureOpen('publish_media')||($('scAsStory')?.checked&&featureOpen('stories'));btn.disabled=busy||uploadingMedia||!allowed;btn.textContent=uploadingMedia?'جارٍ رفع الوسائط…':'نشر ✦'}
@@ -308,8 +308,23 @@ async function publish(){
  if(!hasStagedMedia&&!story&&!featureOpen('publish_text')){toast('نشر النصوص غير متاح حالياً لهذه العضوية.');return}
  busy=true;refreshPublishButton();const path=hasStagedMedia?stagedMedia.path:null,type=hasStagedMedia?stagedMedia.type:null;
  try{
-  const {data,error}=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});
-  if(error)throw error;
+  let result=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});
+  if(result.error&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(result.error.message||result.error))){
+   await new Promise(resolve=>setTimeout(resolve,900));
+   let check=path?await marriageDB.from('marriage_social_posts').select('id').eq('author_id',marriageUser.id).eq('media_path',path).eq('post_type',story?'story':'post').limit(1):{data:[],error:null};
+   if(check.error)throw result.error;
+   if(check.data?.length)result={data:check.data[0].id,error:null};
+   else{
+    result=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});
+    if(result.error&&path&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(result.error.message||result.error))){
+     await new Promise(resolve=>setTimeout(resolve,900));
+     check=await marriageDB.from('marriage_social_posts').select('id').eq('author_id',marriageUser.id).eq('media_path',path).eq('post_type',story?'story':'post').limit(1);
+     if(!check.error&&check.data?.length)result={data:check.data[0].id,error:null};
+    }
+   }
+  }
+  if(result.error)throw result.error;
+  const data=result.data;
   stagedMedia=null;$('scPostBody').value='';$('scMedia').value='';$('scAsStory').checked=false;$('scMediaPreview').hidden=true;$('scMediaPreview').innerHTML='';
   toast(story?'تم نشر الستوري، وستختفي بعد 12 ساعة.':'تم نشر منشورك مع الوسائط بنجاح.');scSound(story?'story':'publish',$('scPublish'));await loadCommunity();if(story)scFx($('scStories'),'sc-story-created');else scFx($('scFeed').querySelector('.sc-post'),'sc-post-enter');
  }catch(e){
