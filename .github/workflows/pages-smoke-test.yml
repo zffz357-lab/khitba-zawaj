@@ -46,7 +46,7 @@ jobs:
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
           grep -q 'js/app.js?v=20261228-vip-package-cards-1' /tmp/pages-check.out
-          grep -q 'sw.js?v=20261228-25' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261228-26' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
