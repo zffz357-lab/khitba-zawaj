@@ -83,20 +83,24 @@ function scSound(kind,target){
   if(!scAudioContext)scAudioContext=new Audio();
   const ctx=scAudioContext;if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   const patterns={
-   like:[[660,0,.09],[880,.07,.13]],unlike:[[440,0,.1]],
-   comment:[[520,0,.08],[660,.09,.1]],
-   publish:[[523,0,.11],[659,.1,.11],[784,.2,.16]],
-   story:[[587,0,.1],[784,.1,.1],[988,.2,.18]],
-   follow:[[587,0,.09],[740,.08,.12]],
-   send:[[494,0,.08],[659,.08,.13]],
-   gift:[[659,0,.1],[784,.1,.1],[1047,.2,.2]]
+   like:[[523,0,.09],[659,.07,.11],[784,.15,.17]],unlike:[[392,0,.12],[330,.07,.13]],
+   comment:[[587,0,.08],[740,.08,.12]],publish:[[523,0,.1],[659,.09,.11],[784,.18,.12],[1047,.28,.2]],
+   story:[[587,0,.1],[740,.09,.1],[880,.18,.12],[1175,.29,.2]],
+   follow:[[587,0,.08],[784,.09,.15]],send:[[494,0,.09],[587,.09,.09],[740,.18,.16]],
+   gift:[[659,0,.1],[784,.1,.11],[988,.2,.13],[1318,.31,.22]]
   };
   (patterns[kind]||patterns.comment).forEach(([freq,delay,duration])=>{
-   const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+delay;
-   osc.type='sine';osc.frequency.setValueAtTime(freq,start);
-   gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.055,start+.012);
-   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.025);
+   const start=ctx.currentTime+delay;
+   [['sine',1,.035],['triangle',2,.009]].forEach(([wave,mult,volume])=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+    osc.type=wave;osc.frequency.setValueAtTime(freq*mult,start);
+    osc.frequency.exponentialRampToValueAtTime(freq*mult*1.012,start+duration*.55);
+    filter.type='lowpass';filter.frequency.setValueAtTime(2600,start);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.014);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+    osc.start(start);osc.stop(start+duration+.03);
+   });
   });
   if(target)scFx(target,'sc-tap-feedback');
  }catch(e){}
