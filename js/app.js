@@ -599,7 +599,7 @@ async function openMarriageProfile() {
     return;
   }
   if (!marriageMember || marriageMember.status !== 'approved') {
-    authMessage('إعدادات الملف الشخصي متاحة بعد موافقة الإدارة.');
+    authMessage('إعدادات الملف الشخصي متاحة بعد إنشاء الحساب وتسجيل الدخول.');
     return;
   }
   // Switch immediately to profile settings so the request form never remains underneath.
@@ -834,7 +834,7 @@ function openModal(id) {
   if ((id === 'requestModal' || id === 'vipModal') &&
       (!marriageMember || marriageMember.status !== 'approved')) {
     showOnlyMarriageModal(document.getElementById('loginModal'));
-    authMessage('هذا الخيار متاح بعد التسجيل وموافقة الإدارة.');
+    authMessage('هذا الخيار متاح بعد إنشاء حساب وتسجيل الدخول.');
     return;
   }
   if (id === 'requestModal' && marriageMember) {
@@ -878,7 +878,7 @@ function selectCategory(category) {
   closeMarriageAccountMenu();
   if (!marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
-    authMessage('سجّل في قسم الزواج وانتظر موافقة الإدارة لتصفح الطلبات.');
+    authMessage('أنشئ حساباً أو سجّل الدخول لتصفح الطلبات مباشرة.');
     return;
   }
   const workspace=ensureCategoryWorkspace();
@@ -1294,7 +1294,7 @@ async function startProfileContact(requestId) {
   const feedback = document.getElementById('detailContactFeedback');
   if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
-    if (feedback) feedback.textContent = 'سجّل الدخول وانتظر موافقة الإدارة لإرسال طلب تواصل.';
+    if (feedback) feedback.textContent = 'سجّل الدخول أولاً لإرسال طلب التواصل.';
     return;
   }
   if (!request || !request.member_id || request.member_id === marriageUser.id) return;
@@ -1482,7 +1482,7 @@ async function openMyRequests() {
     return;
   }
   if (!marriageMember || marriageMember.status !== 'approved') {
-    authMessage('طلباتك ستظهر بعد موافقة الإدارة على العضوية.');
+    authMessage('سجّل الدخول أولاً لعرض طلباتك.');
     return;
   }
   const modal = document.getElementById('marriageRequestsModal');
@@ -1627,7 +1627,7 @@ async function submitMarriageRequest(event) {
   event.preventDefault();
   if (!marriageUser || !marriageMember || marriageMember.status !== 'approved') {
     openModal('loginModal');
-    authMessage('يجب تفعيل عضويتك أولاً قبل إرسال طلب الزواج.');
+    authMessage('سجّل الدخول أو أنشئ حساباً أولاً قبل إرسال طلب الزواج.');
     return;
   }
 
