@@ -3285,3 +3285,10 @@ body.sc-community-open{overflow:hidden!important}
 #online-teaser.is-coming-soon .online-coming-badge{background:linear-gradient(120deg,#f8e6ae,#c79a48);color:#39270a}
 @keyframes sc-launch-shimmer{0%,55%{left:-45%;opacity:0}65%{opacity:1}100%{left:135%;opacity:0}}
 @media(prefers-reduced-motion:reduce){#online-teaser.social-community-launch::after{animation:none}}
+
+.sc-vip-upsell-backdrop{z-index:100001}
+.sc-vip-upsell{text-align:center;background:linear-gradient(145deg,#fffdf7,#f3e7c9)!important;border:1px solid #d6b66e!important;box-shadow:0 18px 55px #071b3d55!important}
+.sc-vip-upsell h3{color:#3a2a12;margin:10px 0}
+.sc-vip-upsell p{color:#52617a;font-size:13px;line-height:1.8}
+.sc-vip-upsell-mark{display:inline-flex;padding:6px 15px;border-radius:20px;background:linear-gradient(120deg,#f9e9b5,#c99a45);color:#553b12;font-weight:1000;box-shadow:0 0 18px #d4ae5c66}
+.sc-vip-later{display:block;margin:10px auto 0;border:0;background:transparent;color:#738097;padding:8px 18px}
