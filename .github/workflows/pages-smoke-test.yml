@@ -66,6 +66,7 @@ jobs:
           check "/css/style.css?v=20261228-vip-vault-frames-sound-2"
           grep -q ".sc-profile-detail b" /tmp/pages-check.out
           grep -q ".sc-avatar-frame::after" /tmp/pages-check.out
+          grep -q "sc-name-tone-royal" /tmp/pages-check.out
           check "/js/app.js?v=20261228-vip-tier-quotas-1"
           grep -q "vip-listing-access-card" /tmp/pages-check.out
           grep -q "loadVipPackages" /tmp/pages-check.out
