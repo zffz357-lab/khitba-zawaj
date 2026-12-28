@@ -46,8 +46,8 @@ jobs:
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
           grep -q "vipPackagesList" /tmp/pages-check.out
-          grep -q 'js/app.js?v=20261228-vip-post-entitlement-3' /tmp/pages-check.out
-          grep -q 'sw.js?v=20261228-37' /tmp/pages-check.out
+          grep -q 'js/app.js?v=20261228-vip-tier-quotas-1' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261228-royal-opaque-cabinet-4' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
@@ -63,15 +63,15 @@ jobs:
           check "/admin/support.js?v=20261216-1"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261228-launch-settings-2"
-          check "/css/style.css?v=20261228-vip-listing-gate-1"
-          check "/js/app.js?v=20261228-vip-post-entitlement-3"
+          check "/css/style.css?v=20261228-royal-opaque-cabinet-3"
+          check "/js/app.js?v=20261228-vip-tier-quotas-1"
           grep -q "vip-listing-access-card" /tmp/pages-check.out
           grep -q "loadVipPackages" /tmp/pages-check.out
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
-          check "/js/social-community.js?v=20261228-cabinet-store-2"
+          check "/js/social-community.js?v=20261228-royal-opaque-cabinet-3"
           grep -q "IntersectionObserver" /tmp/pages-check.out
           grep -q "data-video-sound" /tmp/pages-check.out
           grep -q "marriage_social_get_profile_details" /tmp/pages-check.out
@@ -83,11 +83,14 @@ jobs:
           grep -q "annual_income_currency" /tmp/pages-check.out
           grep -q "marriage_social_claim_inventory_item" /tmp/pages-check.out
           grep -q "sc-store-item" /tmp/pages-check.out
+          grep -q "sc-cabinet-section" /tmp/pages-check.out
+          grep -q "sc-name-royal" /tmp/pages-check.out
+          grep -q "sc-avatar-frame" /tmp/pages-check.out
           grep -q "marriage_social_launch_settings" /tmp/pages-check.out
           grep -q "sc-profile-cover" /tmp/pages-check.out
           check "/manifest.webmanifest"
           check "/sw.js"
-          grep -q "zawaj-public-pwa-v144" /tmp/pages-check.out
+          grep -q "zawaj-public-pwa-v148" /tmp/pages-check.out
           check "/js/update-announcements.js?v=20261216-1"
           check "/icons/app.svg"
           check "/admin/sw.js"
