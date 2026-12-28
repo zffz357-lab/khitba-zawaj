@@ -306,6 +306,8 @@ async function submitAuth(event) {
       marriageMember = member;
       setAuthGenderTheme(member.gender);
       updateLoginButton();
+      await loadMarriageProfile();
+      await loadFeed(currentCategory || 'free');
       authMessage('أهلاً بك في خطبة وزواج! تم تفعيل عضويتك فوراً، ويمكنك الآن تصفح الموقع وإرسال طلب الزواج لمراجعته من الإدارة.');
       // Once signup succeeds, close the welcome/login panel and let the member
       // continue into the site. updateLoginButton() above hides the intro hero.
