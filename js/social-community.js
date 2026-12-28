@@ -249,7 +249,7 @@ function mediaKind(file){
 function mediaMime(file,kind){
  const type=String(file.type||'').toLowerCase();if(type)return type;
  const ext=(String(file.name||'').toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1]||'';
- const map={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif',heic:'image/heic',heif:'image/heif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff',mp4:'video/mp4',m4v:'video/x-m4v',mov:'video/quicktime',3gp:'video/3gpp',3gpp:'video/3gpp',3g2:'video/3gpp2',webm:'video/webm',avi:'video/x-msvideo',mpeg:'video/mpeg',mpg:'video/mpeg',mkv:'video/x-matroska',ogv:'video/ogg',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/opus',flac:'audio/flac',amr:'audio/amr', '3ga':'audio/3gpp'};
+ const map={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',avif:'image/avif',heic:'image/heic',heif:'image/heif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff',mp4:'video/mp4',m4v:'video/x-m4v',mov:'video/quicktime','3gp':'video/3gpp','3gpp':'video/3gpp','3g2':'video/3gpp2',webm:'video/webm',avi:'video/x-msvideo',mpeg:'video/mpeg',mpg:'video/mpeg',mkv:'video/x-matroska',ogv:'video/ogg',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/opus',flac:'audio/flac',amr:'audio/amr', '3ga':'audio/3gpp'};
  return map[ext]||(kind==='image'?'image/jpeg':kind==='audio'?'audio/mpeg':'video/mp4');
 }
 async function previewMedia(){
