@@ -119,7 +119,29 @@ function shell(){
  '<div class="sc-feed-head"><div><span class="sc-eyebrow">من المجتمع</span><h3>آخر المنشورات</h3></div><button class="sc-refresh" id="scRefresh" type="button">↻ تحديث</button></div><div class="sc-feed" id="scFeed"><div class="sc-loading">جارٍ تجهيز المجتمع...</div></div></div>',
  '<div class="sc-footer-note">✧ الاحترام والخصوصية أساس كل تفاعل ✧</div>'
  ].join('');
- function openCommunity(){
+ let communityClosedTimer=null;
+ function showCommunityClosed(state){
+  if(communityClosedTimer){clearInterval(communityClosedTimer);communityClosedTimer=null}
+  const modal=document.createElement('div');modal.className='sc-dialog-backdrop sc-coming-soon-backdrop';
+  const release=state?.release_at?new Date(state.release_at).getTime():0;
+  modal.innerHTML='<div class="sc-dialog sc-coming-soon-card"><button class="sc-dialog-close" type="button">×</button><div class="sc-coming-soon-logo">زواج <em>بوك</em></div><span class="sc-profile-label">قريباً جداً</span><h2>نستعد لافتتاح زواج بوك</h2><p>'+esc(state?.teaser||'زواج بوك يستعد لاستقبالكم. نلتقي قريباً!')+'</p><div id="scCommunityCountdown" class="sc-coming-soon-countdown"></div><button class="sc-gold-btn" id="scCommunityReturn" type="button">العودة إلى الموقع</button></div>';
+  document.body.appendChild(modal);
+  const countdown=modal.querySelector('#scCommunityCountdown');
+  const update=()=>{if(!release){countdown.textContent='سيتم الإعلان عن موعد الافتتاح قريباً.';return}const left=release-Date.now();if(left<=0){countdown.textContent='الافتتاح قريباً جداً';return}const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);countdown.textContent=(days?days+' يوم · ':'')+hours+' ساعة · '+mins+' دقيقة · '+secs+' ثانية'};
+  update();if(release>Date.now())communityClosedTimer=setInterval(update,1000);
+  const close=()=>{if(communityClosedTimer){clearInterval(communityClosedTimer);communityClosedTimer=null}modal.remove();closeCommunity()};
+  modal.querySelector('.sc-dialog-close').onclick=close;modal.querySelector('#scCommunityReturn').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};
+ }
+ async function openCommunity(){
+  if(!await waitForApp()){toast('تعذر الاتصال بالموقع حالياً. حاول مجدداً.');return}
+  const button=launch.querySelector('#scOpenCommunity');if(button){button.disabled=true;button.textContent='جارٍ التحقق...'}
+  const {data:launchState,error}=await marriageDB.from('marriage_social_launch_settings').select('community_enabled,release_at,teaser').eq('id',true).maybeSingle();
+  if(button){button.disabled=false;button.textContent='ادخل إلى زواج بوك'}
+  if(error){toast('تعذر التحقق من حالة زواج بوك. حاول مجدداً.');return}
+  if(launchState&&launchState.community_enabled===false){
+   if(location.hash==='#community')history.replaceState(null,'',location.pathname+location.search);
+   showCommunityClosed(launchState);return;
+  }
   launch.hidden=true;app.hidden=false;document.body.classList.add('sc-community-open');
   if(location.hash!=='#community')history.pushState({community:true},'',location.pathname+location.search+'#community');
   window.scrollTo(0,0);
@@ -129,11 +151,11 @@ function shell(){
   if(location.hash==='#community')history.replaceState(null,'',location.pathname+location.search);
   window.scrollTo(0,Math.max(0,launch.getBoundingClientRect().top+window.scrollY-24));
  }
- launch.querySelector('#scOpenCommunity')?.addEventListener('click',openCommunity);
+ launch.querySelector('#scOpenCommunity')?.addEventListener('click',()=>void openCommunity());
  app.querySelector('#scBack').onclick=closeCommunity;app.querySelector('#scGateBack').onclick=closeCommunity;
  launch.after(app);
- window.addEventListener('hashchange',()=>{if(location.hash==='#community'){launch.hidden=true;app.hidden=false;document.body.classList.add('sc-community-open')}else if(!app.hidden){stopCommunityVideos();app.hidden=true;launch.hidden=false;document.body.classList.remove('sc-community-open')}});
- if(location.hash==='#community')openCommunity();
+ window.addEventListener('hashchange',()=>{if(location.hash==='#community'){void openCommunity()}else if(!app.hidden){stopCommunityVideos();app.hidden=true;launch.hidden=false;document.body.classList.remove('sc-community-open')}});
+ if(location.hash==='#community')void openCommunity();
  $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;$('scAvatarFile').onchange=uploadOwnAvatar;$('scOwnAvatar').onclick=()=>{const groups=new Map();stories.forEach(x=>{if(!groups.has(x.author_id))groups.set(x.author_id,[]);groups.get(x.author_id).push(x)});const ordered=[];groups.forEach(list=>ordered.push(...list));const own=ordered.findIndex(x=>x.author_id===marriageUser?.id);if(own>=0)openStory(own);else $('scAvatarFile').click()};
  $('scNotifications').onclick=showNotifications;$('scCabinet').onclick=showCabinet;$('scAdvancedSearch').onclick=showAdvancedSearch;$('scMyProfile').onclick=()=>showProfile(marriageUser.id);
  $('scAsStory').onchange=()=>{if($('scAsStory').checked&&!featureOpen('stories')){$('scAsStory').checked=false;vipNotice('نشر الستوري');return}$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.';refreshPostLimit()};
