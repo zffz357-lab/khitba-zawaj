@@ -134,14 +134,17 @@ function shell(){
  }
  async function openCommunity(){
   if(!await waitForApp()){toast('تعذر الاتصال بالموقع حالياً. حاول مجدداً.');return}
-  const button=launch.querySelector('#scOpenCommunity'),originalButtonText=button?.textContent||'ادخل إلى زواج بوك';if(button){button.disabled=true;button.textContent='جارٍ التحقق...'}
+  const button=launch.querySelector('#scOpenCommunity'),originalButtonText=button?.dataset.defaultLabel||button?.textContent||'ادخل إلى زواج بوك';if(button){button.dataset.defaultLabel=originalButtonText;button.disabled=true;button.textContent='جارٍ التحقق...'}
   const {data:launchState,error}=await marriageDB.from('marriage_social_launch_settings').select('community_enabled,release_at,teaser').eq('id',true).maybeSingle();
   if(button){button.disabled=false;button.textContent=originalButtonText}
   if(error){toast('تعذر التحقق من حالة زواج بوك. حاول مجدداً.');return}
+  const badge=launch.querySelector('.online-coming-badge');
   if(launchState&&launchState.community_enabled===false){
+   launch.classList.add('is-coming-soon');if(badge)badge.textContent='قريباً';if(button)button.textContent='تابع موعد الافتتاح';
    if(location.hash==='#community')history.replaceState(null,'',location.pathname+location.search);
    showCommunityClosed(launchState);return;
   }
+  launch.classList.remove('is-coming-soon');if(badge)badge.textContent='متاح للأعضاء';if(button)button.textContent=originalButtonText;
   launch.hidden=true;app.hidden=false;document.body.classList.add('sc-community-open');
   if(location.hash!=='#community')history.pushState({community:true},'',location.pathname+location.search+'#community');
   window.scrollTo(0,0);
