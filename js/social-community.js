@@ -243,19 +243,20 @@ async function loadCommunity(){
  if(p.error){host.innerHTML='<div class="sc-error">تعذر تحميل المجتمع حالياً. '+esc(p.error.message)+'</div>';return}
  posts=p.data||[];stories=s.data||[];const ids=[...new Set([...posts,...stories].map(x=>x.author_id).concat([marriageUser.id]))];profiles={};profileCosmetics={};liked=new Set();followed=new Set();mediaUrls={};profileAvatarUrls={};
  if(ids.length){
-  const [cosmetics,pr,publicProfiles,lr,fr,cr,fs]=await Promise.all([
+  const [cosmetics,pr,publicProfiles,stats,fr,fs]=await Promise.all([
    marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:ids}),
    marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').in('user_id',ids),
    marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:ids}),
-   marriageDB.from('marriage_social_likes').select('post_id,user_id').in('post_id',posts.map(x=>x.id)),
+   marriageDB.rpc('marriage_social_get_post_stats',{p_post_ids:posts.map(x=>x.id)}),
    marriageDB.from('marriage_social_follows').select('followed_id').eq('follower_id',marriageUser.id).in('followed_id',ids),
-   marriageDB.from('marriage_social_comments').select('post_id').eq('status','published').in('post_id',posts.map(x=>x.id)),
    marriageDB.rpc('marriage_social_get_friend_states',{p_user_ids:ids})
   ]);
   profileCosmetics=cosmetics.data||{};friendStates=fs.data||{};
   (pr.data||[]).forEach(x=>profiles[x.user_id]={...x});Object.entries(publicProfiles.data||{}).forEach(([uid,m])=>profiles[uid]={...(profiles[uid]||{}),gender:m.gender,joined:m.joined});
-  (lr.data||[]).forEach(x=>{if(x.user_id===marriageUser.id)liked.add(x.post_id)});(fr.data||[]).forEach(x=>followed.add(x.followed_id));
-  if(posts.length>5){const likes={},comments={};(lr.data||[]).forEach(x=>likes[x.post_id]=(likes[x.post_id]||0)+1);(cr.data||[]).forEach(x=>comments[x.post_id]=(comments[x.post_id]||0)+1);const newest=posts.slice(0,5),older=posts.slice(5),tie=new Map(older.map(x=>[x.id,Math.random()]));older.sort((a,b)=>((likes[b.id]||0)+2*(comments[b.id]||0))-((likes[a.id]||0)+2*(comments[a.id]||0))||(tie.get(b.id)-tie.get(a.id)));posts=[...newest,...older];}
+  const statRows=stats.data||[],likeTotals={},commentTotals={};
+  statRows.forEach(x=>{likeTotals[x.post_id]=Number(x.like_count||0);commentTotals[x.post_id]=Number(x.comment_count||0);if(x.liked_by_me)liked.add(x.post_id)});
+  (fr.data||[]).forEach(x=>followed.add(x.followed_id));
+  if(posts.length>5){const newest=posts.slice(0,5),older=posts.slice(5),tie=new Map(older.map(x=>[x.id,Math.random()]));older.sort((a,b)=>((likeTotals[b.id]||0)+2*(commentTotals[b.id]||0))-((likeTotals[a.id]||0)+2*(commentTotals[a.id]||0))||(tie.get(b.id)-tie.get(a.id)));posts=[...newest,...older];}
   const paths=[...new Set([...posts,...stories].map(x=>x.media_path).filter(Boolean))];
   if(paths.length){
    const {data,error}=await marriageDB.storage.from('marriage-social-media').createSignedUrls(paths,3600);
@@ -353,9 +354,9 @@ async function deletePost(id){
 }
 async function refreshStats(){
  const ids=posts.map(x=>x.id);if(!ids.length)return;
- const [l,c]=await Promise.all([marriageDB.from('marriage_social_likes').select('post_id').in('post_id',ids),marriageDB.from('marriage_social_comments').select('post_id').eq('status','published').in('post_id',ids)]);
- const lc={},cc={};(l.data||[]).forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);(c.data||[]).forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);
- ids.forEach(id=>{const a=document.querySelector('[data-likes-count="'+id+'"]'),b=document.querySelector('[data-comments-count="'+id+'"]');if(a)a.textContent='♡ '+(lc[id]||0)+' إعجاب';if(b)b.textContent=(cc[id]||0)+' تعليق'});
+ const {data:stats,error}=await marriageDB.rpc('marriage_social_get_post_stats',{p_post_ids:ids});if(error)return;
+ const totals=new Map((stats||[]).map(x=>[x.post_id,x]));
+ ids.forEach(id=>{const row=totals.get(id)||{},a=document.querySelector('[data-likes-count="'+id+'"]'),b=document.querySelector('[data-comments-count="'+id+'"]');if(a)a.textContent='♡ '+Number(row.like_count||0)+' إعجاب';if(b)b.textContent=Number(row.comment_count||0)+' تعليق'});
 }
 async function toggleLike(id,b){
  if(b.dataset.likePending==='1')return;
