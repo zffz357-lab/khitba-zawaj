@@ -3307,3 +3307,53 @@ body.sc-community-open{overflow:hidden!important}
 .vip-listing-access-card ul{display:grid;gap:7px;max-width:420px;margin:18px auto;padding:0;list-style:none;text-align:right;color:#5a4a31}
 .vip-listing-access-card li:before{content:"✦";color:#bd9345;margin-left:8px}
 .vip-listing-access-icon{font-size:44px;color:#b48a3e;text-shadow:0 4px 18px #d5ae5a88}
+
+
+/* ZawajBook navigation refresh: no floating toolbar, compact account dropdown */
+#socialCommunity .sc-toolbar{
+ position:relative!important;top:auto!important;z-index:5!important;
+ transform:none!important;backdrop-filter:none!important;
+}
+#socialCommunity .sc-toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#socialCommunity .sc-account-menu-wrap{position:relative;display:inline-flex}
+#socialCommunity .sc-account-menu{
+ position:absolute;top:calc(100% + 9px);right:0;z-index:120;
+ width:min(255px,calc(100vw - 42px));padding:8px;
+ border:1px solid #65cfff;border-radius:16px;
+ background:linear-gradient(150deg,#123f76,#071f45);
+ box-shadow:0 16px 38px #0009,inset 0 1px 0 #ffffff35;
+}
+#socialCommunity .sc-account-menu[hidden]{display:none!important}
+#socialCommunity .sc-account-menu button{
+ display:block;width:100%;margin:3px 0;padding:11px 12px;
+ border:1px solid #ffffff20;border-radius:10px;
+ background:linear-gradient(120deg,#1765a8,#0b376b);
+ color:#f2fbff;text-align:right;font:inherit;font-size:12px;font-weight:800;
+}
+#socialCommunity .sc-account-menu button:active{transform:scale(.985);background:#208bd0}
+#socialCommunity .sc-account-trigger{border-color:#68dfff!important;background:linear-gradient(140deg,#167fc1,#06427f)!important;color:#fff!important}
+#socialCommunity .sc-profile-editor .sc-editor-field{color:#eaf7ff!important}
+#socialCommunity .sc-profile-editor .sc-editor-field input,
+#socialCommunity .sc-profile-editor .sc-editor-field select,
+#socialCommunity .sc-profile-editor .sc-editor-field textarea,
+#socialCommunity .sc-profile-editor .sc-privacy-row select{
+ background:linear-gradient(145deg,#123f70,#0a2b55)!important;
+ border:1px solid #579ac8!important;color:#f5fbff!important;
+ color-scheme:dark;
+}
+#socialCommunity .sc-profile-editor .sc-editor-field input::placeholder,
+#socialCommunity .sc-profile-editor .sc-editor-field textarea::placeholder{color:#b6d9f1!important;opacity:1}
+#socialCommunity .sc-profile-editor .sc-privacy-row{
+ background:linear-gradient(135deg,#15518a,#0b2f5e)!important;
+ border:1px solid #4f91c1!important;color:#f2f9ff!important;
+}
+#socialCommunity .sc-profile-editor .sc-privacy-row select{max-width:64%;min-width:0}
+#socialCommunity .sc-profile-editor h4{color:#8fe5ff!important;border-bottom:1px solid #ffffff25;padding-bottom:7px}
+#socialCommunity .sc-profile-editor .sc-private-note{background:#ffffff12!important;border:1px solid #ffffff22!important;color:#d8efff!important}
+#socialCommunity .sc-profile-editor .sc-gold-btn{color:#06264b!important}
+@media(max-width:640px){
+ #socialCommunity .sc-toolbar{align-items:flex-start;gap:8px;flex-wrap:wrap}
+ #socialCommunity .sc-toolbar-actions{width:100%;justify-content:space-between}
+ #socialCommunity .sc-account-menu{right:auto;left:0}
+ #socialCommunity .sc-profile-editor .sc-privacy-list{grid-template-columns:1fr}
+}
