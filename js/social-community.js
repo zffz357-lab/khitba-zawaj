@@ -134,9 +134,9 @@ function shell(){
  }
  async function openCommunity(){
   if(!await waitForApp()){toast('تعذر الاتصال بالموقع حالياً. حاول مجدداً.');return}
-  const button=launch.querySelector('#scOpenCommunity');if(button){button.disabled=true;button.textContent='جارٍ التحقق...'}
+  const button=launch.querySelector('#scOpenCommunity'),originalButtonText=button?.textContent||'ادخل إلى زواج بوك';if(button){button.disabled=true;button.textContent='جارٍ التحقق...'}
   const {data:launchState,error}=await marriageDB.from('marriage_social_launch_settings').select('community_enabled,release_at,teaser').eq('id',true).maybeSingle();
-  if(button){button.disabled=false;button.textContent='ادخل إلى زواج بوك'}
+  if(button){button.disabled=false;button.textContent=originalButtonText}
   if(error){toast('تعذر التحقق من حالة زواج بوك. حاول مجدداً.');return}
   if(launchState&&launchState.community_enabled===false){
    if(location.hash==='#community')history.replaceState(null,'',location.pathname+location.search);
