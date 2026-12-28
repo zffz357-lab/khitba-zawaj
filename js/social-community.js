@@ -512,13 +512,13 @@ async function showAdvancedSearch(){
 }
 async function showProfile(uid){
  const own=uid===marriageUser.id;
- if(!own){const {error:viewError}=await marriageDB.rpc('marriage_social_record_profile_view',{p_profile_id:uid});if(viewError){if(/5 ملفات|تصفح/.test(viewError.message||''))vipNotice('تصفح الملفات بلا حدود');else toast(viewError.message||'تعذر فتح الملف حالياً.');return}}
  if(!profiles[uid]||!Object.prototype.hasOwnProperty.call(profileCosmetics,uid)){
   const [pr,pp,co]=await Promise.all([marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').eq('user_id',uid).maybeSingle(),marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:[uid]}),marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:[uid]})]);
   if(pr.data)profiles[uid]={...pr.data};const safe=pp.data?.[uid];if(safe)profiles[uid]={...(profiles[uid]||{}),gender:safe.gender,joined:safe.joined};profileCosmetics[uid]=co.data?.[uid]||[];
  }
  const a=author(uid),{data:stats}=await marriageDB.rpc('marriage_social_get_public_profile_stats',{p_user_id:uid}),level=stats?.level_label||'قيد التهيئة',joined=a.joined?new Date(a.joined).toLocaleDateString('ar-SY'):'عضو في المجتمع',cosmetics=a.cosmetics||[];
  const {data:profileResult,error:profileError}=await marriageDB.rpc('marriage_social_get_profile_details',{p_user_id:uid});
+ if(profileError){if(/5 ملفات|تصفح/.test(profileError.message||''))vipNotice('تصفح الملفات بلا حدود');else toast(profileError.message||'تعذر تحميل تفاصيل الملف.');return}
  const details=profileResult?.details||{};
  const {data:priorityProfile}=await marriageDB.rpc('marriage_social_has_feature',{p_user_id:uid,p_feature:'priority_profile'});
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';
