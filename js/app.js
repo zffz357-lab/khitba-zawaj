@@ -108,7 +108,7 @@ function notifyIfMembershipWasApproved(member) {
   try { wasPending = localStorage.getItem(key) === '1'; } catch (_) {}
   if (!wasPending) return false;
   try { localStorage.removeItem(key); } catch (_) {}
-  showMembershipNotice('مبروك! وافقت الإدارة على عضويتك في خطبة وزواج. أصبح بإمكانك الآن استخدام الموقع وتسجيل الدخول إلى حسابك.');
+  showMembershipNotice('تم تفعيل عضويتك في خطبة وزواج، وأصبح بإمكانك استخدام الموقع مباشرةً دون انتظار مراجعة العضوية.');
   return true;
 }
 
