@@ -30,7 +30,7 @@ function muteAndPauseFeedVideo(video){
 function stopCommunityVideos(){
  if(scFeedVideoObserver){scFeedVideoObserver.disconnect();scFeedVideoObserver=null;}
  document.querySelectorAll('#socialCommunity .sc-feed-video video').forEach(muteAndPauseFeedVideo);
- scActiveFeedVideo=null;scSoundEnabledThisVisit=false;
+ scActiveFeedVideo=null;
 }
 function setupCommunityVideoAutoplay(){
  if(scFeedVideoObserver){scFeedVideoObserver.disconnect();scFeedVideoObserver=null;}
