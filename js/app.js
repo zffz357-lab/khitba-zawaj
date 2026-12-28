@@ -849,6 +849,23 @@ function openModal(id) {
   }
   showOnlyMarriageModal(document.getElementById(id));
    if (id === 'requestModal') void configureRequestTypeControl();
+   if (id === 'vipModal') void loadVipPackages();
+}
+async function loadVipPackages(){
+ const host=document.getElementById('vipPackagesList');if(!host)return;
+ if(!marriageDB||!marriageMember||marriageMember.status!=='approved'){host.innerHTML='<p>سجّل الدخول أولاً لعرض باقات VIP المناسبة لحسابك.</p>';return}
+ host.innerHTML='<p>جارٍ تحميل الباقات...</p>';
+ const {data,error}=await marriageDB.from('marriage_vip_packages').select('id,name,audience,tier,duration_days,price,currency,description,feature_flags,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('duration_days',{ascending:true});
+ if(error){host.innerHTML='<p>تعذر تحميل الباقات حالياً. حاول مجدداً لاحقاً.</p>';return}
+ const audience=marriageMember.gender==='male'?'male':'female',rows=(data||[]).filter(p=>p.audience===audience);
+ if(!rows.length){host.innerHTML='<div class="vip-packages-empty"><b>باقات VIP قيد التجهيز</b><p>تم تجهيز مستويات الفضي والذهبي والملكي ومدد الشهر و3 و6 و12 شهراً. ستظهر الأسعار وخيارات الاشتراك هنا بعد اعتمادها.</p></div>';return}
+ const labels={publish_text:'نشر النصوص',publish_media:'نشر الصور والفيديو',stories:'نشر الستوري',comments:'التعليق',follow:'المتابعة',browse_profiles:'تصفح الملفات بلا حدود',profile_visitors:'معرفة زوار الملف',vip_profile_details:'مشاهدة التفاصيل المخصصة لـ VIP',view_vip_listings:'مشاهدة طلبات VIP',advanced_search:'البحث المتقدم',priority_profile:'أولوية الظهور',exclusive_cosmetics:'إطارات وتيجان ملكية'};
+ const tierNames={silver:'فضي',gold:'ذهبي',royal:'ملكي'};
+ host.innerHTML=rows.map(p=>{
+  const features=Object.entries(p.feature_flags||{}).filter(([k,v])=>v&&labels[k]).map(([k])=>'<li>'+labels[k]+'</li>').join('');
+  const text='مرحباً، أرغب بالاشتراك في '+p.name+' ('+p.duration_days+' يوم) المخصصة لـ '+(audience==='male'?'الرجال':'النساء')+'. أرجو توضيح خطوات التفعيل.';
+  return '<article class="vip-package-card vip-tier-'+p.tier+'"><span class="vip-package-tier">VIP '+(tierNames[p.tier]||'مميز')+'</span><h3>'+escapeHTML(p.name)+'</h3><p>'+escapeHTML(p.description||'مزايا عضوية زواج بوك المميزة.')+'</p><ul>'+features+'</ul><div class="vip-package-price">'+Number(p.price).toLocaleString('ar-SY')+' '+escapeHTML(p.currency||'SYP')+'</div><small>'+p.duration_days+' يوم</small><a target="_blank" rel="noopener" href="https://wa.me/963932054064?text='+encodeURIComponent(text)+'">طلب الاشتراك عبر واتساب</a></article>';
+ }).join('');
 }
 function closeModal(id) {
   document.getElementById(id)?.classList.remove('show');
