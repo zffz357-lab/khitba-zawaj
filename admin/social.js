@@ -10,6 +10,7 @@ function panel(){
  <section class="panel" id="socialAdminPanel">
   <h2>إدارة المجتمع الاجتماعي</h2><p class="muted">التحكم بالتجربة المجانية والميزات والوسائط وحدود الاستخدام.</p>
   <div class="row"><label>تفعيل الأسبوع التجريبي<select id="saTrialEnabled"><option value="true">مفعّل</option><option value="false">متوقف</option></select></label><label>بداية التجربة<input id="saTrialStart" type="datetime-local"></label><label>نهاية التجربة<input id="saTrialEnd" type="datetime-local"></label></div>
+  <div class="row"><label>حالة زواج بوك<select id="saCommunityEnabled"><option value="true">مفتوح للاختبار</option><option value="false">مغلق مؤقتاً</option></select></label><label>موعد فتح زواج بوك<input id="saCommunityReleaseAt" type="datetime-local"></label><label style="flex:2">رسالة التشويق<textarea id="saCommunityTeaser" rows="2" placeholder="زواج بوك يستعد لاستقبالكم..."></textarea></label><button class="blue" id="saSaveCommunityLaunch" type="button">حفظ حالة زواج بوك</button></div>
   <div class="row"><label>حد الستوري اليومي<input id="saStoryLimit" type="number" min="1" max="20"></label><label>أقصى مدة فيديو بالثواني<input id="saVideoSeconds" type="number" min="5" max="90"></label><label>الحجم الأقصى للملف بالميغابايت<input id="saMediaMb" type="number" min="1" max="15"></label><label>عدد الرفعات يومياً لكل عضو<input id="saDailyUploads" type="number" min="1" max="30"></label><label>السعة الإجمالية لكل عضو (MB)<input id="saMemberStorageMb" type="number" min="10" max="1024"></label></div>
   <div class="row sa-feature-grid"><label><input type="checkbox" id="saComments"> التعليقات</label><label><input type="checkbox" id="saFollow"> المتابعة</label><label><input type="checkbox" id="saText"> نشر النصوص</label><label><input type="checkbox" id="saMedia"> نشر الصور والفيديو</label><label><input type="checkbox" id="saStories"> الستوري</label></div>
   <button class="primary" id="saSaveSettings" type="button">حفظ إعدادات المجتمع</button><div id="saSettingsMsg" class="message hidden"></div><div id="saStorageStats" class="muted" style="margin-top:10px">جارٍ قراءة استهلاك التخزين...</div>
@@ -24,7 +25,7 @@ function panel(){
   <button class="green" id="saAdminGiftCreate" type="button">إهداء VIP من إدارة الموقع وتفعيله</button><div id="saGiftCreateMsg" class="message hidden"></div>
   <h3 style="color:#172b52;font-size:15px;margin-top:22px">طلبات الهدايا الواردة من الأعضاء</h3><div id="saGiftRequests">جارٍ تحميل الإهداءات...</div>
  </section>`);
- $('saSaveSettings').onclick=saveSettings;$('saSaveLevels').onclick=saveLevels;$('saGiftSearchBtn').onclick=searchRecipients;$('saAdminGiftCreate').onclick=createAdminGift;$('saAddItem').onclick=createCatalogItem;
+ $('saSaveSettings').onclick=saveSettings;$('saSaveCommunityLaunch').onclick=saveCommunityLaunch;$('saSaveLevels').onclick=saveLevels;$('saGiftSearchBtn').onclick=searchRecipients;$('saAdminGiftCreate').onclick=createAdminGift;$('saAddItem').onclick=createCatalogItem;
 }
 function msg(id,text,error=false){const e=$(id);if(!e)return;e.textContent=text;e.classList.remove('hidden');e.style.background=error?'#fff0f0':'#eef2f8';e.style.color=error?'#9b3038':''}
 function dt(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
@@ -35,7 +36,15 @@ async function load(){
  $('saTrialEnabled').value=String(s.trial_enabled);$('saTrialStart').value=dt(s.trial_started_at);$('saTrialEnd').value=dt(s.trial_ends_at);
  $('saStoryLimit').value=s.daily_story_limit;$('saVideoSeconds').value=s.max_video_seconds;$('saMediaMb').value=Math.round(s.max_media_bytes/1048576);$('saDailyUploads').value=s.daily_media_upload_limit||5;$('saMemberStorageMb').value=Math.round((s.max_member_media_bytes||104857600)/1048576);
  const f=s.feature_flags||{};$('saComments').checked=!!f.comments;$('saFollow').checked=!!f.follow;$('saText').checked=!!f.publish_text;$('saMedia').checked=!!f.publish_media;$('saStories').checked=!!f.stories;
+ const {data:launch}=await db.from('marriage_social_launch_settings').select('*').eq('id',true).maybeSingle();$('saCommunityEnabled').value=String(launch?.community_enabled??true);$('saCommunityReleaseAt').value=dt(launch?.release_at);$('saCommunityTeaser').value=launch?.teaser||'زواج بوك يستعد لاستقبالكم. نلتقي قريباً!';
  const rules=Array.isArray(s.level_thresholds)?s.level_thresholds:[];$('saLevelRules').value=rules.map(x=>x.level+':'+x.hours).join(', ');await loadGifts();await loadCatalog();await loadStorageStats();
+}
+async function saveCommunityLaunch(){
+ const enabled=$('saCommunityEnabled').value==='true',raw=$('saCommunityReleaseAt').value,teaser=$('saCommunityTeaser').value.trim()||'زواج بوك يستعد لاستقبالكم. نلتقي قريباً!';
+ const release=raw?new Date(raw):null;
+ if(release&&!Number.isFinite(release.getTime()))return msg('saSettingsMsg','موعد فتح زواج بوك غير صحيح.',true);
+ const {error}=await window.adminSupabase.from('marriage_social_launch_settings').update({community_enabled:enabled,release_at:release?release.toISOString():null,teaser,updated_at:new Date().toISOString()}).eq('id',true);
+ msg('saSettingsMsg',error?'تعذر حفظ حالة زواج بوك: '+error.message:(enabled?'تم فتح زواج بوك للأعضاء.':'تم إغلاق زواج بوك مؤقتاً مع حفظ رسالة التشويق.'),!!error);
 }
 async function saveSettings(){
  const db=window.adminSupabase,features={comments:$('saComments').checked,follow:$('saFollow').checked,publish_text:$('saText').checked,publish_media:$('saMedia').checked,stories:$('saStories').checked};
