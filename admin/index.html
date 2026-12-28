@@ -119,8 +119,9 @@ button:hover{filter:brightness(1.05);transform:translateY(-1px)}
 <option value="male">للرجال: مشاهدة عروض النساء</option>
 <option value="female">للنساء: مشاهدة عروض الرجال</option>
 </select>
+<select id="packageTier"><option value="silver">فضي</option><option value="gold">ذهبي</option><option value="royal">ملكي</option></select>
 <input id="packageDays" type="number" min="1" value="30" placeholder="المدة بالأيام">
-<input id="packagePrice" type="number" min="0" placeholder="السعر">
+<input id="packagePrice" type="number" min="1" placeholder="السعر الفعلي">
 </div>
 <button class="primary" onclick="addPackage()">إضافة الباقة</button>
 <div id="packagesList"></div>
@@ -396,24 +397,41 @@ async function loadPackages(){
   o.textContent=p.name+' — '+p.duration_days+' يوم — '+p.price+' '+(p.currency||'SYP');
   sel.appendChild(o);
  });
+ const tierName={silver:'فضي',gold:'ذهبي',royal:'ملكي'};
  document.getElementById('packagesList').innerHTML=packages.map(p=>
-  `<div class="package">${esc(p.name)} · ${p.audience==='male'?'للرجال':'للنساء'} · ${p.duration_days} يوم · ${p.price} ${esc(p.currency||'SYP')} · ${p.active?'فعالة':'متوقفة'}
+  `<div class="package"><b>${esc(p.name)}</b> · ${p.audience==='male'?'للرجال':'للنساء'} · ${tierName[p.tier]||'VIP'} · ${p.duration_days} يوم · ${p.price} ${esc(p.currency||'SYP')} · ${p.active?'فعالة':'متوقفة'}<br><small>${esc(p.description||'')}</small>
+  <button class="blue" onclick="editPackagePrice('${p.id}',${Number(p.price)||0})">تعديل السعر</button>
   <button class="${p.active?'black':'green'}" onclick="togglePackage('${p.id}',${!p.active})">${p.active?'إيقاف الباقة':'تفعيل الباقة'}</button></div>`
  ).join('')||'لا توجد باقات بعد.';
 }
 async function addPackage(){
  const name=document.getElementById('packageName').value.trim();
  const audience=document.getElementById('packageAudience').value;
+ const tier=document.getElementById('packageTier').value;
  const duration_days=Number(document.getElementById('packageDays').value);
  const price=Number(document.getElementById('packagePrice').value);
- if(!name||duration_days<1||price<0||!Number.isFinite(price))return alert('أدخل اسم الباقة والمدة والسعر بشكل صحيح.');
- const {error}=await db.from('marriage_vip_packages').insert({name,audience,duration_days,price,currency:'SYP',active:true});
+ if(!name||duration_days<1||price<=0||!Number.isFinite(price))return alert('أدخل اسم الباقة والمدة والسعر الفعلي الأكبر من صفر.');
+ const core={publish_text:true,publish_media:true,stories:true,comments:true,follow:true,browse_profiles:true,profile_visitors:true,vip_profile_details:true,view_vip_listings:true};
+ const feature_flags={...core,advanced_search:tier!=='silver',priority_profile:tier==='royal',exclusive_cosmetics:tier==='royal'};
+ const description={silver:'مزايا VIP الأساسية للنشر والتفاعل والتصفح.',gold:'كل مزايا الفضي مع البحث المتقدم.',royal:'كل المزايا مع أولوية الظهور والمقتنيات الملكية.'}[tier];
+ const {error}=await db.from('marriage_vip_packages').insert({name,audience,tier,duration_days,price,currency:'SYP',active:true,description,feature_flags,sort_order:Date.now()%1000000});
  if(error)return alert('تعذر إضافة الباقة: '+error.message);
  document.getElementById('packageName').value='';
  document.getElementById('packagePrice').value='';
  await loadPackages();
 }
+async function editPackagePrice(id,current){
+ const raw=prompt('أدخل السعر الجديد بالليرة السورية:',String(current||''));
+ if(raw===null)return;
+ const price=Number(raw);
+ if(!Number.isFinite(price)||price<=0)return alert('السعر يجب أن يكون رقماً أكبر من صفر.');
+ const {error}=await db.from('marriage_vip_packages').update({price}).eq('id',id);
+ if(error)return alert('تعذر تعديل السعر: '+error.message);
+ await loadPackages();
+}
 async function togglePackage(id,active){
+ const p=packages.find(x=>x.id===id);
+ if(active&&(!p||Number(p.price)<=0))return alert('حدد سعراً فعلياً للباقة أولاً، ثم فعّلها.');
  const {error}=await db.from('marriage_vip_packages').update({active}).eq('id',id);
  if(error)return alert('تعذر تعديل الباقة: '+error.message);
  await loadPackages();
