@@ -3292,3 +3292,8 @@ body.sc-community-open{overflow:hidden!important}
 .sc-vip-upsell p{color:#52617a;font-size:13px;line-height:1.8}
 .sc-vip-upsell-mark{display:inline-flex;padding:6px 15px;border-radius:20px;background:linear-gradient(120deg,#f9e9b5,#c99a45);color:#553b12;font-weight:1000;box-shadow:0 0 18px #d4ae5c66}
 .sc-vip-later{display:block;margin:10px auto 0;border:0;background:transparent;color:#738097;padding:8px 18px}
+
+#socialCommunity .sc-vip-tier-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:1000;box-shadow:0 2px 10px #0002}
+#socialCommunity .sc-vip-tier-badge.silver{background:linear-gradient(120deg,#f3f6fa,#aab6c6);color:#29394d}
+#socialCommunity .sc-vip-tier-badge.gold{background:linear-gradient(120deg,#fff1bc,#d5a548);color:#53380d}
+#socialCommunity .sc-vip-tier-badge.royal{background:linear-gradient(120deg,#f5d6a4,#a8782d);color:#3f2407}
