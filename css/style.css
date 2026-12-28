@@ -4470,3 +4470,57 @@ body{font-size:15px!important}
 .sc-dialog-backdrop .sc-report-dialog textarea:focus{border-color:#d2a84d;box-shadow:0 0 0 3px #d2a84d25}
 .sc-dialog-backdrop .sc-report-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
 .sc-dialog-backdrop .sc-report-actions>*{flex:1}
+
+
+/* Dialogs are mounted on body, outside #socialCommunity: keep their full visual skin. */
+.sc-dialog-backdrop .sc-profile-social-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.sc-dialog-backdrop .sc-friend-action,.sc-dialog-backdrop .sc-message-action,.sc-dialog-backdrop .sc-friend-decline{
+ min-height:38px;border-radius:12px;padding:8px 12px;font-size:11px;font-weight:900;
+ border:1px solid #9fdcff;background:linear-gradient(145deg,#fff,#dcecff);color:#143d69;
+ box-shadow:inset 0 1px 0 #fff,0 3px 8px #001b3d30;
+}
+.sc-dialog-backdrop .sc-friend-action{background:linear-gradient(145deg,#f9e9b9,#d4a84e);color:#4d3511;border-color:#fff0c7}
+.sc-dialog-backdrop .sc-friend-action.is-done{background:linear-gradient(145deg,#d9f6e8,#8fd3b0);color:#145c3d;border-color:#b4f0d1}
+.sc-dialog-backdrop .sc-friend-decline{background:linear-gradient(145deg,#fff,#f8dce2);color:#9a334a;border-color:#f0b8c5}
+.sc-dialog-backdrop .sc-friends-list,.sc-dialog-backdrop .sc-private-threads{display:grid;gap:10px;margin:12px 0}
+.sc-dialog-backdrop .sc-friend-row,.sc-dialog-backdrop .sc-private-thread{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;
+ border:1px solid #cbd9eb;border-radius:15px;background:linear-gradient(145deg,#fff,#edf4ff);color:#18375d;
+ box-shadow:0 5px 14px #18375d14;
+}
+.sc-dialog-backdrop .sc-friend-row>div,.sc-dialog-backdrop .sc-private-thread>div{display:grid;gap:4px;flex:1;min-width:130px}
+.sc-dialog-backdrop .sc-friend-row small,.sc-dialog-backdrop .sc-private-thread small{color:#667b96;font-size:10px}
+.sc-dialog-backdrop .sc-private-thread p{margin:4px 0 0;color:#405976;font-size:12px}
+.sc-dialog-backdrop .sc-friend-row button,.sc-dialog-backdrop .sc-private-thread button{
+ border:1px solid #9dbbe0;border-radius:10px;padding:7px 11px;background:linear-gradient(145deg,#fff,#dbeaff);color:#174574;font-weight:900;font-size:11px
+}
+.sc-dialog-backdrop .sc-private-chat-dialog{max-height:88vh;display:flex;flex-direction:column}
+.sc-dialog-backdrop .sc-private-messages{
+ display:flex;flex-direction:column;gap:9px;min-height:220px;max-height:48vh;overflow:auto;padding:12px;
+ border:1px solid #cbd9eb;border-radius:16px;background:linear-gradient(145deg,#f8fbff,#eaf2fc);
+}
+.sc-dialog-backdrop .sc-private-bubble{max-width:84%;padding:10px 13px;border-radius:15px;box-shadow:0 4px 12px #163d6520}
+.sc-dialog-backdrop .sc-private-bubble p{margin:0;color:#1b3655;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.sc-dialog-backdrop .sc-private-bubble small{display:block;margin-top:5px;color:#657b96;font-size:9px}
+.sc-dialog-backdrop .sc-private-bubble.mine{align-self:flex-end;background:linear-gradient(145deg,#d9edff,#b9dafa);border:1px solid #9ac7ee}
+.sc-dialog-backdrop .sc-private-bubble.theirs{align-self:flex-start;background:#fff;border:1px solid #d5e0ed}
+.sc-dialog-backdrop .sc-private-send{display:flex;gap:8px;margin-top:10px}
+.sc-dialog-backdrop .sc-private-send input{flex:1;min-width:0;border:1px solid #b8cbe2;border-radius:12px;padding:11px;background:#fff;color:#18324f}
+.sc-dialog-backdrop .sc-private-send button{border:1px solid #e8c879;border-radius:12px;padding:10px 16px;background:linear-gradient(145deg,#ffe8a7,#c99b3c);color:#49310c;font-weight:900}
+.sc-dialog-backdrop .sc-block-member{border-color:#e6a8b6!important;color:#9b304b!important}
+.sc-dialog-backdrop .sc-wheel-dialog{text-align:center;overflow:hidden}
+.sc-dialog-backdrop .sc-wheel-logo{font-size:38px;filter:drop-shadow(0 6px 12px #d5a54870)}
+.sc-dialog-backdrop .sc-wheel{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:18px 0;padding:12px;border-radius:18px;
+ background:conic-gradient(from 20deg,#e9e9f4,#c3d2e7,#f8e3ae,#d5a64c,#f4dce6,#e9e9f4);
+ border:3px solid #f7e7bd;box-shadow:0 8px 24px #172b4c35,inset 0 0 0 2px #fff9;
+}
+.sc-dialog-backdrop .sc-wheel span{display:grid;place-items:center;min-height:82px;border-radius:13px;font-weight:1000;color:#243b5a;background:linear-gradient(145deg,#fff,#dfe9f5);box-shadow:inset 0 1px 0 #fff,0 4px 9px #223a5a28}
+.sc-dialog-backdrop .sc-wheel span:nth-child(2){background:linear-gradient(145deg,#fff0bd,#d7a642);color:#68470e}
+.sc-dialog-backdrop .sc-wheel span:nth-child(3){background:linear-gradient(145deg,#fff5d5,#c79a3d);color:#53350b}
+.sc-dialog-backdrop .sc-wheel.spinning{animation:sc-wheel-spin 1.15s cubic-bezier(.15,.7,.2,1) both}
+.sc-dialog-backdrop .sc-wheel-result{padding:12px;border-radius:13px;background:linear-gradient(145deg,#fff9e8,#f2e1b5);color:#614514;font-weight:900}
+.sc-dialog-backdrop #scWheelFeatures{text-align:right;color:#344d6d;font-size:12px;line-height:1.9;margin:12px 0}
+.sc-dialog-backdrop #scWheelFeatures ul{margin:7px 0;padding-inline-start:22px}
+.sc-dialog-backdrop .sc-notice button[data-notice-action]{display:inline-flex;margin:8px 5px 0;padding:7px 11px;border:1px solid #a8c6e8;border-radius:10px;background:linear-gradient(145deg,#fff,#e4efff);color:#164474;font-weight:800}
+@media(max-width:640px){.sc-dialog-backdrop .sc-wheel span{min-height:68px}}
