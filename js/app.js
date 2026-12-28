@@ -865,7 +865,9 @@ async function loadVipPackages(){
  host.innerHTML=rows.map(p=>{
   const features=Object.entries(p.feature_flags||{}).filter(([k,v])=>v&&labels[k]).map(([k])=>'<li>'+labels[k]+'</li>').join('');
   const text='مرحباً، أرغب بالاشتراك في '+p.name+' ('+p.duration_days+' يوم) المخصصة لـ '+(audience==='male'?'الرجال':'النساء')+'. أرجو توضيح خطوات التفعيل.';
-  return '<article class="vip-package-card vip-tier-'+p.tier+'"><span class="vip-package-tier">VIP '+(tierNames[p.tier]||'مميز')+'</span><h3>'+escapeHTML(p.name)+'</h3><p>'+escapeHTML(p.description||'مزايا عضوية زواج بوك المميزة.')+'</p><small>'+(audience==='male'?'للرجال · تفتح طلبات النساء VIP':'للنساء · تفتح طلبات الرجال VIP')+'</small><ul>'+features+'</ul><div class="vip-package-price">'+Number(p.price).toLocaleString('ar-SY')+' '+escapeHTML(p.currency||'SYP')+'</div><small>'+p.duration_days+' يوم</small><a target="_blank" rel="noopener" href="https://wa.me/963932054064?text='+encodeURIComponent(text)+'">طلب الاشتراك عبر واتساب</a></article>';
+  const priceMarkup=Number(p.price)>0?Number(p.price).toLocaleString('ar-SY')+' '+escapeHTML(p.currency||'SYP'):'السعر يُعلن عند إطلاق باقات VIP';
+  const actionLabel=Number(p.price)>0?'طلب الاشتراك عبر واتساب':'استفسار عن الباقة عبر واتساب';
+  return '<article class="vip-package-card vip-tier-'+p.tier+'"><span class="vip-package-tier">VIP '+(tierNames[p.tier]||'مميز')+'</span><h3>'+escapeHTML(p.name)+'</h3><p>'+escapeHTML(p.description||'مزايا عضوية زواج بوك المميزة.')+'</p><small>'+(audience==='male'?'للرجال · تفتح طلبات النساء VIP':'للنساء · تفتح طلبات الرجال VIP')+'</small><ul>'+features+'</ul><div class="vip-package-price">'+priceMarkup+'</div><small>'+p.duration_days+' يوم</small><a target="_blank" rel="noopener" href="https://wa.me/963932054064?text='+encodeURIComponent(text)+'">'+actionLabel+'</a></article>';
  }).join('');
 }
 function closeModal(id) {
