@@ -7,34 +7,73 @@ let settings=null,isVip=false,trialActive=false,socialTestMode=false,posts=[],st
 
 /* Gentle social UI sounds and micro-interactions (Web Audio; no external audio files). */
 let scAudioContext=null,scFeedVideoObserver=null,scActiveFeedVideo=null;
+function updateFeedSoundButton(video,button){
+ if(!button)return;
+ const muted=video.muted;
+ button.textContent=muted?'🔇':'🔊';
+ button.setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت');
+ button.setAttribute('title',muted?'تشغيل الصوت':'كتم الصوت');
+ button.setAttribute('aria-pressed',String(!muted));
+}
+function muteAndPauseFeedVideo(video){
+ if(!video)return;
+ video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');
+ video.pause();
+ updateFeedSoundButton(video,video.closest('.sc-feed-video')?.querySelector('[data-video-sound]'));
+}
 function stopCommunityVideos(){
  if(scFeedVideoObserver){scFeedVideoObserver.disconnect();scFeedVideoObserver=null;}
- document.querySelectorAll('#socialCommunity .sc-post-media video').forEach(v=>{v.pause();v.muted=true;const b=v.parentElement?.querySelector('[data-video-sound]');if(b){b.textContent='🔇';b.setAttribute('aria-label','تشغيل الصوت');}});
+ document.querySelectorAll('#socialCommunity .sc-feed-video video').forEach(muteAndPauseFeedVideo);
  scActiveFeedVideo=null;
 }
 function setupCommunityVideoAutoplay(){
  if(scFeedVideoObserver){scFeedVideoObserver.disconnect();scFeedVideoObserver=null;}
- const videos=[...document.querySelectorAll('#socialCommunity .sc-post-media video')];
- videos.forEach(v=>{v.muted=true;v.playsInline=true;v.autoplay=true;v.controls=false;v.preload='metadata';});
+ const videos=[...document.querySelectorAll('#socialCommunity .sc-feed-video video')];
+ videos.forEach(v=>{
+  v.muted=true;v.defaultMuted=true;v.volume=0;v.setAttribute('muted','');v.playsInline=true;
+  v.setAttribute('playsinline','');v.autoplay=true;v.controls=false;v.preload='metadata';
+  updateFeedSoundButton(v,v.closest('.sc-feed-video')?.querySelector('[data-video-sound]'));
+ });
+ document.querySelectorAll('#socialCommunity [data-video-sound]').forEach(btn=>{
+  btn.type='button';btn.style.setProperty('display','grid','important');
+  btn.style.setProperty('visibility','visible','important');
+  btn.style.setProperty('opacity','1','important');
+  btn.onclick=(event)=>{
+   event.preventDefault();event.stopPropagation();
+   const video=btn.closest('.sc-feed-video')?.querySelector('video');if(!video)return;
+   document.querySelectorAll('#socialCommunity .sc-feed-video video').forEach(other=>{
+    if(other!==video)muteAndPauseFeedVideo(other);
+   });
+   scActiveFeedVideo=video;
+   if(video.muted){
+    video.muted=false;video.defaultMuted=false;video.removeAttribute('muted');video.volume=1;
+   }else{
+    video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');video.volume=0;
+   }
+   if(video.paused)video.play().catch(()=>{});
+   updateFeedSoundButton(video,btn);
+  };
+ });
  if(!videos.length||!('IntersectionObserver' in window))return;
  const root=$('socialCommunity');
  scFeedVideoObserver=new IntersectionObserver(entries=>{
   const visible=entries.filter(e=>e.isIntersecting&&e.intersectionRatio>=.62).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
   if(visible){
    const next=visible.target;
-   if(scActiveFeedVideo&&scActiveFeedVideo!==next){scActiveFeedVideo.pause();scActiveFeedVideo.muted=true;const oldBtn=scActiveFeedVideo.parentElement?.querySelector('[data-video-sound]');if(oldBtn){oldBtn.textContent='🔇';oldBtn.setAttribute('aria-label','تشغيل الصوت');}}
-   scActiveFeedVideo=next;next.muted=true;next.play().catch(()=>{});
+   if(scActiveFeedVideo&&scActiveFeedVideo!==next)muteAndPauseFeedVideo(scActiveFeedVideo);
+   document.querySelectorAll('#socialCommunity .sc-feed-video video').forEach(other=>{if(other!==next&&other!==scActiveFeedVideo)muteAndPauseFeedVideo(other);});
+   scActiveFeedVideo=next;
+   next.muted=true;next.defaultMuted=true;next.volume=0;next.setAttribute('muted','');
+   updateFeedSoundButton(next,next.closest('.sc-feed-video')?.querySelector('[data-video-sound]'));
+   next.play().catch(()=>{});
   }
-  entries.forEach(e=>{if(e.target===scActiveFeedVideo&&(!e.isIntersecting||e.intersectionRatio<.2)){e.target.pause();e.target.muted=true;const b=e.target.parentElement?.querySelector('[data-video-sound]');if(b){b.textContent='🔇';b.setAttribute('aria-label','تشغيل الصوت');}scActiveFeedVideo=null;}});
+  entries.forEach(e=>{
+   if(e.target===scActiveFeedVideo&&(!e.isIntersecting||e.intersectionRatio<.2)){
+    muteAndPauseFeedVideo(e.target);scActiveFeedVideo=null;
+   }
+  });
  },{root,threshold:[0,.2,.4,.62,.8,1]});
  videos.forEach(v=>scFeedVideoObserver.observe(v));
- document.querySelectorAll('#socialCommunity [data-video-sound]').forEach(btn=>btn.onclick=()=>{
-  const video=btn.parentElement?.querySelector('video');if(!video)return;
-  if(scActiveFeedVideo&&scActiveFeedVideo!==video){scActiveFeedVideo.pause();scActiveFeedVideo.muted=true;}
-  scActiveFeedVideo=video;video.muted=!video.muted;
-  if(!video.paused){}else video.play().catch(()=>{});
-  btn.textContent=video.muted?'🔇':'🔊';btn.setAttribute('aria-label',video.muted?'تشغيل الصوت':'كتم الصوت');
- });
 }
 function scSound(kind,target){
  try{
@@ -199,7 +238,7 @@ function renderStories(){
 function renderFeed(){
  const host=$('scFeed');if(!posts.length){host.innerHTML=renderWelcomeSamples();return}
  host.innerHTML=posts.map(p=>{
-  const a=author(p.author_id),mine=p.author_id===marriageUser.id,src=mediaUrls[p.media_path],media=src?(p.media_type==='video'?'<div class="sc-feed-video"><video muted autoplay playsinline loop="false" preload="metadata" src="'+esc(src)+'"></video><button class="sc-video-sound" data-video-sound type="button" aria-label="تشغيل الصوت">🔇</button></div>':p.media_type==='audio'?'<audio controls preload="none" src="'+esc(src)+'"></audio>':'<img loading="lazy" src="'+esc(src)+'" alt="مرفق المنشور">'):'';
+  const a=author(p.author_id),mine=p.author_id===marriageUser.id,src=mediaUrls[p.media_path],media=src?(p.media_type==='video'?'<div class="sc-feed-video"><video muted autoplay playsinline loop="false" preload="metadata" src="'+esc(src)+'"></video><button class="sc-video-sound" data-video-sound type="button" aria-label="تشغيل الصوت" title="تشغيل الصوت" aria-pressed="false">🔇</button></div>':p.media_type==='audio'?'<audio controls preload="none" src="'+esc(src)+'"></audio>':'<img loading="lazy" src="'+esc(src)+'" alt="مرفق المنشور">'):'';
   return '<article class="sc-post" data-post="'+p.id+'"><div class="sc-post-head"><span class="sc-avatar'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><div class="sc-post-author"><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+a.gender+' · '+fmt(p.created_at)+'</small></div><button class="sc-more" data-profile="'+p.author_id+'" type="button">•••</button></div>'+(p.body?'<p class="sc-post-body">'+esc(p.body).replace(/\n/g,'<br>')+'</p>':'')+(media?'<div class="sc-post-media">'+media+'</div>':'')+'<div class="sc-post-stats"><span data-likes-count="'+p.id+'">♡ 0</span><span data-comments-count="'+p.id+'">0 تعليق</span></div><div class="sc-post-actions"><button class="'+(liked.has(p.id)?'is-liked':'')+'" data-like="'+p.id+'" type="button">'+(liked.has(p.id)?'♥':'♡')+' إعجاب</button><button data-comment="'+p.id+'" type="button">تعليق</button>'+(mine?'<div class="sc-post-owner-actions"><button data-edit-post="'+p.id+'" type="button">✎ تعديل المنشور</button><button data-delete-post="'+p.id+'" type="button">حذف المنشور</button></div>':'<button data-follow="'+p.author_id+'" type="button" '+(!featureOpen('follow')?'disabled':'')+'>'+(followed.has(p.author_id)?'✓ تتابعه':'＋ متابعة')+'</button><button data-intro="'+p.author_id+'" type="button">✉ طلب التعارف</button><button data-gift="'+p.author_id+'" type="button">✧ إهداء VIP</button>')+'</div><div class="sc-comments" id="scComments-'+p.id+'" hidden></div></article>'
  }).join('');
  host.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>toggleLike(b.dataset.like,b));

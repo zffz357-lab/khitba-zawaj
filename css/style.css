@@ -3078,3 +3078,41 @@ body.sc-community-open{overflow:hidden!important}
  #socialCommunity .sc-video-sound,#socialCommunity .sc-story-sound{width:35px;height:35px;right:9px;bottom:9px}
 }
 @media(prefers-reduced-motion:reduce){#socialCommunity .sc-heading:after{animation:none}}
+
+
+/* ZAWAJ BOOK media controls: keep the sound toggle visibly above every feed video */
+#socialCommunity .sc-post-media .sc-feed-video{
+ position:relative!important;display:block!important;isolation:isolate;width:100%;overflow:hidden;
+}
+#socialCommunity .sc-post-media .sc-feed-video>video{
+ position:relative!important;z-index:1!important;display:block!important;width:100%!important;
+}
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound{
+ position:absolute!important;z-index:30!important;right:12px!important;bottom:12px!important;
+ display:grid!important;place-items:center!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;touch-action:manipulation!important;
+ width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+ margin:0!important;padding:0!important;border:1.5px solid #fff!important;border-radius:50%!important;
+ color:#fff!important;font-size:18px!important;line-height:1!important;
+ background:linear-gradient(145deg,#123b70f5,#061a36f5)!important;
+ box-shadow:0 4px 16px #000b,inset 0 1px 0 #ffffff66!important;
+ cursor:pointer!important;transform:none!important;
+}
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound:focus-visible{
+ outline:3px solid #6beaff!important;outline-offset:3px!important;
+}
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound:active{transform:scale(.92)!important}
+#socialCommunity .sc-gate{
+ background:linear-gradient(145deg,#123e78 0%,#0b2b59 52%,#071d40 100%)!important;
+ background-color:#0b2b59!important;backdrop-filter:none!important;
+ border:1px solid #83dfff!important;
+ box-shadow:0 25px 65px #020a1d99,inset 0 1px 0 #ffffff33!important;
+}
+#socialCommunity .sc-gate .sc-icon-btn{
+ background:linear-gradient(145deg,#287fd0,#124b91)!important;
+ border:1px solid #75caff!important;
+ box-shadow:0 4px 0 #0b3269,0 8px 15px #102f5b55!important;
+}
+@media(max-width:640px){
+ #socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound{right:9px!important;bottom:9px!important;width:40px!important;height:40px!important}
+}

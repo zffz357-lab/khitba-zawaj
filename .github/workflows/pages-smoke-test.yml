@@ -62,13 +62,13 @@ jobs:
           check "/admin/support.js?v=20261216-1"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261224-3"
-          check "/css/style.css?v=20261228-zawajbook-autoplay-1"
+          check "/css/style.css?v=20261228-zawajbook-audiofix-2"
           check "/js/app.js?v=20261216-11"
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
-          check "/js/social-community.js?v=20261228-zawajbook-autoplay-1"
+          check "/js/social-community.js?v=20261228-zawajbook-audiofix-2"
           grep -q "IntersectionObserver" /tmp/pages-check.out
           grep -q "data-video-sound" /tmp/pages-check.out
           check "/manifest.webmanifest"
