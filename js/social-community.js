@@ -647,7 +647,7 @@ async function showCabinet(){
   if(cat==='name_color')return '<span class="sc-item-preview sc-item-preview-name sc-name-tone-'+(v.glow==='royal'?'royal':safeTone)+'">اسمك</span>';
   if(cat==='glow')return '<span class="sc-item-preview sc-item-preview-name sc-name-tone-'+safeTone+'">اسمك</span>';
   if(cat==='crown')return '<span class="sc-item-preview sc-item-preview-crown sc-crown-'+safeTone+'">'+(safeTone==='silver'?'♕':'♛')+'</span>';
-  if(cat==='badge')return '<span class="sc-item-preview sc-item-preview-badge">✦ '+(v.badge==='veteran'?'مخضرم':'شارة')+'</span>';
+  if(cat==='badge'){const mark=v.badge==='veteran'?'✦':v.badge==='star'?'★':v.badge==='heart'?'♥':'✧',label=v.badge==='veteran'?'مخضرم':v.badge==='star'?'شارة النجم':v.badge==='heart'?'شارة القلب':'شارة';return '<span class="sc-item-preview sc-item-preview-badge">'+mark+' '+label+'</span>'}
   if(cat==='title')return '<span class="sc-item-preview sc-item-preview-title">'+esc(v.title||item.name||'لقب')+'</span>';
   return '<span class="sc-item-preview sc-item-preview-generic">✧</span>';
  };
