@@ -190,6 +190,7 @@ create table if not exists public.marriage_social_profile_views (
  check(profile_owner_id<>viewer_id)
 );
 create index if not exists marriage_social_profile_views_owner_recent_idx on public.marriage_social_profile_views(profile_owner_id,last_viewed_at desc);
+create index if not exists marriage_social_profile_views_viewer_idx on public.marriage_social_profile_views(viewer_id);
 alter table public.marriage_social_profile_views enable row level security;
 revoke all on public.marriage_social_profile_views from anon,authenticated;
 
