@@ -24,6 +24,7 @@ as $$
     ) < 3;
 $$;
 
+revoke all on function public.marriage_social_can_upload_avatar() from public, anon;
 grant execute on function public.marriage_social_can_upload_avatar() to authenticated;
 
 drop policy if exists marriage_social_media_upload on storage.objects;
