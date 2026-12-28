@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261227-media-publish-2">
+<link rel="stylesheet" href="css/style.css?v=20261228-zawajbook-autoplay-1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -111,11 +111,12 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 
 </section>
 
-<section class="online-teaser online-teaser-glass social-community-launch" id="online-teaser" aria-label="مجتمع خطبة وزواج">
+<section class="online-teaser online-teaser-glass social-community-launch" id="online-teaser" aria-label="زواج بوك - المجتمع الاجتماعي">
   <div class="online-teaser-glow" aria-hidden="true"></div>
-  <div class="online-teaser-heading"><span class="online-teaser-kicker"><i></i> مساحة الأعضاء الجديدة</span><span class="online-coming-badge">متاح للأعضاء</span></div>
-  <div class="online-teaser-intro"><div class="online-teaser-symbol" aria-hidden="true"><span>✧</span><i></i></div><div><h2>مجتمع خطبة وزواج</h2><p>منشورات وصور وفيديوهات وستوريات… تعرّف إلى اهتمامات الأعضاء، وقد تبدأ حكاية جديدة.</p></div></div>
-  <button class="sc-launch-btn" id="scOpenCommunity" type="button"><span>✦</span> افتح المجتمع <b>←</b></button>
+  <div class="online-teaser-heading"><span class="online-teaser-kicker"><i></i> مجتمع الأعضاء</span><span class="online-coming-badge">متاح للأعضاء</span></div>
+  <div class="sc-launch-brand"><span>زواج</span> <em>بوك</em><small>ZAWAJ BOOK</small></div>
+  <div class="online-teaser-intro"><div class="online-teaser-symbol" aria-hidden="true"><span>✧</span><i></i></div><div><h2>عالمك الاجتماعي يبدأ من هنا</h2><p>تصفّح المنشورات والفيديوهات والستوريات، شارك لحظاتك وتعرّف إلى اهتمامات الأعضاء.</p></div></div>
+  <button class="sc-launch-btn" id="scOpenCommunity" type="button"><span>✦</span> دخول زواج بوك <b>←</b></button>
 </section>
 
 <section id="categoryWorkspace" class="category-workspace" hidden>
@@ -403,7 +404,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
   if(loaded||loading)return;
   loading=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='js/social-community.js?v=20261228-zawajbook-publish-2';
+   script.src='js/social-community.js?v=20261228-zawajbook-autoplay-1';
    script.onload=resolve;
    script.onerror=()=>reject(new Error('تعذر تحميل المجتمع'));
    document.body.appendChild(script);
