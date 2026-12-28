@@ -3230,3 +3230,8 @@ body.sc-community-open{overflow:hidden!important}
 #socialCommunity .sc-profile-cover span{color:#f3d9a8;font-size:15px;font-weight:950;letter-spacing:-.3px}
 #socialCommunity .sc-profile-cover em{color:#83d1ed;font-style:normal}
 #socialCommunity .sc-profile-emblem{position:relative;margin:-52px auto 10px!important;border:4px solid #fff!important}
+
+#socialCommunity.sc-member-view>.sc-topline,
+#socialCommunity.sc-member-view>.sc-heading{display:none!important}
+#socialCommunity.sc-member-view #scApp{margin-top:0!important;padding-top:0!important}
+#socialCommunity.sc-member-view .sc-toolbar{margin-top:0!important}
