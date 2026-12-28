@@ -3235,3 +3235,13 @@ body.sc-community-open{overflow:hidden!important}
 #socialCommunity.sc-member-view>.sc-heading{display:none!important}
 #socialCommunity.sc-member-view #scApp{margin-top:0!important;padding-top:0!important}
 #socialCommunity.sc-member-view .sc-toolbar{margin-top:0!important}
+
+/* ZawajBook VIP profile visitor list */
+#socialCommunity .sc-visitors-list{display:grid;gap:9px;margin:14px 0}
+#socialCommunity .sc-visitor-row{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:1px solid #dce5f2;border-radius:15px;background:linear-gradient(135deg,#fff,#edf4ff);color:#18345d;text-align:right;cursor:pointer}
+#socialCommunity .sc-visitor-avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;background:#dce9fa;border:2px solid #d4b36e;font-size:23px}
+#socialCommunity .sc-visitor-avatar img{width:100%;height:100%;object-fit:cover}
+#socialCommunity .sc-visitor-copy{display:grid;gap:3px;min-width:0;flex:1}
+#socialCommunity .sc-visitor-copy b{font-size:13px}
+#socialCommunity .sc-visitor-copy small{font-size:10px;color:#60718b}
+#socialCommunity .sc-visitor-arrow{font-size:24px;color:#a27c3e}
