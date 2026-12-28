@@ -4188,3 +4188,9 @@ body{font-size:15px!important}
 #socialCommunity .sc-gate::before,#socialCommunity #scGate::before{
  background:linear-gradient(115deg,#ffffff10,#ffffff22 45%,#ffffff08)!important;opacity:1!important;
 }
+
+#socialCommunity .sc-own-avatar.sc-avatar-frame{
+ border:3px solid #ffe7a4!important;outline:2px solid #a87322!important;outline-offset:2px!important;
+ box-shadow:0 0 0 2px #fff8,0 0 0 6px #c18b2d,0 0 20px 8px #f5cf68,0 0 36px 12px #d89c32,0 7px 20px #593b1766!important;
+ animation:scRoyalFramePulse 2.6s ease-in-out infinite!important;
+}
