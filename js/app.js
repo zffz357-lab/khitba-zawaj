@@ -1581,21 +1581,15 @@ function updateContactFields() {
 }
 async function hasActiveMaleVipPosting() {
   if (!marriageUser || marriageMember?.gender !== 'male') return false;
-  const now = new Date().toISOString();
-  const {data,error} = await marriageDB.from('marriage_vip_subscriptions')
-    .select('id')
-    .eq('user_id',marriageUser.id)
-    .eq('audience','male')
-    .eq('active',true)
-    .in('payment_status',['paid','waived'])
-    .lte('starts_at',now)
-    .gt('ends_at',now)
-    .limit(1);
-  if (error) {
-    console.warn('تعذر التحقق من اشتراك VIP؛ سيتم اعتماد القسم العادي:',error.message);
+  const {data,error}=await marriageDB.rpc('marriage_social_has_feature',{
+    p_user_id:marriageUser.id,
+    p_feature:'publish_text'
+  });
+  if(error){
+    console.warn('تعذر التحقق من صلاحية نشر طلب VIP؛ سيتم اعتماد القسم العادي:',error.message);
     return false;
   }
-  return !!data?.length;
+  return data===true;
 }
 
 async function configureMaritalFields() {
