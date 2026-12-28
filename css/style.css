@@ -4160,3 +4160,31 @@ body{font-size:15px!important}
 .sc-name-royal{color:#98600d!important;background-image:linear-gradient(100deg,#74440a 0%,#c58a24 22%,#fff0a4 48%,#b77a18 72%,#74440a 100%);background-size:220% 100%;background-position:0 50%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 1px 0 #fff5,0 0 5px #f5d276,0 0 12px #e4ad43,0 0 22px #d28d20;font-weight:950!important;animation:scRoyalNameShimmer 2.8s ease-in-out infinite!important}
 @keyframes scRoyalNameShimmer{0%,100%{background-position:0 50%;filter:brightness(1)}50%{background-position:100% 50%;filter:brightness(1.22)}}
 @media(prefers-reduced-motion:reduce){.sc-avatar-frame,.sc-profile-emblem.sc-profile-frame,.sc-name-royal{animation:none!important}}
+
+
+/* Specificity guard: royal effects must win over the community's generic avatar/name colours */
+#socialCommunity .sc-avatar.sc-avatar-frame,
+#socialCommunity .sc-story-avatar.sc-avatar-frame{
+ border:3px solid #ffe7a4!important;outline:2px solid #a87322!important;outline-offset:2px!important;
+ box-shadow:0 0 0 2px #fff8,0 0 0 6px #c18b2d,0 0 19px 7px #f5cf68,0 0 34px 11px #d89c32,0 7px 20px #593b1766!important;
+ animation:scRoyalFramePulse 2.6s ease-in-out infinite!important;
+}
+#socialCommunity .sc-post-author b.sc-name-royal,
+#socialCommunity .sc-story-card b.sc-name-royal,
+.sc-dialog-backdrop .sc-dialog h3.sc-name-royal{
+ color:#98600d!important;-webkit-text-fill-color:transparent!important;
+ background-image:linear-gradient(100deg,#74440a 0%,#c58a24 22%,#fff0a4 48%,#b77a18 72%,#74440a 100%)!important;
+ background-size:220% 100%!important;background-clip:text!important;-webkit-background-clip:text!important;
+ text-shadow:0 1px 0 #fff5,0 0 6px #f5d276,0 0 14px #e4ad43,0 0 24px #d28d20!important;
+ font-weight:950!important;animation:scRoyalNameShimmer 2.8s ease-in-out infinite!important;
+}
+#socialCommunity .sc-gate,#socialCommunity #scGate{
+ opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
+ background-color:#102d55!important;
+ background-image:linear-gradient(135deg,#183d6c 0%,#102d55 55%,#0b2142 100%)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border:2px solid #e3c477!important;
+}
+#socialCommunity .sc-gate::before,#socialCommunity #scGate::before{
+ background:linear-gradient(115deg,#ffffff10,#ffffff22 45%,#ffffff08)!important;opacity:1!important;
+}
