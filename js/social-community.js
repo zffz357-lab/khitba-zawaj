@@ -473,7 +473,7 @@ async function requestIntroduction(uid){
  refreshUnread();
 }
 function profileFieldLabels(){
- return {age:'العمر',city:'المدينة',occupation:'المهنة',education_level:'المستوى التعليمي',education_specialty:'الاختصاص',marital_status:'الحالة الاجتماعية',hobbies:'الهوايات',religion:'الطائفة',profile_bio:'نبذة عني',residence_country:'بلد الإقامة',residence_city:'مدينة الإقامة',origin_city:'الأصل',height_cm:'الطول',weight_kg:'الوزن',wants_children:'الرغبة بالإنجاب',has_children:'الأطفال',smoking_status:'التدخين',annual_income_range:'نطاق الدخل',financial_level:'المستوى المادي'};
+ return {age:'العمر',city:'المدينة',occupation:'المهنة',education_level:'المستوى التعليمي',education_specialty:'الاختصاص',marital_status:'الحالة الاجتماعية',hobbies:'الهوايات',religion:'الطائفة',profile_bio:'نبذة عني',residence_country:'بلد الإقامة',residence_city:'مدينة الإقامة',origin_city:'الأصل',height_cm:'الطول',weight_kg:'الوزن',wants_children:'الرغبة بالإنجاب',has_children:'الأطفال',smoking_status:'التدخين',annual_income_range:'نطاق الدخل',annual_income_currency:'عملة الدخل',financial_level:'المستوى المادي'};
 }
 function profileDisplayValue(key,value){
  if(Array.isArray(value))return value.join('، ');
@@ -482,7 +482,9 @@ function profileDisplayValue(key,value){
   education_level:{primary:'ابتدائي',preparatory:'إعدادي',secondary:'ثانوي',university:'جامعي'},
   wants_children:{yes:'نعم',no:'لا',depends:'حسب الظروف',prefer_not_to_say:'أفضل عدم الإجابة'},
   has_children:{yes:'نعم',no:'لا',prefer_not_to_say:'أفضل عدم الإجابة'},
-  smoking_status:{smoker:'مدخن',non_smoker:'غير مدخن',prefer_not_to_say:'أفضل عدم الإجابة'}
+  smoking_status:{smoker:'مدخن',non_smoker:'غير مدخن',prefer_not_to_say:'أفضل عدم الإجابة'},
+  annual_income_range:{prefer_not:'أفضل عدم الإجابة',under_5000:'أقل من 5 آلاف',5000_15000:'5–15 ألف',15000_30000:'15–30 ألف',30000_60000:'30–60 ألف',60000_plus:'أكثر من 60 ألف'},
+  annual_income_currency:{USD:'دولار أمريكي',SYP:'ليرة سورية',EUR:'يورو',TRY:'ليرة تركية',SAR:'ريال سعودي',AED:'درهم إماراتي',other:'أخرى'}
  };
  return maps[key]?.[value]||String(value);
 }
@@ -557,7 +559,7 @@ async function showMyProfileEditor(){
  const labels=profileFieldLabels();
  const privacyFields=Object.entries(labels).map(([key,label])=>'<label class="sc-privacy-row"><span>'+esc(label)+'</span><select data-profile-privacy="'+key+'">'+audienceOptions(fieldVisibility[key]||'private')+'</select></label>').join('');
  const maritalOptions=[['','لم أحدد'],['single','أعزب/عزباء'],['divorced','مطلق/مطلقة'],['widowed','أرمل/أرملة'],...(marriageMember.gender==='male'?[['married','متزوج']]:[])];
- const educationOptions=[['','لم أحدد'],['primary','ابتدائي'],['preparatory','إعدادي'],['secondary','ثانوي'],['university','جامعي']];
+ const educationOptions=[['','لم أحدد'],['primary','ابتدائي'],['preparatory','إعدادي'],['secondary','ثانوي'],['university','جامعي'],['ابتدائي','ابتدائي (بيانات سابقة)'],['إعدادي','إعدادي (بيانات سابقة)'],['ثانوي','ثانوي (بيانات سابقة)'],['جامعي','جامعي (بيانات سابقة)']];
  const yesNoOptions=[['','لم أحدد'],['yes','نعم'],['no','لا'],['prefer_not_to_say','أفضل عدم الإجابة']];
  const childrenWantOptions=[...yesNoOptions.slice(0,3),['depends','حسب الظروف'],yesNoOptions[3]];
  const smokingOptions=[['','لم أحدد'],['smoker','مدخن'],['non_smoker','غير مدخن'],['prefer_not_to_say','أفضل عدم الإجابة']];
