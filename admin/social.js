@@ -25,6 +25,7 @@ function panel(){
   <button class="green" id="saAdminGiftCreate" type="button">إهداء VIP من إدارة الموقع وتفعيله</button><div id="saGiftCreateMsg" class="message hidden"></div>
   <h3 style="color:#172b52;font-size:15px;margin-top:22px">طلبات الهدايا الواردة من الأعضاء</h3><div id="saGiftRequests">جارٍ تحميل الإهداءات...</div>
  </section>`);
+ dashboard.insertAdjacentHTML('beforeend','<section class="panel" id="saReportsPanel"><h2>بلاغات منشورات زواج بوك</h2><p class="muted">تصل إلى هنا البلاغات التي يرسلها الأعضاء، ويمكنك مراجعتها أو إخفاء المنشور المخالف.</p><div id="saSocialReports">جارٍ تحميل البلاغات...</div></section>');
  $('saSaveSettings').onclick=saveSettings;$('saSaveCommunityLaunch').onclick=saveCommunityLaunch;$('saSaveLevels').onclick=saveLevels;$('saGiftSearchBtn').onclick=searchRecipients;$('saAdminGiftCreate').onclick=createAdminGift;$('saAddItem').onclick=createCatalogItem;
 }
 function msg(id,text,error=false){const e=$(id);if(!e)return;e.textContent=text;e.classList.remove('hidden');e.style.background=error?'#fff0f0':'#eef2f8';e.style.color=error?'#9b3038':''}
@@ -37,7 +38,7 @@ async function load(){
  $('saStoryLimit').value=s.daily_story_limit;$('saVideoSeconds').value=s.max_video_seconds;$('saMediaMb').value=Math.round(s.max_media_bytes/1048576);$('saDailyUploads').value=s.daily_media_upload_limit||5;$('saMemberStorageMb').value=Math.round((s.max_member_media_bytes||104857600)/1048576);
  const f=s.feature_flags||{};$('saComments').checked=!!f.comments;$('saFollow').checked=!!f.follow;$('saText').checked=!!f.publish_text;$('saMedia').checked=!!f.publish_media;$('saStories').checked=!!f.stories;
  const {data:launch}=await db.from('marriage_social_launch_settings').select('*').eq('id',true).maybeSingle();$('saCommunityEnabled').value=String(launch?.community_enabled??true);$('saCommunityReleaseAt').value=dt(launch?.release_at);$('saCommunityTeaser').value=launch?.teaser||'زواج بوك يستعد لاستقبالكم. نلتقي قريباً!';
- const rules=Array.isArray(s.level_thresholds)?s.level_thresholds:[];$('saLevelRules').value=rules.map(x=>x.level+':'+x.hours).join(', ');await loadGifts();await loadCatalog();await loadStorageStats();
+ const rules=Array.isArray(s.level_thresholds)?s.level_thresholds:[];$('saLevelRules').value=rules.map(x=>x.level+':'+x.hours).join(', ');await loadGifts();await loadCatalog();await loadStorageStats();await loadReports();
 }
 async function saveCommunityLaunch(){
  const enabled=$('saCommunityEnabled').value==='true',raw=$('saCommunityReleaseAt').value,teaser=$('saCommunityTeaser').value.trim()||'زواج بوك يستعد لاستقبالكم. نلتقي قريباً!';
@@ -104,6 +105,18 @@ async function loadGifts(){
  host.innerHTML=data.map(g=>'<div class="member sa-gift-row"><strong>'+(g.source==='admin'?'هدية من الإدارة':'هدية من عضو')+' · '+g.package_months+' شهر</strong><div class="muted">المُهدي: '+esc(g.giver_label||names.get(g.giver_id)||'—')+' · المستلم: '+esc(names.get(g.recipient_id)||g.recipient_id.slice(0,8))+' ('+(genders.get(g.recipient_id)==='female'?'أنثى':'ذكر')+')</div><div class="muted">الدفع: '+esc(g.payment_status)+' · التفعيل: '+esc(g.activation_status)+' · '+new Date(g.created_at).toLocaleString('ar-SY')+'</div>'+(g.activation_status==='activated'?'':'<div class="actions"><button class="green" data-activate="'+g.id+'">تأكيد الدفع وتفعيل VIP</button><button class="blue" data-confirm="'+g.id+'">تأكيد الدفع فقط</button></div>')+'</div>').join('');
  host.querySelectorAll('[data-confirm]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from('marriage_social_vip_gift_requests').update({payment_status:'confirmed'}).eq('id',b.dataset.confirm);if(error){b.disabled=false;msg('saGiftCreateMsg',error.message,true)}else await loadGifts()});
  host.querySelectorAll('[data-activate]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from('marriage_social_vip_gift_requests').update({payment_status:'confirmed'}).eq('id',b.dataset.activate);if(error){b.disabled=false;msg('saGiftCreateMsg',error.message,true);return}const {error:e}=await db.rpc('marriage_social_admin_activate_gift',{p_gift_id:b.dataset.activate});if(e)msg('saGiftCreateMsg','تأكد الدفع لكن التفعيل تعذر: '+e.message,true);await loadGifts()});
+}
+
+async function loadReports(){
+ const db=window.adminSupabase,host=$('saSocialReports');if(!host)return;host.innerHTML='جارٍ تحميل البلاغات...';
+ const {data:reports,error}=await db.from('marriage_social_post_reports').select('id,post_id,reporter_id,reason,status,created_at').order('created_at',{ascending:false}).limit(150);
+ if(error){host.textContent='تعذر تحميل البلاغات: '+error.message;return}
+ if(!reports?.length){host.innerHTML='<p class="muted">لا توجد بلاغات حالياً. المجتمع هادئ ❤️</p>';return}
+ const postIds=[...new Set(reports.map(x=>x.post_id))],userIds=[...new Set(reports.map(x=>x.reporter_id))];
+ const [posts,profiles]=await Promise.all([db.from('marriage_social_posts').select('id,author_id,body,status,created_at').in('id',postIds),db.from('marriage_member_profiles').select('user_id,nickname').in('user_id',userIds)]);
+ const postMap=new Map((posts.data||[]).map(x=>[x.id,x])),nameMap=new Map((profiles.data||[]).map(x=>[x.user_id,x.nickname||'عضو']));
+ host.innerHTML=reports.map(r=>{const p=postMap.get(r.post_id)||{};return '<div class="member sa-gift-row"><strong>بلاغ · '+esc(r.status)+'</strong><div class="muted">المبلّغ: '+esc(nameMap.get(r.reporter_id)||r.reporter_id.slice(0,8))+' · '+new Date(r.created_at).toLocaleString('ar-SY')+'</div><div style="padding:10px;background:#fff;border-radius:10px;margin:8px 0;color:#25344c"><b>سبب البلاغ:</b> '+esc(r.reason)+'</div><div class="muted"><b>المنشور:</b> '+esc(p.body||'منشور بصورة أو فيديو')+' · حالة المنشور: '+esc(p.status||'غير متاح')+'</div><div class="actions"><button class="blue" data-report-review="'+r.id+'">قيد المراجعة</button><button class="red" data-report-remove="'+r.id+'">إخفاء المنشور وإنهاء البلاغ</button><button data-report-dismiss="'+r.id+'">رفض البلاغ</button></div></div>'}).join('');
+ host.querySelectorAll('[data-report-review],[data-report-remove],[data-report-dismiss]').forEach(b=>b.onclick=async()=>{const id=b.dataset.reportReview||b.dataset.reportRemove||b.dataset.reportDismiss;const hide=b.hasAttribute('data-report-remove'),status=b.hasAttribute('data-report-review')?'reviewing':hide?'resolved':'dismissed';if(hide&&!confirm('سيتم إزالة المنشور من المجتمع. هل تريد المتابعة؟'))return;b.disabled=true;const {error}=await db.rpc('marriage_social_admin_update_post_report',{p_report_id:id,p_status:status,p_hide_post:hide});if(error){b.disabled=false;host.insertAdjacentHTML('afterbegin','<p class="message" style="color:#a00">'+esc(error.message)+'</p>');return}await loadReports()});
 }
 function watch(){const dash=$('dashboard');if(!dash)return;const obs=new MutationObserver(()=>{if(!dash.classList.contains('hidden'))load()});obs.observe(dash,{attributes:true,attributeFilter:['class']});if(!dash.classList.contains('hidden'))load()}
 document.addEventListener('DOMContentLoaded',()=>{panel();watch()},{once:true});
