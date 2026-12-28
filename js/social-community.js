@@ -646,7 +646,7 @@ async function showCabinet(){
  const isPurchased=i=>/purchase|purchased|store|shop|checkout|paid/i.test(String(i.source||''));
  const activeItems=validItems.filter(i=>i.equipped),vaultItems=validItems.filter(i=>!i.equipped&&!isPurchased(i)),purchasedItems=validItems.filter(isPurchased);
  const cosmeticPreview=item=>{
-  const cat=item?.category||'',v=item?.visual||{},tone=String(v.tone||v.frame||v.crown||'gold');
+  const cat=item?.category||'',v=item?.visual||{},tone=String(v.tone||v.frame||v.crown||v.glow||(['royal','gold','silver','blue'].find(t=>String(item?.code||'').toLowerCase().includes(t))||'gold'));
   const safeTone=['royal','gold','silver','blue'].includes(tone)?tone:'gold';
   if(cat==='avatar_frame')return '<span class="sc-item-preview sc-item-preview-frame sc-frame-'+safeTone+'"><i>♡</i></span>';
   if(cat==='name_color')return '<span class="sc-item-preview sc-item-preview-name sc-name-tone-'+(v.glow==='royal'?'royal':safeTone)+'">اسمك</span>';
