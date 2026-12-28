@@ -1,4 +1,4 @@
-const CACHE = "zawaj-public-pwa-v136";
+const CACHE = "zawaj-public-pwa-v137";
 const FILES = [
   "./",
   "./index.html",
