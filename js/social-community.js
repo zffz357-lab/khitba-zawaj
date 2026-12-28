@@ -483,7 +483,7 @@ function profileDisplayValue(key,value){
   wants_children:{yes:'نعم',no:'لا',depends:'حسب الظروف',prefer_not_to_say:'أفضل عدم الإجابة'},
   has_children:{yes:'نعم',no:'لا',prefer_not_to_say:'أفضل عدم الإجابة'},
   smoking_status:{smoker:'مدخن',non_smoker:'غير مدخن',prefer_not_to_say:'أفضل عدم الإجابة'},
-  annual_income_range:{prefer_not:'أفضل عدم الإجابة',under_5000:'أقل من 5 آلاف','5000_15000':'5–15 ألف','15000_30000':'15–30 ألف','30000_60000':'30–60 ألف',60000_plus:'أكثر من 60 ألف'},
+  annual_income_range:{prefer_not:'أفضل عدم الإجابة',under_5000:'أقل من 5 آلاف','5000_15000':'5–15 ألف','15000_30000':'15–30 ألف','30000_60000':'30–60 ألف','60000_plus':'أكثر من 60 ألف'},
   annual_income_currency:{USD:'دولار أمريكي',SYP:'ليرة سورية',EUR:'يورو',TRY:'ليرة تركية',SAR:'ريال سعودي',AED:'درهم إماراتي',other:'أخرى'}
  };
  return maps[key]?.[value]||String(value);
