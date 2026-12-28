@@ -125,7 +125,7 @@
       <select id="raFilter">
         <option value="all">كل الطلبات</option>
         <option value="published">المنشورة</option>
-        <option value="hidden">غير المنشورة</option>
+        <option value="hidden">قيد المراجعة / غير منشورة</option>
         <option value="VIP">VIP</option>
         <option value="عادي">العادية</option>
       </select>
@@ -215,7 +215,7 @@
       const owner=members.find(m=>m.user_id===x.member_id);
       return '<div class="item '+(x.request_type==='VIP'?'vip':'')+'">'+
         '<b>'+(x.gender==='male'?'رجل':'امرأة')+' · '+esc(x.age)+' سنة · '+esc(x.city)+'</b>'+
-        '<p>'+esc(x.job)+' · '+esc(x.request_type)+' · '+(x.is_published?'منشور':'متوقف')+'</p>'+
+        '<p>'+esc(x.job)+' · '+esc(x.request_type)+' · '+(x.is_published?'منشور':'بانتظار مراجعة الإدارة')+'</p>'+
         '<p class="muted">صاحب الطلب: '+esc(owner?.phone||'غير معروف')+'</p>'+
         '<p class="muted">طريقة التواصل: '+esc(x.contact_method||'غير محددة')+
           (x.contact_phone?' · رقم التواصل: '+esc(x.contact_phone):' · الرقم محفوظ سرياً أو غير متوفر')+'</p>'+
@@ -229,7 +229,7 @@
         '<button class="purple" data-edit="'+x.id+'">تعديل</button>'+
         '<button class="'+(x.request_type==='VIP'?'green':'purple')+'" data-type="'+x.id+'" data-next-type="'+(x.request_type==='VIP'?'عادي':'VIP')+'">'+(x.request_type==='VIP'?'إرجاع إلى مجاني':'ترقية إلى VIP')+'</button>'+
         '<button class="'+(x.banner_enabled?'dark':'green')+'" data-banner="'+x.id+'">'+(x.banner_enabled?'إيقاف البنر':'تفعيل البنر')+'</button>'+
-        '<button class="green" data-pub="'+x.id+'">'+(x.is_published?'إيقاف النشر':'نشر')+'</button>'+
+        '<button class="green" data-pub="'+x.id+'">'+(x.is_published?'إيقاف النشر':'قبول الطلب ونشره')+'</button>'+
         '<button class="purple" data-likes="'+x.id+'">معرفة أصحاب الإعجاب</button>'+
         '<button class="red" data-del="'+x.id+'">حذف</button></div></div>';
     }).join('') || 'لا توجد طلبات مطابقة.';
@@ -452,6 +452,7 @@
   }
   async function publish(id){
     const x=requests.find(r=>r.id===id);if(!x)return;
+    if(!x.is_published&&!confirm('هل توافق على طلب الزواج وتنشره الآن في القسم المناسب؟'))return;
     const {error}=await db.from('marriage_requests').update({is_published:!x.is_published}).eq('id',id);
     if(error)return alert(error.message);await load();
   }
