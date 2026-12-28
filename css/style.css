@@ -3252,3 +3252,5 @@ body.sc-community-open{overflow:hidden!important}
 #socialCommunity .sc-advanced-search-form .sc-search-city{grid-column:1/-1}
 #socialCommunity .sc-search-row{background:linear-gradient(135deg,#fff,#edf4ff)}
 @media(max-width:420px){#socialCommunity .sc-advanced-search-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#socialCommunity .sc-priority-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:20px;background:linear-gradient(120deg,#fff1bf,#d8b15d);color:#583d10;font-size:10px;font-weight:900;box-shadow:0 2px 9px #c79b4b55}
