@@ -3266,3 +3266,11 @@ body.sc-community-open{overflow:hidden!important}
 .vip-tier-royal{border-color:#b9954f;background:linear-gradient(145deg,#fff9e9,#efe1bd)}
 .vip-packages-empty{padding:18px;border:1px dashed #c7a66a;border-radius:15px;text-align:center;background:#fffdf7}
 .vip-packages-empty p{font-size:12px;color:#66728a}
+
+.sc-coming-soon-backdrop{z-index:100000}
+.sc-coming-soon-card{text-align:center;background:linear-gradient(145deg,#102d56,#071a36)!important;color:#fff!important;border:1px solid #c5a15b!important;box-shadow:0 20px 70px #020b1dcc!important}
+.sc-coming-soon-card h2{color:#fff;margin:12px 0}
+.sc-coming-soon-card p{color:#e0e9f8;line-height:1.8}
+.sc-coming-soon-logo{font-size:27px;font-weight:1000;color:#e5c16c;text-shadow:0 0 18px #e6c46d88}
+.sc-coming-soon-logo em{font-style:normal;color:#82c5ff}
+.sc-coming-soon-countdown{margin:18px 0;padding:13px;border:1px solid #c8a55d66;border-radius:14px;background:#ffffff0b;color:#f5d88e;font-size:15px;font-weight:900;direction:rtl}
