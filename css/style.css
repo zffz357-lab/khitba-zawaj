@@ -3713,3 +3713,69 @@ body.sc-community-open{overflow:hidden!important}
 html{font-size:15px!important}
 body{font-size:15px!important}
 #socialCommunity{font-size:14px!important}
+
+
+/* ZAWAJBOOK community gate — fully opaque, vivid, illuminated premium surface */
+#socialCommunity .sc-gate{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ opacity:1!important;filter:none!important;
+ background:
+  radial-gradient(ellipse at 50% -18%,#5fcaff 0%,#236fba 22%,transparent 55%),
+  linear-gradient(132deg,#123f79 0%,#0b3267 42%,#09264f 72%,#123b70 100%)!important;
+ background-color:#0b3267!important;
+ border:2px solid #e7c779!important;border-radius:26px!important;
+ box-shadow:0 20px 48px #020d25b8,0 0 0 4px #e6c77b25,0 0 32px #42bfff55,
+ inset 0 2px 0 #ffffff66,inset 0 -12px 30px #041a39aa!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ animation:scGateBreath 5s ease-in-out infinite!important;
+}
+#socialCommunity .sc-gate::before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;
+ pointer-events:none!important;opacity:1!important;
+ background:
+  linear-gradient(112deg,transparent 0%,#ffffff08 28%,#ffffff30 43%,#ffffff08 54%,transparent 72%),
+  radial-gradient(circle at 12% 88%,#20caff35,transparent 28%),
+  radial-gradient(circle at 92% 18%,#f5d58b38,transparent 25%)!important;
+}
+#socialCommunity .sc-gate::after{
+ content:""!important;position:absolute!important;top:-35%;left:-55%;width:36%;height:175%;
+ z-index:0!important;pointer-events:none!important;transform:rotate(22deg);
+ background:linear-gradient(90deg,transparent,#ffffff55,transparent)!important;
+ animation:scGateShine 6s ease-in-out infinite!important;
+}
+#socialCommunity .sc-gate>*{position:relative;z-index:1}
+#socialCommunity .sc-gate>b{
+ color:#fff8e9!important;text-shadow:0 2px 8px #001b3c,0 0 18px #65cfff88!important;
+}
+#socialCommunity .sc-gate p{
+ color:#e4f4ff!important;text-shadow:0 1px 5px #001a38!important;
+}
+#socialCommunity .sc-gate .sc-gate-brand{
+ color:#fff!important;text-shadow:0 3px 14px #0009,0 0 24px #6dd6ff88!important;
+}
+#socialCommunity .sc-gate .sc-gate-brand span{color:#ffe2a0!important}
+#socialCommunity .sc-gate .sc-gate-brand em{color:#8ee8ff!important}
+#socialCommunity .sc-gate .sc-gate-symbol{
+ border:2px solid #fff0bd!important;
+ background:linear-gradient(145deg,#fff3ca 0%,#eac56f 48%,#b98131 100%)!important;
+ color:#14375f!important;
+ box-shadow:0 7px 0 #785126,0 0 0 6px #f4d68b25,0 0 28px #ffe4a0aa,0 14px 28px #0008,inset 0 2px 5px #fff!important;
+ animation:scGateIconFloat 3.8s ease-in-out infinite!important;
+}
+#socialCommunity .sc-gate .sc-gold-btn{
+ border:1px solid #fff1c8!important;
+ background:linear-gradient(110deg,#fff0bd 0%,#e7bd65 45%,#c18a37 100%)!important;
+ color:#183657!important;font-weight:1000!important;
+ box-shadow:0 6px 0 #815b2d,0 12px 24px #0008,0 0 22px #ffdc8c77,inset 0 1px 0 #fff!important;
+}
+#socialCommunity .sc-gate .sc-gold-btn:hover{filter:brightness(1.09)!important;transform:translateY(-2px)}
+#socialCommunity .sc-gate .sc-icon-btn{
+ background:linear-gradient(145deg,#286db0,#12467e)!important;
+ border:1px solid #9edfff!important;color:#fff!important;
+ box-shadow:0 5px 15px #001a3b99,0 0 15px #3abfff55!important;
+}
+#socialCommunity .sc-gate-foot{color:#c6e8ff!important;text-shadow:0 1px 5px #00152e!important}
+@keyframes scGateShine{0%,62%{left:-55%;opacity:0}70%{opacity:.9}100%{left:135%;opacity:0}}
+@keyframes scGateBreath{0%,100%{box-shadow:0 20px 48px #020d25b8,0 0 0 4px #e6c77b25,0 0 24px #42bfff35,inset 0 2px 0 #ffffff66,inset 0 -12px 30px #041a39aa}50%{box-shadow:0 24px 54px #020d25c9,0 0 0 5px #e6c77b35,0 0 38px #42bfff66,inset 0 2px 0 #ffffff88,inset 0 -12px 30px #041a39aa}}
+@keyframes scGateIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#socialCommunity .sc-gate,#socialCommunity .sc-gate::after,#socialCommunity .sc-gate .sc-gate-symbol{animation:none!important}}
