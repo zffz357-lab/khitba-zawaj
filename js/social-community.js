@@ -443,7 +443,7 @@ function profileDetailsMarkup(details){
  if(!rows.length)return '<p class="sc-private-note">لم يضف العضو تفاصيل ظاهرة حالياً.</p>';
  return '<div class="sc-profile-details">'+rows.map(([key,label])=>'<div class="sc-profile-detail"><small>'+esc(label)+'</small><b>'+esc(profileDisplayValue(key,details[key]))+'</b></div>').join('')+'</div>';
 }
-async async function showProfile(uid){
+async function showProfile(uid){
  if(!profiles[uid]||!Object.prototype.hasOwnProperty.call(profileCosmetics,uid)){
   const [pr,pp,co]=await Promise.all([marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').eq('user_id',uid).maybeSingle(),marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:[uid]}),marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:[uid]})]);
   if(pr.data)profiles[uid]={...pr.data};const safe=pp.data?.[uid];if(safe)profiles[uid]={...(profiles[uid]||{}),gender:safe.gender,joined:safe.joined};profileCosmetics[uid]=co.data?.[uid]||[];
