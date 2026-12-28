@@ -4132,3 +4132,31 @@ body{font-size:15px!important}
 #socialCommunity #scGate>b{color:#fff3d4!important}
 #socialCommunity #scGate p{color:#e0e9fa!important}
 #socialCommunity #scGate .sc-gate-foot{color:#c3d3ee!important}
+
+
+/* Visual clarity pass: opaque Zawaj Book launch panel, compact VIP banners and true royal cosmetics */
+.online-teaser-glass{background:linear-gradient(132deg,#142641 0%,#263f63 52%,#172b48 100%)!important;border:1px solid #c9ad78!important;box-shadow:0 18px 42px #101e3540,inset 0 1px 0 #ffffff22!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.online-teaser-glass:before,.online-teaser-glass:after{border-color:#e4c98e55!important}
+.online-preview-glass{background:#263d5d!important;border-color:#8fa4c055!important;opacity:1!important}
+.online-flip-face{background:linear-gradient(145deg,#334d72 0%,#1b304f 100%)!important;border-color:#c7a66a88!important;box-shadow:inset 0 1px 0 #ffffff20,0 10px 24px #07152c44!important}
+.online-flip-back{background:linear-gradient(145deg,#71415b 0%,#3c2945 100%)!important}
+.vip-banner-slot{min-height:166px;padding:16px 18px;gap:10px}
+.vip-banner-slot>strong{font-size:clamp(18px,2.1vw,21px)!important;line-height:1.35;letter-spacing:0}
+.vip-banner-bottom{padding-top:9px;font-size:9px}
+@media(max-width:700px){.vip-banner-slot{min-height:150px;padding:14px 15px}.vip-banner-slot>strong{font-size:18px!important;line-height:1.4}}
+.sc-cabinet-section{margin:14px 0 18px;padding:12px;border:1px solid #e6dcc9;border-radius:16px;background:linear-gradient(145deg,#fff,#fbf8f1);text-align:right}
+.sc-cabinet-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.sc-cabinet-section-head b{color:#293f61;font-size:12px;font-weight:950}
+.sc-cabinet-section-head span{min-width:24px;padding:3px 8px;border-radius:20px;background:#eee5d3;color:#80602d;font-size:9px;font-weight:900;text-align:center}
+.sc-cabinet-section>p{margin:0 0 8px;color:#8b8172;font-size:9px}
+.sc-cabinet-empty{padding:12px;border:1px dashed #d9cdb8;border-radius:11px;background:#fffdf8;color:#999080;font-size:10px;text-align:center}
+.sc-cabinet-section .sc-inventory-item{border-top:1px solid #eee8dc;border-bottom:0;padding:11px 3px}
+.sc-cabinet-section .sc-inventory-item button{flex:0 0 auto;min-width:104px;padding:7px 10px;border:1px solid #c6a66c;border-radius:10px;background:linear-gradient(110deg,#f6e8c7,#d8bb7e);color:#4d3a1c;font-size:9px;font-weight:900}
+.sc-cabinet-section .sc-inventory-item button:disabled{background:#eeeae2;border-color:#e2ddd3;color:#9b978f}
+.sc-avatar-frame{border:3px solid #ffe7a4!important;outline:2px solid #a87322!important;outline-offset:2px!important;box-shadow:0 0 0 2px #fff8,0 0 0 6px #c18b2d,0 0 17px 6px #f5cf68,0 0 32px 10px #d89c32,0 7px 20px #593b1766!important;animation:scRoyalFramePulse 2.6s ease-in-out infinite!important;filter:drop-shadow(0 0 5px #e8b94f)}
+.sc-story-avatar.sc-avatar-frame{padding:3px!important}
+.sc-profile-emblem.sc-profile-frame{border:4px solid #fff0bd!important;outline:2px solid #b77c27!important;outline-offset:3px!important;box-shadow:0 0 0 3px #fff8,0 0 0 8px #c08a30,0 0 22px 9px #f1c65e,0 0 42px 14px #d99b2e,0 10px 26px #172b5266!important;animation:scRoyalFramePulse 2.6s ease-in-out infinite!important}
+@keyframes scRoyalFramePulse{0%,100%{filter:drop-shadow(0 0 4px #dca33b);box-shadow:0 0 0 2px #fff8,0 0 0 6px #c18b2d,0 0 17px 6px #f5cf68,0 0 32px 10px #d89c32,0 7px 20px #593b1766}50%{filter:drop-shadow(0 0 10px #ffe08a);box-shadow:0 0 0 3px #fff9,0 0 0 8px #e0ad48,0 0 25px 10px #ffe18a,0 0 46px 16px #e3a83b,0 9px 26px #593b1766}}
+.sc-name-royal{color:#98600d!important;background-image:linear-gradient(100deg,#74440a 0%,#c58a24 22%,#fff0a4 48%,#b77a18 72%,#74440a 100%);background-size:220% 100%;background-position:0 50%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 1px 0 #fff5,0 0 5px #f5d276,0 0 12px #e4ad43,0 0 22px #d28d20;font-weight:950!important;animation:scRoyalNameShimmer 2.8s ease-in-out infinite!important}
+@keyframes scRoyalNameShimmer{0%,100%{background-position:0 50%;filter:brightness(1)}50%{background-position:100% 50%;filter:brightness(1.22)}}
+@media(prefers-reduced-motion:reduce){.sc-avatar-frame,.sc-profile-emblem.sc-profile-frame,.sc-name-royal{animation:none!important}}
