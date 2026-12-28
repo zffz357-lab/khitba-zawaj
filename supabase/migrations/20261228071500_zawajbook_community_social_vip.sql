@@ -717,3 +717,29 @@ begin
  return v_id;
 end; $function$
 
+
+
+-- Surface declined requests so the sender cannot retry the same recipient to evade quotas.
+CREATE OR REPLACE FUNCTION public.marriage_social_get_friend_states(p_user_ids uuid[])
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'auth', 'pg_temp'
+AS $function$
+declare v_uid uuid:=auth.uid();v_result jsonb:='{}'::jsonb;v_id uuid;v_low uuid;v_high uuid;v_state text;
+begin
+ if v_uid is null or not exists(select 1 from public.marriage_members where user_id=v_uid and status='approved') then raise exception 'يجب تسجيل الدخول'; end if;
+ foreach v_id in array coalesce(p_user_ids,array[]::uuid[]) loop
+  if v_id=v_uid then continue; end if;
+  v_low:=least(v_uid,v_id);v_high:=greatest(v_uid,v_id);
+  if exists(select 1 from public.marriage_social_blocks where (blocker_id=v_uid and blocked_id=v_id) or (blocker_id=v_id and blocked_id=v_uid)) then v_state:='blocked';
+  elsif exists(select 1 from public.marriage_social_friendships where user_low=v_low and user_high=v_high) then v_state:='friends';
+  elsif exists(select 1 from public.marriage_social_friend_requests where sender_id=v_uid and recipient_id=v_id and status='pending') then v_state:='sent';
+  elsif exists(select 1 from public.marriage_social_friend_requests where sender_id=v_id and recipient_id=v_uid and status='pending') then v_state:='received';
+  elsif exists(select 1 from public.marriage_social_friend_requests where sender_id=v_uid and recipient_id=v_id and status='declined') then v_state:='declined';
+  else v_state:='none'; end if;
+  v_result:=v_result||jsonb_build_object(v_id::text,v_state);
+ end loop;
+ return v_result;
+end; $function$
+
