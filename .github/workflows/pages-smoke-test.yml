@@ -58,7 +58,7 @@ jobs:
           check "/admin/settings.js?v=20261216-2"
           check "/admin/announcements.js?v=20261216-2"
           grep -q 'updateAnnouncementsAdmin' /tmp/pages-check.out
-          check "/admin/contact-requests.js?v=20261216-4"
+          check "/admin/contact-requests.js?v=20261216-5"
           check "/admin/support.js?v=20261216-1"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261228-launch-settings-1"
