@@ -136,7 +136,7 @@ function shell(){
  if(location.hash==='#community')openCommunity();
  $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;$('scAvatarFile').onchange=uploadOwnAvatar;$('scOwnAvatar').onclick=()=>{const groups=new Map();stories.forEach(x=>{if(!groups.has(x.author_id))groups.set(x.author_id,[]);groups.get(x.author_id).push(x)});const ordered=[];groups.forEach(list=>ordered.push(...list));const own=ordered.findIndex(x=>x.author_id===marriageUser?.id);if(own>=0)openStory(own);else $('scAvatarFile').click()};
  $('scNotifications').onclick=showNotifications;$('scCabinet').onclick=showCabinet;
- $('scAsStory').onchange=()=>{$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.';refreshPostLimit()};
+ $('scAsStory').onchange=()=>{if($('scAsStory').checked&&!featureOpen('stories')){$('scAsStory').checked=false;vipNotice('نشر الستوري');return}$('scComposeHint').textContent=$('scAsStory').checked?'الستوري تختفي تلقائياً بعد 12 ساعة.':'المنشور يبقى ظاهراً حتى حذفه أو إخفائه.';refreshPostLimit()};
 }
 async function waitForApp(){let t=Date.now();while(Date.now()-t<18000){if(typeof marriageDB!=='undefined'&&marriageDB)return true;await new Promise(r=>setTimeout(r,150))}return false}
 let activeUserId=null,authWatcherReady=false,socialChannel=null;
@@ -171,6 +171,7 @@ function showGate(){
  if(marriageUser&&marriageMember?.status!=='approved'){$('scGate').querySelector('b').textContent='حسابك بانتظار اعتماد الإدارة';$('scGate').querySelector('p').textContent='يظهر المجتمع للأعضاء الذين تمت الموافقة على عضويتهم فقط.';$('scLogin').hidden=true}
 }
 function featureOpen(name){return socialTestMode|| (!!settings?.feature_flags?.[name]&&(trialActive||isVip))}
+function vipNotice(feature){toast('ميزة «'+feature+'» متاحة ضمن باقات VIP. فعّل عضويتك للاستمتاع بها.');}
 async function loadEntitlements(){
  const {data:s}=await marriageDB.from('marriage_social_settings').select('*').eq('id',true).maybeSingle();settings=s||{};
  const now=Date.now();trialActive=!!settings.trial_enabled&&now>=new Date(settings.trial_started_at).getTime()&&now<new Date(settings.trial_ends_at).getTime();
@@ -179,7 +180,7 @@ async function loadEntitlements(){
  isVip=!!((subs&&subs.length)&&(memberVip?.vip_men_access||memberVip?.vip_women_access));const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
  $('scEntitlement').textContent=socialTestMode?'صلاحيات اختبار مؤقتة لحسابك':trialActive?'الأسبوع التجريبي مفتوح بكل ميزاته':isVip?'عضوية VIP فعّالة · جميع الميزات الاجتماعية':'عضوية مجانية · تصفح وإعجاب';
  $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل: يمكنك النشر المتكرر ورفع الوسائط والستوريات.':open?'النشر والتعليق والمتابعة والستوريات متاحة لك.':'النشر والتعليق والمتابعة والستوريات متاحة خلال الفترة التجريبية أو مع VIP.';
- $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=!open;$('scMedia').disabled=!featureOpen('publish_media');document.querySelector('label[for="scMedia"]')?.classList.toggle('sc-disabled',!featureOpen('publish_media'));$('scAsStory').disabled=!featureOpen('stories');
+ $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=false;$('scMedia').disabled=false;document.querySelector('label[for="scMedia"]')?.classList.toggle('sc-disabled',!featureOpen('publish_media'));$('scAsStory').disabled=false;
  $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';
  const {data:p}=await marriageDB.from('marriage_member_profiles').select('nickname,avatar').eq('user_id',marriageUser.id).maybeSingle();
  if(p?.avatar){const ownSrc=profileAvatarUrls[marriageUser.id]||(String(p.avatar).startsWith('http')?p.avatar:'');if(ownSrc)$('scOwnAvatar').innerHTML='<img alt="صورتك الشخصية" src="'+esc(ownSrc)+'">';else $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';}
@@ -232,14 +233,14 @@ function renderStories(){
  const host=$('scStories'),own=author(marriageUser.id),ownStory=stories.some(x=>x.author_id===marriageUser.id);$('scOwnAvatar')?.classList.toggle('has-story',ownStory);let html='<button class="sc-story-add" id="scStoryAdd" type="button"><span class="sc-story-avatar'+(own.frame?' sc-avatar-frame':'')+(ownStory?' has-story':'')+'">'+own.avatar+'</span><b>أضف لحظتك</b><small>＋</small></button>'; 
  const groups=new Map();stories.forEach(s=>{if(!groups.has(s.author_id))groups.set(s.author_id,[]);groups.get(s.author_id).push(s)});
  let start=0;for(const [uid,list] of groups){const a=author(uid);html+='<button class="sc-story-card" data-story-index="'+start+'" type="button"><span class="sc-story-avatar has-story'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+list.length+' لحظة</small></button>';start+=list.length}
- host.innerHTML=html;$('scStoryAdd').onclick=()=>{$('scAsStory').checked=true;refreshPostLimit();$('scPostBody').focus();$('scComposer').scrollIntoView({behavior:'smooth',block:'center'})};
+ host.innerHTML=html;$('scStoryAdd').onclick=()=>{if(!featureOpen('stories')){vipNotice('نشر الستوري');return}$('scAsStory').checked=true;refreshPostLimit();$('scPostBody').focus();$('scComposer').scrollIntoView({behavior:'smooth',block:'center'})};
  host.querySelectorAll('[data-story-index]').forEach(b=>b.onclick=()=>openStory(Number(b.dataset.storyIndex)));
 }
 function renderFeed(){
  const host=$('scFeed');if(!posts.length){host.innerHTML=renderWelcomeSamples();return}
  host.innerHTML=posts.map(p=>{
   const a=author(p.author_id),mine=p.author_id===marriageUser.id,src=mediaUrls[p.media_path],media=src?(p.media_type==='video'?'<div class="sc-feed-video"><video muted autoplay playsinline loop="false" preload="metadata" src="'+esc(src)+'"></video><button class="sc-video-sound" data-video-sound type="button" aria-label="تشغيل الصوت" title="تشغيل الصوت" aria-pressed="false">🔇</button></div>':p.media_type==='audio'?'<audio controls preload="none" src="'+esc(src)+'"></audio>':'<img loading="lazy" src="'+esc(src)+'" alt="مرفق المنشور">'):'';
-  return '<article class="sc-post" data-post="'+p.id+'"><div class="sc-post-head"><span class="sc-avatar'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><div class="sc-post-author"><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+a.gender+' · '+fmt(p.created_at)+'</small></div><button class="sc-more" data-profile="'+p.author_id+'" type="button">•••</button></div>'+(p.body?'<p class="sc-post-body">'+esc(p.body).replace(/\n/g,'<br>')+'</p>':'')+(media?'<div class="sc-post-media">'+media+'</div>':'')+'<div class="sc-post-stats"><span data-likes-count="'+p.id+'">♡ 0</span><span data-comments-count="'+p.id+'">0 تعليق</span></div><div class="sc-post-actions"><button class="'+(liked.has(p.id)?'is-liked':'')+'" data-like="'+p.id+'" type="button">'+(liked.has(p.id)?'♥':'♡')+' إعجاب</button><button data-comment="'+p.id+'" type="button">تعليق</button>'+(mine?'<div class="sc-post-owner-actions"><button data-edit-post="'+p.id+'" type="button">✎ تعديل المنشور</button><button data-delete-post="'+p.id+'" type="button">حذف المنشور</button></div>':'<button data-follow="'+p.author_id+'" type="button" '+(!featureOpen('follow')?'disabled':'')+'>'+(followed.has(p.author_id)?'✓ تتابعه':'＋ متابعة')+'</button><button data-intro="'+p.author_id+'" type="button">✉ طلب التعارف</button><button data-gift="'+p.author_id+'" type="button">✧ إهداء VIP</button>')+'</div><div class="sc-comments" id="scComments-'+p.id+'" hidden></div></article>'
+  return '<article class="sc-post" data-post="'+p.id+'"><div class="sc-post-head"><span class="sc-avatar'+(a.frame?' sc-avatar-frame':'')+'">'+a.avatar+'</span><div class="sc-post-author"><b'+nameAttrs(a)+'>'+nameMarkup(a)+'</b><small>'+a.gender+' · '+fmt(p.created_at)+'</small></div><button class="sc-more" data-profile="'+p.author_id+'" type="button">•••</button></div>'+(p.body?'<p class="sc-post-body">'+esc(p.body).replace(/\n/g,'<br>')+'</p>':'')+(media?'<div class="sc-post-media">'+media+'</div>':'')+'<div class="sc-post-stats"><span data-likes-count="'+p.id+'">♡ 0</span><span data-comments-count="'+p.id+'">0 تعليق</span></div><div class="sc-post-actions"><button class="'+(liked.has(p.id)?'is-liked':'')+'" data-like="'+p.id+'" type="button">'+(liked.has(p.id)?'♥':'♡')+' إعجاب</button><button data-comment="'+p.id+'" type="button">تعليق</button>'+(mine?'<div class="sc-post-owner-actions"><button data-edit-post="'+p.id+'" type="button">✎ تعديل المنشور</button><button data-delete-post="'+p.id+'" type="button">حذف المنشور</button></div>':'<button data-follow="'+p.author_id+'" type="button">+(followed.has(p.author_id)?'✓ تتابعه':'＋ متابعة')+'</button><button data-intro="'+p.author_id+'" type="button">✉ طلب التعارف</button><button data-gift="'+p.author_id+'" type="button">✧ إهداء VIP</button>')+'</div><div class="sc-comments" id="scComments-'+p.id+'" hidden></div></article>'
  }).join('');
  host.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>toggleLike(b.dataset.like,b));
  host.querySelectorAll('[data-comment]').forEach(b=>b.onclick=()=>toggleComments(b.dataset.comment));
@@ -303,10 +304,10 @@ async function toggleComments(id){
  const {data,error}=await marriageDB.from('marriage_social_comments').select('id,author_id,body,created_at').eq('post_id',id).eq('status','published').order('created_at').limit(50);
  if(error){box.innerHTML='<small>تعذر تحميل التعليقات.</small>';return}
  const html=(data||[]).map(x=>'<div class="sc-comment"><b>'+esc(author(x.author_id).name)+'</b><span>'+esc(x.body)+'</span></div>').join('');
- box.innerHTML=html+'<div class="sc-comment-compose">' + ((featureOpen('comments'))?'<input id="scCommentInput-'+id+'" maxlength="1000" placeholder="اكتب تعليقاً محترماً..."><button id="scCommentSend-'+id+'" type="button">إرسال</button>':'<small>التعليق متاح خلال التجربة أو مع VIP.</small>')+'</div>';
+ box.innerHTML=html+'<div class="sc-comment-compose">' + ((featureOpen('comments'))?'<input id="scCommentInput-'+id+'" maxlength="1000" placeholder="اكتب تعليقاً محترماً..."><button id="scCommentSend-'+id+'" type="button">إرسال</button>':'<small>التعليق ميزة حصرية لأعضاء VIP. فعّل باقتك لفتح التعليقات.</small>')+'</div>';
  $('scCommentSend-'+id)?.addEventListener('click',async()=>{const input=$('scCommentInput-'+id),body=input.value.trim();if(!body)return;const btn=$('scCommentSend-'+id);btn.disabled=true;const {error}=await marriageDB.rpc('marriage_social_add_comment',{p_post_id:id,p_body:body});if(error){toast(error.message);btn.disabled=false;return}box.hidden=true;scSound('comment',btn);scFx(document.querySelector('[data-comment="'+id+'"]'),'sc-comment-success');refreshStats()});
 }
-async function toggleFollow(uid,b){if(!featureOpen('follow')){toast('المتابعة غير متاحة حالياً لهذه العضوية.');return}b.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_follow',{p_target_id:uid});b.disabled=false;if(error){toast(error.message);return}if(data)followed.add(uid);else followed.delete(uid);b.textContent=data?'✓ تتابعه':'＋ متابعة';if(data)scSound('follow',b)}
+async function toggleFollow(uid,b){if(!featureOpen('follow')){vipNotice('المتابعة');return}b.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_follow',{p_target_id:uid});b.disabled=false;if(error){toast(error.message);return}if(data)followed.add(uid);else followed.delete(uid);b.textContent=data?'✓ تتابعه':'＋ متابعة';if(data)scSound('follow',b)}
 function mediaKind(file){
  const type=String(file.type||'').toLowerCase(),name=String(file.name||'').toLowerCase();
  const ext=(name.match(/\.([a-z0-9]+)$/)||[])[1]||'';
@@ -327,6 +328,7 @@ async function previewMedia(){
  if(stagedMedia?.path)marriageDB.storage.from('marriage-social-media').remove([stagedMedia.path]).catch(()=>{});
  stagedMedia=null;uploadingMedia=false;
  if(!file){box.hidden=true;box.innerHTML='';const b=$('scPublish');if(b){b.textContent='نشر ✦';b.style.cssText='';$('scPublishHome')?.after(b);}refreshPublishButton();return}
+ if(!featureOpen('publish_media')){input.value='';box.hidden=true;box.innerHTML='';vipNotice('نشر الصور والفيديو');refreshPublishButton();return}
  if(file.size>Number(settings?.max_media_bytes||15728640)){input.value='';box.hidden=true;toast('حجم الملف أكبر من الحد المسموح به في إعدادات المجتمع.');refreshPublishButton();return}
  const kind=mediaKind(file),mime=mediaMime(file,kind);
  if(!kind){input.value='';box.hidden=true;toast('هذه الصيغة غير معروفة. جرّب صورة أو فيديو أو ملفاً صوتياً بصيغة شائعة.');refreshPublishButton();return}
@@ -347,7 +349,7 @@ async function previewMedia(){
   stagedMedia={path,type:kind,name:file.name};uploadingMedia=false;const status=$('scUploadProgressText');if(status)status.textContent='✓ اكتمل رفع '+(kind==='video'?'الفيديو':kind==='image'?'الصورة':'الملف')+' — '+scFormatBytes(upload.size)+' من '+scFormatBytes(upload.size);const bar=$('scUploadProgressBar');if(bar)bar.style.width='100%';refreshPublishButton();
  }catch(e){if(selection!==mediaSelectionToken)return;stagedMedia=null;uploadingMedia=false;const message=explainUploadError(e);const status=$('scUploadProgressText');if(status)status.textContent='فشل الرفع: '+message;toast(message);refreshPublishButton()}
 }
-function refreshPublishButton(){const btn=$('scPublish');if(!btn)return;const file=$('scMedia')?.files?.[0],hasMedia=!!(stagedMedia&&stagedMedia.path),allowed=hasMedia?featureOpen('publish_media'):file?false:(featureOpen('publish_text')||($('scAsStory')?.checked&&featureOpen('stories')));btn.disabled=busy||uploadingMedia||!allowed;btn.textContent=uploadingMedia?'جارٍ تحميل الوسائط…':hasMedia?($('scAsStory')?.checked?'نشر الستوري الآن':'نشر الآن'):'نشر ✦'}
+function refreshPublishButton(){const btn=$('scPublish');if(!btn)return;const hasMedia=!!(stagedMedia&&stagedMedia.path);btn.disabled=busy||uploadingMedia;btn.textContent=uploadingMedia?'جارٍ تحميل الوسائط…':hasMedia?($('scAsStory')?.checked?'نشر الستوري الآن':'نشر الآن'):'نشر ✦';}
 function explainUploadError(e){const msg=String(e?.message||e||'');if(/row-level security|violates.*policy|Unauthorized|403/i.test(msg))return 'تعذر رفع الملف بسبب صلاحيات التخزين. سجّل الخروج ثم الدخول، وإذا تكررت المشكلة أرسل صورة الخطأ للإدارة.';if(/Failed to fetch|NetworkError|timeout|timed out/i.test(msg))return 'انقطع الاتصال أثناء رفع الملف. تأكد من الإنترنت ثم اختر الملف مجدداً.';if(/Payload too large|413|maximum allowed size/i.test(msg))return 'حجم الملف أكبر من الحد المسموح به.';if(/Duplicate|already exists|409/i.test(msg))return 'تعذر حفظ الملف بسبب تعارض في اسمه. أعد اختيار الملف.';return msg||'تعذر رفع الملف. حاول مرة أخرى.'}
 function scFormatBytes(value){if(!Number.isFinite(value)||value<0)return '—';return (value/1048576).toFixed(2)+' MB'}
 function scFormatTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return '—';seconds=Math.ceil(seconds);if(seconds<60)return seconds+' ث';const m=Math.floor(seconds/60),s=seconds%60;return m+' د '+(s? s+' ث':'')}
@@ -371,12 +373,12 @@ async function publish(){
  const body=$('scPostBody').value.trim(),file=$('scMedia').files?.[0],story=$('scAsStory').checked;
  const hasStagedMedia=!!(stagedMedia&&stagedMedia.path);
  if(file&&!hasStagedMedia){toast('الفيديو أو الصورة ما زال قيد الرفع. انتظر حتى تظهر رسالة «الوسائط جاهزة ضمن هذا المنشور» ثم اضغط نشر.');return}
+ if(story&&!featureOpen('stories')){vipNotice('نشر الستوري');return}
+ if(hasStagedMedia&&!featureOpen('publish_media')){vipNotice('نشر الصور والفيديو');return}
+ if(!hasStagedMedia&&!story&&!featureOpen('publish_text')){vipNotice('نشر المنشورات');return}
  if(!body&&!hasStagedMedia){toast('أضف نصاً أو ارفع صورة أو فيديو قبل النشر.');return}
  if(!story&&!socialTestMode&&postCooldownUntil>Date.now()){toast('يمكنك نشر منشور جديد بعد '+Math.ceil((postCooldownUntil-Date.now())/60000)+' دقيقة. التعديل متاح الآن.');return}
- if(story&&!featureOpen('stories')){toast('الستوريات غير متاحة حالياً لهذه العضوية.');return}
- if(hasStagedMedia&&!featureOpen('publish_media')){toast('رفع الصور والفيديو غير متاح حالياً لهذه العضوية.');return}
- if(!hasStagedMedia&&!story&&!featureOpen('publish_text')){toast('نشر النصوص غير متاح حالياً لهذه العضوية.');return}
- busy=true;refreshPublishButton();const path=hasStagedMedia?stagedMedia.path:null,type=hasStagedMedia?stagedMedia.type:null;
+  busy=true;refreshPublishButton();const path=hasStagedMedia?stagedMedia.path:null,type=hasStagedMedia?stagedMedia.type:null;
  try{
   let result=await marriageDB.rpc('marriage_social_create_post',{p_body:body,p_media_path:path,p_media_type:type,p_is_story:story});
   if(result.error&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(result.error.message||result.error))){
@@ -429,7 +431,7 @@ async function showProfile(uid){
  const a=author(uid),{data:stats}=await marriageDB.rpc('marriage_social_get_public_profile_stats',{p_user_id:uid}),level=stats?.level_label||'قيد التهيئة',joined=a.joined?new Date(a.joined).toLocaleDateString('ar-SY'):'عضو في المجتمع',cosmetics=a.cosmetics||[];
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';modal.innerHTML='<div class="sc-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-profile-emblem'+(a.frame?' sc-profile-frame':'')+'">'+a.avatar+'</div><span class="sc-profile-label">ملف مجتمعي مختصر</span><h3'+nameAttrs(a)+'>'+nameMarkup(a)+'</h3><div class="sc-profile-pills"><span>'+esc(level)+'</span><span>'+a.gender+'</span></div><p>عضو منذ '+joined+'</p>'+(cosmetics?.length?'<div class="sc-cosmetics">'+cosmetics.map(x=>'<span>'+esc(x.name)+'</span>').join('')+'</div>':'')+'<p class="sc-private-note">المعلومات الشخصية محدودة، والتعارف يتم بموافقة الطرفين.</p>'+(uid===marriageUser.id?'':'<button class="sc-gold-btn" id="scProfileFollow" type="button">'+(followed.has(uid)?'✓ تتابعه':'＋ متابعة')+'</button><button class="sc-outline-btn" id="scProfileIntro" type="button">✉ طلب التعارف</button><button class="sc-outline-btn" id="scProfileItemGift" type="button">✧ إهداء مقتنى</button><button class="sc-outline-btn" id="scProfileGift" type="button">✧ إهداء VIP</button>')+'</div>';
  document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
- modal.querySelector('#scProfileFollow')?.addEventListener('click',async()=>{if(!featureOpen('follow')){toast('المتابعة متاحة خلال التجربة أو مع VIP.');return}const {data,error}=await marriageDB.rpc('marriage_social_follow',{p_target_id:uid});if(error){toast(error.message);return}if(data)followed.add(uid);else followed.delete(uid);modal.querySelector('#scProfileFollow').textContent=data?'✓ تتابعه':'＋ متابعة'});
+ modal.querySelector('#scProfileFollow')?.addEventListener('click',async()=>{if(!featureOpen('follow')){vipNotice('المتابعة');return}const {data,error}=await marriageDB.rpc('marriage_social_follow',{p_target_id:uid});if(error){toast(error.message);return}if(data)followed.add(uid);else followed.delete(uid);modal.querySelector('#scProfileFollow').textContent=data?'✓ تتابعه':'＋ متابعة'});
  modal.querySelector('#scProfileIntro')?.addEventListener('click',()=>{modal.remove();requestIntroduction(uid)});
  modal.querySelector('#scProfileItemGift')?.addEventListener('click',()=>{modal.remove();giftItemFlow(uid)});
  modal.querySelector('#scProfileGift')?.addEventListener('click',()=>{modal.remove();giftFlow(uid)});
