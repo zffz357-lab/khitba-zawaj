@@ -858,7 +858,7 @@ async function loadVipPackages(){
  const {data,error}=await marriageDB.from('marriage_vip_packages').select('id,name,audience,tier,duration_days,price,currency,description,feature_flags,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('duration_days',{ascending:true});
  if(error){host.innerHTML='<p>تعذر تحميل الباقات حالياً. حاول مجدداً لاحقاً.</p>';return}
  const audience=marriageMember.gender==='male'?'male':'female',rows=(data||[]).filter(p=>p.audience===audience);
- if(!rows.length){host.innerHTML='<div class="vip-packages-empty"><b>باقات VIP قيد التجهيز</b><p>تم تجهيز مستويات الفضي والذهبي والملكي ومدد الشهر و3 و6 و12 شهراً. ستظهر الأسعار وخيارات الاشتراك هنا بعد اعتمادها.</p></div>';return}
+ if(!rows.length){host.innerHTML='<div class="vip-packages-empty"><b>مزايا مستويات VIP</b><p>الفضي: 5 طلبات تعارف يومياً و3 محادثات مقبولة نشطة.</p><p>الذهبي: 15 طلب تعارف يومياً و10 محادثات نشطة، مع البحث المتقدم ومعرفة زوار الملف.</p><p>الملكي: 30 طلب تعارف يومياً و20 محادثة نشطة، مع أولوية الظهور وكامل ميزات البحث.</p><small>ستظهر خيارات الاشتراك والأسعار بعد اعتمادها.</small></div>';return}
  const labels={publish_text:'نشر النصوص',publish_media:'نشر الصور والفيديو',stories:'نشر الستوري',comments:'التعليق',follow:'المتابعة',browse_profiles:'تصفح الملفات بلا حدود',profile_visitors:'معرفة زوار الملف',vip_profile_details:'مشاهدة التفاصيل المخصصة لـ VIP',view_vip_listings:'مشاهدة طلبات VIP',advanced_search:'البحث المتقدم',priority_profile:'أولوية الظهور',exclusive_cosmetics:'إطارات وتيجان ملكية'};
  labels.view_vip_listings=audience==='male'?'مشاهدة طلبات النساء VIP':'مشاهدة طلبات الرجال VIP';
  const tierNames={silver:'فضي',gold:'ذهبي',royal:'ملكي'};
