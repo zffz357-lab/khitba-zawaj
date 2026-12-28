@@ -1017,6 +1017,16 @@ async function loadFeed(category) {
   const box = document.getElementById('offerCards');
   document.getElementById('emptyMessage').hidden = true;
   box.innerHTML = '<div class="notice">جارٍ تحميل الطلبات...</div>';
+  if(category==='men'&&marriageMember.gender==='female'){
+    const {data:canViewVipListings,error:vipListingError}=await marriageDB.rpc('marriage_social_has_feature',{p_user_id:marriageUser.id,p_feature:'view_vip_listings'});
+    if(vipListingError){box.innerHTML='<div class="notice">تعذر التحقق من صلاحية باقتك حالياً.</div>';return}
+    if(!canViewVipListings){
+      box.innerHTML='<article class="vip-listing-access-card"><div class="vip-listing-access-icon">♛</div><span>مساحة VIP للنساء</span><h3>عروض الرجال المميزة بانتظارك</h3><p>فعّلي باقة VIP المناسبة لتشاهدي طلبات الرجال VIP وتفاصيلها وتتواصلي وفق ضوابط الموقع.</p><ul><li>مشاهدة طلبات الرجال VIP</li><li>تصفح الملفات الشخصية وفق باقتك</li><li>معرفة زوار ملفك ومزايا إضافية</li></ul><button type="button" class="details-button" onclick="openModal(\'vipModal\')">اكتشفي باقات VIP ✦</button></article>';
+      document.getElementById('resultCount').textContent='محتوى مميز للأعضاء المشتركات';
+      await renderBanners([],marriageMember.gender);
+      return;
+    }
+  }
 
   const fields = [
     'id','member_id','gender','age','job','city','religion','hobbies','preferred_hobbies','education_level','education_specialty','request_photo_url','weight_kg','weight_accuracy','height_cm','height_accuracy','wants_children','has_children','smoking_status',
