@@ -646,6 +646,7 @@ function friendActionMarkup(uid){
  if(state==='blocked')return '<button class="sc-friend-action" type="button" disabled>التواصل محظور</button>';
  if(state==='friends')return '<button class="sc-friend-action is-done" type="button" disabled>✓ صديق</button><button class="sc-message-action" data-message-to="'+uid+'" type="button">'+(!canFriend?'✉ طلب مراسلة · VIP':vipTier==='royal'?'✉ مراسلة مباشرة':'✉ طلب مراسلة')+'</button>';
  if(state==='sent')return '<button class="sc-friend-action" type="button" disabled>⏳ طلب الصداقة مرسل</button>';
+ if(state==='declined')return '<button class="sc-friend-action" type="button" disabled>تم رفض طلب الصداقة</button>';
  if(state==='received')return '<button class="sc-friend-action" data-friend-accept="'+uid+'" type="button">✓ قبول الصداقة</button><button class="sc-friend-decline" data-friend-decline="'+uid+'" type="button">رفض</button>';
  return '<button class="sc-friend-action" data-friend-add="'+uid+'" type="button">'+(canFriend?'＋ إضافة صديق':'＋ إضافة صديق · VIP')+'</button>';
 }
