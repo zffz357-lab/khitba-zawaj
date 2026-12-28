@@ -206,7 +206,13 @@ function showGate(){
  if(marriageUser&&marriageMember?.status!=='approved'){$('scGate').querySelector('b').textContent='حسابك بانتظار اعتماد الإدارة';$('scGate').querySelector('p').textContent='يظهر المجتمع للأعضاء الذين تمت الموافقة على عضويتهم فقط.';$('scLogin').hidden=true}
 }
 function featureOpen(name){if(socialTestMode)return true;if(settings?.feature_flags&&Object.prototype.hasOwnProperty.call(settings.feature_flags,name)&&settings.feature_flags[name]===false)return false;const trialable=['publish_media','stories','comments','follow'];if(trialable.includes(name))return trialActive||(isVip&&vipFeatures[name]!==false);const vipOnly=['browse_profiles','profile_visitors','vip_profile_details','view_vip_listings','advanced_search','priority_profile','exclusive_cosmetics'];if(vipOnly.includes(name))return isVip&&vipFeatures[name]!==false;if(!settings?.feature_flags?.[name])return false;return trialActive||(isVip&&vipFeatures[name]!==false)}
-function vipNotice(feature){toast('ميزة «'+feature+'» متاحة ضمن باقات VIP. فعّل عضويتك للاستمتاع بها.');}
+function vipNotice(feature){
+ const modal=document.createElement('div');modal.className='sc-dialog-backdrop sc-vip-upsell-backdrop';
+ modal.innerHTML='<div class="sc-dialog sc-vip-upsell"><button class="sc-dialog-close" type="button">×</button><div class="sc-vip-upsell-mark">VIP ✦</div><h3>افتح تجربة زواج بوك الكاملة</h3><p>ميزة «'+esc(feature)+'» متاحة ضمن باقات VIP. فعّل باقتك واستمتع بتصفح أوسع وميزات أكثر.</p><button class="sc-gold-btn" id="scVipExplore" type="button">استعرض باقات VIP</button><button class="sc-vip-later" type="button">لاحقاً</button></div>';
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();modal.querySelector('.sc-dialog-close').onclick=close;modal.querySelector('.sc-vip-later').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};
+ modal.querySelector('#scVipExplore').onclick=()=>{close();document.querySelector('#socialCommunity #scBack')?.click();if(typeof window.openModal==='function')window.openModal('vipModal');else toast('افتح قسم باقات VIP من الصفحة الرئيسية.')};
+}
 async function loadEntitlements(){
  const {data:s}=await marriageDB.from('marriage_social_settings').select('*').eq('id',true).maybeSingle();settings=s||{};
  const now=Date.now();trialActive=!!settings.trial_enabled&&now>=new Date(settings.trial_started_at).getTime()&&now<new Date(settings.trial_ends_at).getTime();
@@ -487,7 +493,7 @@ function profileDetailsMarkup(details){
  return '<div class="sc-profile-details">'+rows.map(([key,label])=>'<div class="sc-profile-detail"><small>'+esc(label)+'</small><b>'+esc(profileDisplayValue(key,details[key]))+'</b></div>').join('')+'</div>';
 }
 async function showAdvancedSearch(){
- if(!featureOpen('advanced_search')){toast('البحث المتقدم متاح ضمن باقات VIP الذهبي والملكي.');return}
+ if(!featureOpen('advanced_search')){vipNotice('البحث المتقدم · VIP الذهبي والملكي');return}
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';
  modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><span class="sc-profile-label">بحث VIP المتقدم</span><h3>اكتشف أعضاء يناسبونك</h3><p class="sc-private-note">تظهر لك فقط المعلومات التي سمح أصحاب الملفات بمشاركتها.</p><div class="sc-advanced-search-form"><label>ابحث عن<select id="scSearchGender"><option value="">الجميع</option><option value="female">نساء</option><option value="male">رجال</option></select></label><label>العمر من<input id="scSearchAgeMin" type="number" min="18" max="100" placeholder="من"></label><label>إلى<input id="scSearchAgeMax" type="number" min="18" max="100" placeholder="إلى"></label><label class="sc-search-city">المحافظة<input id="scSearchCity" maxlength="60" placeholder="مثلاً: اللاذقية"></label></div><button class="sc-gold-btn" id="scRunAdvancedSearch" type="button">ابحث الآن ✦</button><div id="scAdvancedSearchResults" class="sc-visitors-list"><p class="sc-private-note">حدد المواصفات واضغط «ابحث الآن».</p></div></div>';
  document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
