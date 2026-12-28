@@ -255,14 +255,14 @@ async function previewMedia(){
  stagedMedia=null;uploadingMedia=false;
  if(!file){box.hidden=true;box.innerHTML='';refreshPublishButton();return}
  if(file.size>Number(settings?.max_media_bytes||15728640)){input.value='';box.hidden=true;toast('حجم الملف أكبر من الحد المسموح به في إعدادات المجتمع.');refreshPublishButton();return}
- const videoMime=inferVideoMime(file),isImage=file.type.startsWith('image/');
+ const videoMime=inferVideoMime(file),isImage=['image/jpeg','image/png','image/webp'].includes(String(file.type||'').toLowerCase());
  if(!videoMime&&!isImage){input.value='';box.hidden=true;toast('صيغة الملف غير مدعومة. اختر صورة أو فيديو MP4 أو MOV أو 3GP أو WebM.');refreshPublishButton();return}
  box.hidden=false;const previewUrl=URL.createObjectURL(file);
  if(isImage)box.innerHTML='<img class="sc-media-preview-image" src="'+previewUrl+'" alt="معاينة الصورة"><div class="sc-upload-status"><span>الصورة المحددة</span><button type="button" id="scRemoveMedia">إزالة</button></div>';
  else box.innerHTML='<video class="sc-media-preview-video" src="'+previewUrl+'" controls playsinline preload="metadata"></video><div class="sc-upload-status"><span>معاينة الفيديو</span><button type="button" id="scRemoveMedia">إزالة</button></div>';
  box.insertAdjacentHTML('beforeend','<div class="sc-upload-progress"><div class="sc-upload-progress-track"><i id="scUploadProgressBar"></i></div><small id="scUploadProgressText">جارٍ تجهيز الملف…</small></div>');
  $('scRemoveMedia').onclick=()=>{mediaSelectionToken++;if(mediaUploadXhr)mediaUploadXhr.abort();if(stagedMedia?.path)marriageDB.storage.from('marriage-social-media').remove([stagedMedia.path]).catch(()=>{});stagedMedia=null;uploadingMedia=false;input.value='';box.hidden=true;box.innerHTML='';refreshPublishButton()};
- if(videoMime){const v=box.querySelector('video');v.onloadedmetadata=()=>{if(v.duration>Number(settings?.max_video_seconds||30)||v.videoWidth>1280||v.videoHeight>720){toast('الفيديو أطول أو أعلى دقة من الحد المسموح؛ لن يُنشر قبل اختيار فيديو مناسب.');input.value='';stagedMedia=null;if(mediaUploadXhr)mediaUploadXhr.abort();uploadingMedia=false;box.hidden=true;box.innerHTML='';refreshPublishButton()}};v.onerror=()=>{const status=$('scUploadProgressText');if(status)status.textContent='المعاينة غير مدعومة على هذا الهاتف؛ جارٍ رفع الملف الأصلي.'}}
+ if(videoMime){const v=box.querySelector('video');const metadata=await new Promise(resolve=>{let settled=false;const done=value=>{if(settled)return;settled=true;clearTimeout(timer);resolve(value)};const timer=setTimeout(()=>done(null),4000);v.onloadedmetadata=()=>done({duration:v.duration,width:v.videoWidth,height:v.videoHeight});v.onerror=()=>done(null)});if(metadata&&(metadata.duration>Number(settings?.max_video_seconds||30)||metadata.width>1280||metadata.height>720)){URL.revokeObjectURL(previewUrl);input.value='';box.hidden=true;box.innerHTML='';toast('الفيديو يجب ألا يتجاوز 30 ثانية ودقة 720p.');refreshPublishButton();return}if(!metadata){const status=$('scUploadProgressText');if(status)status.textContent='المعاينة غير مدعومة على هذا الهاتف؛ سيتم رفع الملف الأصلي.'}}
  refreshPublishButton();
  try{
   let upload=file;if(isImage)upload=await compressImage(file);if(selection!==mediaSelectionToken)return;
