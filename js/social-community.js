@@ -704,8 +704,17 @@ function bindImageViewer(root){
 }
 async function showNotifications(){
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><span class="sc-profile-label">مركز التنبيهات</span><h3>إشعاراتك</h3><div id="scNoticeList">جارٍ التحميل...</div></div>';document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
- const {data,error}=await marriageDB.from('marriage_social_notifications').select('id,actor_id,kind,body,created_at,read_at').eq('recipient_id',marriageUser.id).order('created_at',{ascending:false}).limit(40);const list=$('scNoticeList');if(error){list.textContent='تعذر تحميل الإشعارات.';return}if(!data?.length){list.innerHTML='<p class="sc-private-note">لا توجد إشعارات جديدة.</p>';return}
- list.innerHTML=data.map(n=>'<div class="sc-notice '+(n.read_at?'':'is-unread')+'"><b>'+esc(n.body||'إشعار جديد')+'</b><small>'+fmt(n.created_at)+'</small>'+(n.actor_id?'<button type="button" class="sc-notice-profile" data-notice-profile="'+n.actor_id+'">عرض الملف الشخصي</button>':'')+'</div>').join('');list.querySelectorAll('[data-notice-profile]').forEach(b=>b.onclick=()=>{modal.remove();showProfile(b.dataset.noticeProfile)});await marriageDB.from('marriage_social_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',marriageUser.id).is('read_at',null);$('scUnreadDot').hidden=true;
+ const {data,error}=await marriageDB.from('marriage_social_notifications').select('id,actor_id,kind,entity_id,body,created_at,read_at').eq('recipient_id',marriageUser.id).order('created_at',{ascending:false}).limit(50);
+ const list=$('scNoticeList');if(error){list.textContent='تعذر تحميل الإشعارات.';return}if(!data?.length){list.innerHTML='<p class="sc-private-note">لا توجد إشعارات جديدة.</p>';return}
+ const actorIds=[...new Set(data.map(n=>n.actor_id).filter(Boolean))];let actorMap={};
+ if(actorIds.length){const {data:pub}=await marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:actorIds});actorMap=pub||{}}
+ const canShowLikeActor=n=>n.kind!=='like'||(vipTier==='royal'&&isVip)||(vipTier==='gold'&&isVip&&actorMap[n.actor_id]?.gender==='male');
+ const actionFor=n=>n.kind==='friend_request'?'<button data-notice-action="friends" type="button">مراجعة طلب الصداقة</button>':(['private_request','private_message','private_response'].includes(n.kind)?'<button data-notice-action="messages" type="button">فتح الرسائل</button>':n.kind==='post_report'?'<span class="sc-admin-report-note">بلاغ إداري جديد</span>':'');
+ list.innerHTML=data.map(n=>'<div class="sc-notice '+(n.read_at?'':'is-unread')+'"><b>'+esc(n.body||'إشعار جديد')+'</b><small>'+fmt(n.created_at)+'</small>'+(n.actor_id&&canShowLikeActor(n)?'<button type="button" class="sc-notice-profile" data-notice-profile="'+n.actor_id+'">عرض الملف الشخصي</button>':'')+actionFor(n)+'</div>').join('');
+ list.querySelectorAll('[data-notice-profile]').forEach(btn=>btn.onclick=()=>{modal.remove();showProfile(btn.dataset.noticeProfile)});
+ list.querySelectorAll('[data-notice-action="friends"]').forEach(btn=>btn.onclick=()=>{modal.remove();showFriendsCenter()});
+ list.querySelectorAll('[data-notice-action="messages"]').forEach(btn=>btn.onclick=()=>{modal.remove();showPrivateInbox()});
+ await marriageDB.from('marriage_social_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',marriageUser.id).is('read_at',null);$('scUnreadDot').hidden=true;
 }
 async function refreshUnread(){const {count}=await marriageDB.from('marriage_social_notifications').select('id',{count:'exact',head:true}).eq('recipient_id',marriageUser.id).is('read_at',null);$('scUnreadDot').hidden=!(count>0)}
 async function showCabinet(){
