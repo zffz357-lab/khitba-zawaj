@@ -512,14 +512,14 @@ async function showAdvancedSearch(){
 }
 async function showProfile(uid){
  const own=uid===marriageUser.id;
+ const {data:profileResult,error:profileError}=await marriageDB.rpc('marriage_social_get_profile_details',{p_user_id:uid});
+ if(profileError){if(/5 ملفات|تصفح/.test(profileError.message||''))vipNotice('تصفح الملفات بلا حدود');else toast(profileError.message||'تعذر تحميل تفاصيل الملف.');return}
+ const details=profileResult?.details||{};
  if(!profiles[uid]||!Object.prototype.hasOwnProperty.call(profileCosmetics,uid)){
   const [pr,pp,co]=await Promise.all([marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').eq('user_id',uid).maybeSingle(),marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:[uid]}),marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:[uid]})]);
   if(pr.data)profiles[uid]={...pr.data};const safe=pp.data?.[uid];if(safe)profiles[uid]={...(profiles[uid]||{}),gender:safe.gender,joined:safe.joined};profileCosmetics[uid]=co.data?.[uid]||[];
  }
  const a=author(uid),{data:stats}=await marriageDB.rpc('marriage_social_get_public_profile_stats',{p_user_id:uid}),level=stats?.level_label||'قيد التهيئة',joined=a.joined?new Date(a.joined).toLocaleDateString('ar-SY'):'عضو في المجتمع',cosmetics=a.cosmetics||[];
- const {data:profileResult,error:profileError}=await marriageDB.rpc('marriage_social_get_profile_details',{p_user_id:uid});
- if(profileError){if(/5 ملفات|تصفح/.test(profileError.message||''))vipNotice('تصفح الملفات بلا حدود');else toast(profileError.message||'تعذر تحميل تفاصيل الملف.');return}
- const details=profileResult?.details||{};
  const {data:priorityProfile}=await marriageDB.rpc('marriage_social_has_feature',{p_user_id:uid,p_feature:'priority_profile'});
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';
  modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-profile-cover"><span>زواج <em>بوك</em></span></div><div class="sc-profile-emblem'+(a.frame?' sc-profile-frame':'')+'">'+a.avatar+'</div><span class="sc-profile-label">الملف الشخصي</span><h3'+nameAttrs(a)+'>'+nameMarkup(a)+'</h3><div class="sc-profile-pills"><span>'+esc(level)+'</span><span>' +a.gender+'</span>'+(priorityProfile?'<span class="sc-priority-badge">♛ ظهور ملكي</span>':'')+'</div><p>عضو منذ '+joined+'</p>'+(cosmetics?.length?'<div class="sc-cosmetics">'+cosmetics.map(x=>'<span>'+esc(x.name)+'</span>').join('')+'</div>':'')+'<div id="scProfileDetails">'+(profileError?'<p class="sc-private-note">تعذر تحميل التفاصيل حالياً.</p>':profileDetailsMarkup(details))+'</div>'+(own?'<button class="sc-gold-btn" id="scProfileVisitors" type="button">👁 من زار ملفي'+(featureOpen('profile_visitors')?'':' · VIP')+'</button><button class="sc-gold-btn" id="scProfileEdit" type="button">تعديل معلوماتي وخصوصيتي</button>':'<button class="sc-gold-btn" id="scProfileFollow" type="button">'+(followed.has(uid)?'✓ تتابعه':'＋ متابعة')+(featureOpen('follow')?'':' · VIP')+'</button><button class="sc-outline-btn" id="scProfileIntro" type="button">✉ طلب التعارف'+(isVip?'':' · طلبان أسبوعياً')+'</button><button class="sc-outline-btn" id="scProfileItemGift" type="button">✧ إهداء مقتنى</button><button class="sc-outline-btn" id="scProfileGift" type="button">✧ إهداء VIP</button>')+'</div>';
