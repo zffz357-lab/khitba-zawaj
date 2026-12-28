@@ -3430,3 +3430,120 @@ body.sc-community-open{overflow:hidden!important}
  #socialCommunity .sc-toolbar-actions{flex-wrap:wrap}
  #socialCommunity .sc-account-menu{inset-inline-start:0;inset-inline-end:auto}
 }
+
+
+/* Final ZawajBook polish: one account hub, stable navigation and readable contrast */
+#socialCommunity .sc-toolbar{
+ position:relative!important;top:auto!important;inset-block-start:auto!important;
+ z-index:30!important;transform:none!important;filter:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ background:linear-gradient(135deg,#102d50 0%,#0a1d35 100%)!important;
+ border:1px solid #c5a15b66!important;border-radius:18px!important;
+ box-shadow:0 12px 30px #06172c40!important;
+}
+#socialCommunity .sc-toolbar-copy small{color:#c9d9eb!important}
+#socialCommunity .sc-toolbar-brand{color:#f7e5bd!important}
+#socialCommunity .sc-toolbar-brand em{color:#80d7f5!important}
+#socialCommunity .sc-toolbar-actions{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+#socialCommunity .sc-account-menu-wrap{position:relative!important;display:inline-flex!important}
+#socialCommunity .sc-account-trigger{
+ border:1px solid #e0c17a!important;
+ background:linear-gradient(135deg,#d9b66d,#a77b35)!important;
+ color:#152b45!important;font-weight:950!important;
+ box-shadow:0 5px 15px #d2ac5b35!important;
+}
+#socialCommunity .sc-account-menu{
+ position:absolute!important;top:calc(100% + 9px)!important;right:0!important;left:auto!important;
+ z-index:10030!important;width:min(270px,calc(100vw - 34px))!important;
+ padding:8px!important;border:1px solid #d5b66f!important;border-radius:16px!important;
+ background:linear-gradient(150deg,#102f52,#071a31)!important;
+ box-shadow:0 18px 42px #020b1dcc!important;
+}
+#socialCommunity .sc-account-menu[hidden]{display:none!important}
+#socialCommunity .sc-account-menu button{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ width:100%!important;margin:3px 0!important;padding:12px!important;
+ border:1px solid #ffffff20!important;border-radius:11px!important;
+ background:linear-gradient(120deg,#1b4c78,#123454)!important;
+ color:#f4f8fc!important;text-align:right!important;font:inherit!important;
+ font-size:12px!important;font-weight:850!important;
+}
+#socialCommunity .sc-account-menu button:hover,
+#socialCommunity .sc-account-menu button:focus-visible{
+ background:linear-gradient(120deg,#286b9c,#19496f)!important;
+ border-color:#8ddcf3!important;outline:0!important;
+}
+#socialCommunity .sc-toolbar .sc-icon-btn:not(.sc-account-trigger){
+ background:#173b60!important;border:1px solid #6487a8!important;
+ color:#f4f8fc!important;
+}
+#socialCommunity .sc-toolbar .sc-icon-btn:active,
+#socialCommunity .sc-account-menu button:active{transform:translateY(1px) scale(.985)!important}
+#socialCommunity .sc-profile-editor{
+ background:linear-gradient(145deg,#102f52 0%,#091d36 100%)!important;
+ border:1px solid #c9a85f!important;color:#f3f8ff!important;
+ box-shadow:0 22px 65px #020b1dcc!important;
+}
+#socialCommunity .sc-profile-editor h3,
+#socialCommunity .sc-profile-editor h4{color:#f5d995!important}
+#socialCommunity .sc-profile-editor .sc-private-note{
+ background:#ffffff0d!important;border:1px solid #ffffff25!important;
+ color:#dcecff!important;
+}
+#socialCommunity .sc-profile-editor .sc-editor-field,
+#socialCommunity .sc-profile-editor .sc-privacy-row{color:#f0f6ff!important}
+#socialCommunity .sc-profile-editor .sc-editor-field input,
+#socialCommunity .sc-profile-editor .sc-editor-field select,
+#socialCommunity .sc-profile-editor .sc-editor-field textarea,
+#socialCommunity .sc-profile-editor .sc-privacy-row select{
+ background:linear-gradient(145deg,#eaf4fc,#dceafa)!important;
+ border:1px solid #88aaca!important;color:#153453!important;
+ color-scheme:light!important;
+}
+#socialCommunity .sc-profile-editor .sc-editor-field input::placeholder,
+#socialCommunity .sc-profile-editor .sc-editor-field textarea::placeholder{color:#59728d!important;opacity:1}
+#socialCommunity .sc-profile-editor .sc-privacy-row{
+ background:linear-gradient(135deg,#1a4b75,#123655)!important;
+ border:1px solid #557fa3!important;color:#f4f8ff!important;
+}
+#socialCommunity .sc-profile-editor .sc-privacy-row select{max-width:64%;min-width:0}
+#socialCommunity .sc-profile-editor .sc-gold-btn{
+ background:linear-gradient(120deg,#f3d996,#c39a4e)!important;
+ color:#172d47!important;border:1px solid #f8e6b6!important;
+ box-shadow:0 8px 20px #0003!important;
+}
+#socialCommunity .sc-dialog:not(.sc-profile-editor){
+ background:linear-gradient(145deg,#f7faff,#e8f1fa)!important;
+ color:#183858!important;border:1px solid #b9cfe4!important;
+}
+#socialCommunity .sc-dialog:not(.sc-profile-editor) h3,
+#socialCommunity .sc-dialog:not(.sc-profile-editor) h4{color:#173b61!important}
+#socialCommunity .sc-dialog:not(.sc-profile-editor) p{color:#405d7b!important}
+#socialCommunity .sc-editor-field{color:#244665!important}
+#socialCommunity .sc-editor-field input,
+#socialCommunity .sc-editor-field select,
+#socialCommunity .sc-editor-field textarea,
+#socialCommunity .sc-privacy-row select{
+ background:#edf5fc!important;color:#173858!important;border:1px solid #b8cce0!important;
+}
+#socialCommunity .sc-post,
+#socialCommunity .sc-composer,
+#socialCommunity .sc-stories-wrap{
+ background:linear-gradient(145deg,#f8fbff,#e8f1fa)!important;
+ color:#193653!important;border-color:#c4d6e8!important;
+}
+#socialCommunity .sc-post-author b,
+#socialCommunity .sc-composer-head b,
+#socialCommunity .sc-post-body{color:#183858!important}
+#socialCommunity .sc-post-author small,
+#socialCommunity .sc-composer-head small,
+#socialCommunity .sc-compose-hint,
+#socialCommunity .sc-post-stats{color:#526b86!important}
+@media(max-width:640px){
+ #socialCommunity .sc-toolbar{align-items:flex-start!important;flex-wrap:wrap!important}
+ #socialCommunity .sc-toolbar-actions{width:100%!important;justify-content:space-between!important}
+ #socialCommunity .sc-account-menu{right:auto!important;left:0!important}
+ #socialCommunity .sc-profile-editor .sc-privacy-list{grid-template-columns:1fr!important}
+ #socialCommunity .sc-profile-editor .sc-privacy-row{gap:8px!important}
+ #socialCommunity .sc-profile-editor .sc-privacy-row select{max-width:60%!important}
+}
