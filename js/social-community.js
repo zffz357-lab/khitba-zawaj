@@ -157,6 +157,16 @@ function shell(){
  launch.querySelector('#scOpenCommunity')?.addEventListener('click',()=>void openCommunity());
  app.querySelector('#scBack').onclick=closeCommunity;app.querySelector('#scGateBack').onclick=closeCommunity;
  launch.after(app);
+ async function syncCommunityLaunchBadge(){
+  if(!await waitForApp())return;
+  const {data:state,error}=await marriageDB.from('marriage_social_launch_settings').select('community_enabled,release_at,teaser').eq('id',true).maybeSingle();
+  if(error||!state)return;
+  const badge=launch.querySelector('.online-coming-badge'),button=launch.querySelector('#scOpenCommunity');
+  if(button&&!button.dataset.defaultLabel)button.dataset.defaultLabel=button.textContent;
+  if(state.community_enabled===false){launch.classList.add('is-coming-soon');if(badge)badge.textContent='قريباً';if(button)button.textContent='تابع موعد الافتتاح'}
+  else{launch.classList.remove('is-coming-soon');if(badge)badge.textContent='متاح للأعضاء';if(button)button.textContent=button.dataset.defaultLabel||'دخول زواج بوك'}
+ }
+ void syncCommunityLaunchBadge();
  window.addEventListener('hashchange',()=>{if(location.hash==='#community'){void openCommunity()}else if(!app.hidden){stopCommunityVideos();app.hidden=true;launch.hidden=false;document.body.classList.remove('sc-community-open')}});
  if(location.hash==='#community')void openCommunity();
  $('scLogin').onclick=()=>window.openModal?.('loginModal');$('scRefresh').onclick=loadCommunity;$('scPublish').onclick=publish;$('scMedia').onchange=previewMedia;$('scAvatarFile').onchange=uploadOwnAvatar;$('scOwnAvatar').onclick=()=>{const groups=new Map();stories.forEach(x=>{if(!groups.has(x.author_id))groups.set(x.author_id,[]);groups.get(x.author_id).push(x)});const ordered=[];groups.forEach(list=>ordered.push(...list));const own=ordered.findIndex(x=>x.author_id===marriageUser?.id);if(own>=0)openStory(own);else $('scAvatarFile').click()};
