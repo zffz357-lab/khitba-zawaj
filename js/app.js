@@ -1763,7 +1763,7 @@ async function submitMarriageRequest(event) {
     }
     form.reset();
     updateContactFields();
-    showMessage('تم حفظ طلبك بنجاح. أصبح الآن بانتظار مراجعة الإدارة، ولن يظهر للآخرين قبل الموافقة.');
+    showMessage('تم استلام طلب الزواج بنجاح. طلبك الآن قيد مراجعة الإدارة، وبعد الموافقة سينشر تلقائياً في قسم طلبات الزواج.');
     button.textContent = 'تم إرسال الطلب';
     setTimeout(() => {
       closeModal('requestModal');
