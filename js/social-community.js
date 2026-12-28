@@ -230,7 +230,7 @@ async function loadEntitlements(){
  $('scEntitlement').textContent=socialTestMode?'صلاحيات اختبار مؤقتة لحسابك':isVip?'عضوية VIP '+({silver:'فضية',gold:'ذهبية',royal:'ملكية'}[vipTier]||'فعّالة')+' · مزايا باقتك متاحة':trialActive?'عضوية مجانية · التصفح والإعجاب متاحان، والميزات المميزة لـ VIP':'عضوية مجانية · 5 إعجابات يومياً · طلبا تعارف أسبوعياً';
  $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل لحسابك.':isVip?'عضوية VIP فعّالة: أدوات النشر والتفاعل متاحة وفق مزايا باقتك.':'يمكنك التصفح والإعجاب 5 مرات يومياً وإرسال طلبَي تعارف أسبوعياً. الصور والفيديو والتعليقات والمتابعة ونشر الستوري حصرياً لـ VIP.';
  $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=false;$('scMedia').disabled=false;document.querySelector('label[for="scMedia"]')?.classList.remove('sc-disabled');$('scAsStory').disabled=false;
- $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';
+ $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';const wheelEntry=$('scWomenWheelEntry');if(wheelEntry)wheelEntry.hidden=marriageMember?.gender!=='female';
  const {data:p}=await marriageDB.from('marriage_member_profiles').select('nickname,avatar').eq('user_id',marriageUser.id).maybeSingle();
  if(p?.avatar){const ownSrc=profileAvatarUrls[marriageUser.id]||(String(p.avatar).startsWith('http')?p.avatar:'');if(ownSrc)$('scOwnAvatar').innerHTML='<img alt="صورتك الشخصية" src="'+esc(ownSrc)+'">';else $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';}
 }
@@ -269,7 +269,7 @@ async function loadCommunity(){
   }
   $('scOwnAvatar').innerHTML=author(marriageUser.id).avatar;
  }
- renderStories();renderFeed();refreshPostLimit();
+ renderStories();renderFeed();bindImageViewer(document.querySelector('#socialCommunity'));refreshPostLimit();
 }
 function author(id){
   const p=profiles[id]||{},name=p.nickname||'عضو المجتمع',cos=profileCosmetics[id]||[];
@@ -355,7 +355,7 @@ async function refreshStats(){
  const ids=posts.map(x=>x.id);if(!ids.length)return;
  const [l,c]=await Promise.all([marriageDB.from('marriage_social_likes').select('post_id').in('post_id',ids),marriageDB.from('marriage_social_comments').select('post_id').eq('status','published').in('post_id',ids)]);
  const lc={},cc={};(l.data||[]).forEach(x=>lc[x.post_id]=(lc[x.post_id]||0)+1);(c.data||[]).forEach(x=>cc[x.post_id]=(cc[x.post_id]||0)+1);
- ids.forEach(id=>{const a=document.querySelector('[data-likes-count="'+id+'"]'),b=document.querySelector('[data-comments-count="'+id+'"]');if(a)a.textContent='♡ '+(lc[id]||0);if(b)b.textContent=(cc[id]||0)+' تعليق'});
+ ids.forEach(id=>{const a=document.querySelector('[data-likes-count="'+id+'"]'),b=document.querySelector('[data-comments-count="'+id+'"]');if(a)a.textContent='♡ '+(lc[id]||0)+' إعجاب';if(b)b.textContent=(cc[id]||0)+' تعليق'});
 }
 async function toggleLike(id,b){
  if(b.dataset.likePending==='1')return;
@@ -689,10 +689,10 @@ async function openPrivateChat(requestId,otherId){
 }
 async function showWomenWheel(){
  if(marriageMember?.gender!=='female'){toast('عجلة الهدية مخصصة لحسابات النساء فقط.');return}
- const {data:claim}=await marriageDB.from('marriage_social_wheel_claims').select('tier,claimed_at,activated_at').eq('user_id',marriageUser.id).maybeSingle();
+ const {data:claim}=await marriageDB.from('marriage_social_wheel_claims').select('tier,claimed_at,activated_at,package_id').eq('user_id',marriageUser.id).maybeSingle();
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';modal.innerHTML='<div class="sc-dialog sc-wheel-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-wheel-logo">🎁</div><span class="sc-profile-label">هدية من صاحب الموقع</span><h3>عجلة VIP النسائية</h3><p>لأنكِ عضوة في زواج بوك، نهديك فرصة ربح باقة VIP عشوائية لمدة 3 أيام.</p><div class="sc-wheel" id="scVipWheel"><span>فضي</span><span>ذهبي</span><span>ملكي</span></div><div id="scWheelResult" class="sc-wheel-result">'+(claim?(claim.activated_at?'تم تفعيل هديتك مسبقاً.':'لديك هدية جاهزة للتفعيل.'):'اضغطي لبدء الدوران')+'</div><div id="scWheelFeatures"></div><button class="sc-gold-btn" id="scWheelSpin" type="button" '+(claim?'disabled':'')+'>ابدئي الدوران</button><button class="sc-gold-btn" id="scWheelActivate" type="button" '+(!claim||claim.activated_at?'hidden':'')+'>تفعيل هديتي لمدة 3 أيام</button></div>';document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
  const featureLabels={publish_text:'نشر النصوص',publish_media:'نشر الصور والفيديو',stories:'نشر القصص',comments:'التعليق',follow:'المتابعة',browse_profiles:'تصفح الملفات',profile_visitors:'معرفة زوار الملف',advanced_search:'البحث المتقدم',vip_profile_details:'تفاصيل الملفات',view_vip_listings:'طلبات VIP الخارجية',priority_profile:'أولوية الظهور',exclusive_cosmetics:'المقتنيات الحصرية'};
- if(claim){modal.querySelector('#scWheelResult').textContent='ربحتِ باقة VIP '+({silver:'فضية',gold:'ذهبية',royal:'ملكية'}[claim.tier]||claim.tier)+'.';}
+ if(claim){modal.querySelector('#scWheelResult').textContent='ربحتِ باقة VIP '+({silver:'فضية',gold:'ذهبية',royal:'ملكية'}[claim.tier]||claim.tier)+'.';const {data:plan}=await marriageDB.from('marriage_vip_packages').select('feature_flags').eq('id',claim.package_id).maybeSingle();const labels={publish_text:'نشر النصوص',publish_media:'نشر الصور والفيديو',stories:'نشر القصص',comments:'التعليق',follow:'المتابعة',browse_profiles:'تصفح الملفات',profile_visitors:'معرفة زوار الملف',advanced_search:'البحث المتقدم',vip_profile_details:'تفاصيل الملفات',view_vip_listings:'طلبات VIP الخارجية',priority_profile:'أولوية الظهور',exclusive_cosmetics:'المقتنيات الحصرية'};const features=Object.entries(plan?.feature_flags||{}).filter(([,v])=>v===true).map(([k])=>labels[k]||k);modal.querySelector('#scWheelFeatures').innerHTML='<b>ميزات الباقة التي ربحتِها:</b><ul>'+features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';}
  modal.querySelector('#scWheelSpin').onclick=async()=>{const btn=modal.querySelector('#scWheelSpin');btn.disabled=true;modal.querySelector('#scVipWheel').classList.add('spinning');const {data,error}=await marriageDB.rpc('marriage_social_spin_women_vip_wheel');modal.querySelector('#scVipWheel').classList.remove('spinning');if(error){toast(error.message);btn.disabled=false;return}modal.querySelector('#scWheelResult').textContent=data.message;const features=Object.entries(data.features||{}).filter(([,v])=>v===true).map(([k])=>featureLabels[k]||k);modal.querySelector('#scWheelFeatures').innerHTML='<b>ميزات الباقة التي ربحتِها:</b><ul>'+features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';modal.querySelector('#scWheelActivate').hidden=false};
  modal.querySelector('#scWheelActivate').onclick=async()=>{const btn=modal.querySelector('#scWheelActivate');btn.disabled=true;const {data,error}=await marriageDB.rpc('marriage_social_activate_wheel_vip');if(error){toast(error.message);btn.disabled=false;return}modal.querySelector('#scWheelResult').textContent='تم تفعيل VIP '+({silver:'الفضية',gold:'الذهبية',royal:'الملكية'}[data.tier]||data.tier)+' حتى '+fmt(data.ends_at);modal.querySelector('#scWheelFeatures').insertAdjacentHTML('beforeend','<p>كل الميزات المذكورة أعلاه أصبحت مفعّلة لمدة ثلاثة أيام.</p>');modal.querySelector('#scWheelActivate').hidden=true;await loadEntitlements();refreshUnread()};
 }
