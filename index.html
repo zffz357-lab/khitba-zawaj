@@ -399,6 +399,18 @@ skip.addEventListener('click',end);setTimeout(play,clash);
 (()=> {
  let loaded=false,loading=null,shouldOpen=false;
  const button=document.getElementById('scOpenCommunity');
+ async function syncCommunityLaunchBadge(){
+  for(let n=0;n<50;n++){if(typeof marriageDB!=='undefined'&&marriageDB)break;await new Promise(resolve=>setTimeout(resolve,200))}
+  if(typeof marriageDB==='undefined'||!marriageDB)return;
+  const {data:state,error}=await marriageDB.from('marriage_social_launch_settings').select('community_enabled,release_at,teaser').eq('id',true).maybeSingle();
+  if(error||!state)return;
+  const badge=document.querySelector('#online-teaser .online-coming-badge'),button=document.getElementById('scOpenCommunity');
+  if(button&&!button.dataset.defaultLabel)button.dataset.defaultLabel=button.textContent;
+  const launch=document.getElementById('online-teaser');
+  if(state.community_enabled===false){launch?.classList.add('is-coming-soon');if(badge)badge.textContent='قريباً';if(button)button.textContent='تابع موعد الافتتاح'}
+  else{launch?.classList.remove('is-coming-soon');if(badge)badge.textContent='متاح للأعضاء';if(button)button.textContent=button.dataset.defaultLabel||'دخول زواج بوك'}
+ }
+ void syncCommunityLaunchBadge();
  function ensureCommunity(){
   shouldOpen=true;
   if(loaded||loading)return;
@@ -422,6 +434,6 @@ skip.addEventListener('click',end);setTimeout(play,clash);
  if(location.hash==='#community')ensureCommunity();
 })();
 </script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-22").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-23").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
