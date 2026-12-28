@@ -67,7 +67,7 @@ jobs:
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
-          check "/js/social-community.js?v=20261228-upload-progress-2"
+          check "/js/social-community.js?v=20261228-gallery-mb-3"
           check "/manifest.webmanifest"
           check "/sw.js"
           grep -q "zawaj-public-pwa-v106" /tmp/pages-check.out
