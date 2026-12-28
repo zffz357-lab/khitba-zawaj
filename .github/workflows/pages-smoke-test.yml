@@ -83,6 +83,9 @@ jobs:
           grep -q "annual_income_currency" /tmp/pages-check.out
           grep -q "marriage_social_claim_inventory_item" /tmp/pages-check.out
           grep -q "sc-store-item" /tmp/pages-check.out
+          grep -q "sc-item-preview" /tmp/pages-check.out
+          grep -q "sc-name-tone-royal" /tmp/pages-check.out
+          grep -q ".sc-profile-detail b" /tmp/pages-check.out
           grep -q "sc-cabinet-section" /tmp/pages-check.out
           grep -q "sc-name-royal" /tmp/pages-check.out
           grep -q "sc-avatar-frame" /tmp/pages-check.out
