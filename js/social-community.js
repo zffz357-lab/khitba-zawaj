@@ -9,12 +9,12 @@ let settings=null,isVip=false,trialActive=false,socialTestMode=false,vipFeatures
 let scAudioContext=null,scFeedVideoObserver=null,scActiveFeedVideo=null,scSoundEnabledThisVisit=false;
 function updateFeedSoundButton(video,button){
  if(!button)return;
- const muted=video.muted;
- button.textContent=muted?'🔇':'🔊';
- button.setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت');
- button.setAttribute('title',muted?'تشغيل الصوت':'كتم الصوت');
- button.setAttribute('aria-pressed',String(!muted));
- button.classList.toggle('is-sound-on',!muted);
+ if(scSoundEnabledThisVisit){
+  button.hidden=true;button.style.setProperty('display','none','important');button.setAttribute('aria-hidden','true');return;
+ }
+ button.hidden=false;button.style.setProperty('display','grid','important');button.removeAttribute('aria-hidden');
+ button.textContent='🔇';button.setAttribute('aria-label','تشغيل الصوت');button.setAttribute('title','تشغيل الصوت');
+ button.setAttribute('aria-pressed','false');button.classList.remove('is-sound-on');
 }
 function pauseFeedVideo(video){
  if(!video)return;
@@ -30,7 +30,7 @@ function muteAndPauseFeedVideo(video){
 function stopCommunityVideos(){
  if(scFeedVideoObserver){scFeedVideoObserver.disconnect();scFeedVideoObserver=null;}
  document.querySelectorAll('#socialCommunity .sc-feed-video video').forEach(muteAndPauseFeedVideo);
- scActiveFeedVideo=null;
+ scActiveFeedVideo=null;scSoundEnabledThisVisit=false;
 }
 function setupCommunityVideoAutoplay(){
  if(scFeedVideoObserver){scFeedVideoObserver.disconnect();scFeedVideoObserver=null;}
@@ -42,20 +42,17 @@ function setupCommunityVideoAutoplay(){
   updateFeedSoundButton(v,v.closest('.sc-feed-video')?.querySelector('[data-video-sound]'));
  });
  document.querySelectorAll('#socialCommunity [data-video-sound]').forEach(btn=>{
-  btn.type='button';btn.style.setProperty('display','grid','important');
-  btn.style.setProperty('visibility','visible','important');
+  btn.type='button';
   btn.onclick=(event)=>{
    event.preventDefault();event.stopPropagation();
-   const video=btn.closest('.sc-feed-video')?.querySelector('video');if(!video)return;
-   scSoundEnabledThisVisit=!scSoundEnabledThisVisit;
+   const video=btn.closest('.sc-feed-video')?.querySelector('video');if(!video||scSoundEnabledThisVisit)return;
+   scSoundEnabledThisVisit=true;
    document.querySelectorAll('#socialCommunity .sc-feed-video video').forEach(other=>{
-    if(other!==video){other.muted=true;other.defaultMuted=true;other.volume=0;other.setAttribute('muted','');other.pause();updateFeedSoundButton(other,other.closest('.sc-feed-video')?.querySelector('[data-video-sound]'));}
+    other.muted=false;other.defaultMuted=false;other.volume=1;other.removeAttribute('muted');
+    updateFeedSoundButton(other,other.closest('.sc-feed-video')?.querySelector('[data-video-sound]'));
    });
    scActiveFeedVideo=video;
-   video.muted=!scSoundEnabledThisVisit;video.defaultMuted=!scSoundEnabledThisVisit;video.volume=scSoundEnabledThisVisit?1:0;
-   if(scSoundEnabledThisVisit)video.removeAttribute('muted');else video.setAttribute('muted','');
    if(video.paused)video.play().catch(()=>{});
-   updateFeedSoundButton(video,btn);
   };
  });
  if(!videos.length||!('IntersectionObserver' in window))return;
@@ -281,9 +278,9 @@ function author(id){
   const frameItem=byCategory('avatar_frame'),nameItem=byCategory('name_color'),glowItem=byCategory('glow'),crownItem=byCategory('crown'),badgeItem=byCategory('badge'),titleItem=byCategory('title');
   const toneOf=(item,fallback='')=>{
    const v=item?.visual||{},raw=String(v.tone||v.frame||v.crown||v.glow||'').toLowerCase();
-   if(['royal','gold','silver','blue'].includes(raw))return raw;
+   if(['royal','gold','silver','blue','emerald','rose','midnight'].includes(raw))return raw;
    const code=String(item?.code||'').toLowerCase();
-   return ['royal','gold','silver','blue'].find(t=>code.includes(t))||fallback;
+   return ['royal','gold','silver','blue','emerald','rose','midnight'].find(t=>code.includes(t))||fallback;
   };
   const frameTone=toneOf(frameItem,'gold'),nameTone=toneOf(glowItem,toneOf(nameItem,'custom'));
   const rawColor=String(nameItem?.visual?.color||''),nameColor=/^#[0-9a-f]{6}$/i.test(rawColor)?rawColor:'';
@@ -305,7 +302,7 @@ function author(id){
    (a.titleLabel?'<span class="sc-name-insignia sc-name-title">'+esc(a.titleLabel)+'</span>':'');
  }
  function nameAttrs(a,extraClass){
-  const tone=['royal','gold','silver','blue','custom'].includes(a.nameTone)?a.nameTone:'custom';
+  const tone=['royal','gold','silver','blue','emerald','rose','midnight','custom'].includes(a.nameTone)?a.nameTone:'custom';
   const classes=[a.nameGlow?'sc-name-glow':'','sc-name-tone-'+tone,extraClass||''].filter(Boolean).join(' ');
   return classes?' class="'+classes+'"':'';
  }
@@ -644,10 +641,10 @@ async function showCabinet(){
  const hours=Math.floor((act?.total_active_seconds||0)/3600),currentLevel=levelNumber(hours),level=levelLabel(hours);
  const validItems=(items||[]).filter(i=>!i.expires_at||new Date(i.expires_at)>new Date());
  const isPurchased=i=>/purchase|purchased|store|shop|checkout|paid/i.test(String(i.source||''));
- const activeItems=validItems.filter(i=>i.equipped),vaultItems=validItems.filter(i=>!i.equipped&&!isPurchased(i)),purchasedItems=validItems.filter(isPurchased);
+ const activeItems=validItems.filter(i=>i.equipped),vaultItems=validItems.filter(i=>!i.equipped);
  const cosmeticPreview=item=>{
   const cat=item?.category||'',v=item?.visual||{},tone=String(v.tone||v.frame||v.crown||v.glow||(['royal','gold','silver','blue'].find(t=>String(item?.code||'').toLowerCase().includes(t))||'gold'));
-  const safeTone=['royal','gold','silver','blue'].includes(tone)?tone:'gold';
+  const safeTone=['royal','gold','silver','blue','emerald','rose','midnight'].includes(tone)?tone:'gold';
   if(cat==='avatar_frame')return '<span class="sc-item-preview sc-item-preview-frame sc-frame-'+safeTone+'"><i>♡</i></span>';
   if(cat==='name_color')return '<span class="sc-item-preview sc-item-preview-name sc-name-tone-'+(v.glow==='royal'?'royal':safeTone)+'">اسمك</span>';
   if(cat==='glow')return '<span class="sc-item-preview sc-item-preview-name sc-name-tone-'+safeTone+'">اسمك</span>';
@@ -664,8 +661,7 @@ async function showCabinet(){
  const cabinetSection=(title,desc,list,empty)=>'<section class="sc-cabinet-section"><div class="sc-cabinet-section-head"><b>'+title+'</b><span>'+list.length+'</span></div><p>'+desc+'</p>'+(list.length?list.map(itemRow).join(''):'<div class="sc-cabinet-empty">'+empty+'</div>')+'</section>';
  $('scCabinetList').innerHTML='<div class="sc-cabinet-stats"><div><b>'+esc(level)+'</b><small>مستوى الحساب</small></div><div><b>'+hours+'</b><small>ساعة نشاط</small></div></div>'+
   cabinetSection('المفعّل حالياً','هذه المقتنيات ظاهرة على ملفك الآن.',activeItems,'ما فعّلت أي مقتنى حتى الآن.')+
-  cabinetSection('خزنتي','مقتنيات تملكها ويمكنك تفعيلها أو تركها محفوظة.',vaultItems,'خزنتك فارغة حالياً.')+
-  cabinetSection('مشترياتي','كل مقتنى تم شراؤه سيظهر هنا، سواء كان مفعّلاً أم محفوظاً.',purchasedItems,'لا توجد مشتريات مسجّلة حتى الآن.');
+  cabinetSection('الخزنة','كل ما تملكه من مقتنيات VIP أو مشتريات أو هدايا محفوظ هنا، ويمكنك تفعيل ما تريد على ملفك.',vaultItems,'خزنتك فارغة حالياً.');
  $('scCabinetList').querySelectorAll('[data-equip]').forEach(b=>b.onclick=async()=>{b.disabled=true;const next=b.dataset.equipped!=='true';const {error}=await marriageDB.rpc('marriage_social_equip_item',{p_inventory_id:b.dataset.equip,p_equipped:next,p_display:true});if(error){toast(error.message);b.disabled=false;return}modal.remove();showCabinet()});
  const ownedIds=new Set((items||[]).filter(i=>!i.expires_at||new Date(i.expires_at)>new Date()).map(i=>i.item_id));
  const categoryNames={avatar_frame:'إطار صورة',name_color:'لون الاسم',glow:'وهج',crown:'تاج',badge:'شارة',title:'لقب'};
