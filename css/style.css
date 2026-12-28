@@ -3677,3 +3677,39 @@ body.sc-community-open{overflow:hidden!important}
   width:100%!important;max-width:none!important;min-width:0!important;flex-basis:auto!important;
  }
 }
+
+
+/* Final media-control placement: clear, inset and never clipped at the video edge */
+#socialCommunity .sc-post-media .sc-feed-video,
+#socialCommunity .sc-story-video{overflow:hidden!important;position:relative!important}
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound,
+#socialCommunity .sc-story-video>.sc-story-sound{
+ position:absolute!important;top:14px!important;right:14px!important;left:auto!important;
+ bottom:auto!important;z-index:80!important;
+ display:grid!important;place-items:center!important;
+ width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;
+ margin:0!important;padding:0!important;
+ border:2px solid #ffe3a0!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#173e68f5,#071a32f5)!important;
+ color:#fff!important;font-size:21px!important;line-height:1!important;
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ box-shadow:0 5px 18px #000c,0 0 0 3px #f4d28c35,inset 0 1px 0 #ffffff66!important;
+ backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;
+}
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound:focus-visible,
+#socialCommunity .sc-story-video>.sc-story-sound:focus-visible{
+ outline:3px solid #fff!important;outline-offset:3px!important;
+}
+#socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound:active,
+#socialCommunity .sc-story-video>.sc-story-sound:active{transform:scale(.94)!important}
+@media(max-width:640px){
+ #socialCommunity .sc-post-media .sc-feed-video>.sc-video-sound,
+ #socialCommunity .sc-story-video>.sc-story-sound{
+  top:12px!important;right:12px!important;width:46px!important;height:46px!important;
+  min-width:46px!important;min-height:46px!important;font-size:20px!important;
+ }
+}
+/* Slightly more compact typography across the site */
+html{font-size:15px!important}
+body{font-size:15px!important}
+#socialCommunity{font-size:14px!important}
