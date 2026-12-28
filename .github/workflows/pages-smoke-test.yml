@@ -81,6 +81,8 @@ jobs:
           grep -q "marriage_social_search_profiles" /tmp/pages-check.out
           grep -q "scEditSpecialty" /tmp/pages-check.out
           grep -q "annual_income_currency" /tmp/pages-check.out
+          grep -q "marriage_social_claim_inventory_item" /tmp/pages-check.out
+          grep -q "sc-store-item" /tmp/pages-check.out
           grep -q "marriage_social_launch_settings" /tmp/pages-check.out
           grep -q "sc-profile-cover" /tmp/pages-check.out
           check "/manifest.webmanifest"
