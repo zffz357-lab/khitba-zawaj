@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>new Date(v).toLocaleString('ar-SY',{dateStyle:'medium',timeStyle:'short'});
-let settings=null,isVip=false,trialActive=false,socialTestMode=false,posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0,stagedMedia=null,uploadingMedia=false,mediaUploadXhr=null,mediaSelectionToken=0;
+let settings=null,isVip=false,trialActive=false,socialTestMode=false,vipFeatures={},vipTier='silver',posts=[],stories=[],profiles={},profileCosmetics={},liked=new Set(),followed=new Set(),mediaUrls={},profileAvatarUrls={},lastInteraction=Date.now(),heartbeat=null,busy=false,postCooldownUntil=0,stagedMedia=null,uploadingMedia=false,mediaUploadXhr=null,mediaSelectionToken=0;
 
 /* Gentle social UI sounds and micro-interactions (Web Audio; no external audio files). */
 let scAudioContext=null,scFeedVideoObserver=null,scActiveFeedVideo=null;
@@ -170,16 +170,17 @@ function showGate(){
  $('socialCommunity').classList.remove('sc-member-view');$('scGate').hidden=false;$('scApp').hidden=true;
  if(marriageUser&&marriageMember?.status!=='approved'){$('scGate').querySelector('b').textContent='حسابك بانتظار اعتماد الإدارة';$('scGate').querySelector('p').textContent='يظهر المجتمع للأعضاء الذين تمت الموافقة على عضويتهم فقط.';$('scLogin').hidden=true}
 }
-function featureOpen(name){if(socialTestMode)return true;if(!settings?.feature_flags?.[name])return false;if(['publish_media','stories','comments','follow'].includes(name))return isVip;return trialActive||isVip}
+function featureOpen(name){if(socialTestMode)return true;if(settings?.feature_flags&&Object.prototype.hasOwnProperty.call(settings.feature_flags,name)&&settings.feature_flags[name]===false)return false;const vipOnly=['publish_media','stories','comments','follow','browse_profiles','profile_visitors','vip_profile_details','view_vip_listings','advanced_search','priority_profile','exclusive_cosmetics'];if(vipOnly.includes(name))return isVip&&vipFeatures[name]!==false;if(!settings?.feature_flags?.[name])return false;return trialActive||(isVip&&vipFeatures[name]!==false)}
 function vipNotice(feature){toast('ميزة «'+feature+'» متاحة ضمن باقات VIP. فعّل عضويتك للاستمتاع بها.');}
 async function loadEntitlements(){
  const {data:s}=await marriageDB.from('marriage_social_settings').select('*').eq('id',true).maybeSingle();settings=s||{};
  const now=Date.now();trialActive=!!settings.trial_enabled&&now>=new Date(settings.trial_started_at).getTime()&&now<new Date(settings.trial_ends_at).getTime();
  const nowIso=new Date().toISOString();
- const [{data:subs},{data:memberVip},{data:testMode}]=await Promise.all([marriageDB.from('marriage_vip_subscriptions').select('id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','waived']).lte('starts_at',nowIso).gt('ends_at',nowIso).limit(1),marriageDB.from('marriage_members').select('vip_men_access,vip_women_access').eq('user_id',marriageUser.id).maybeSingle(),marriageDB.rpc('marriage_social_is_test_mode')]);socialTestMode=!!testMode;
+ const [{data:subs},{data:memberVip},{data:testMode}]=await Promise.all([marriageDB.from('marriage_vip_subscriptions').select('id,package_id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','waived']).lte('starts_at',nowIso).gt('ends_at',nowIso).limit(1),marriageDB.from('marriage_members').select('vip_men_access,vip_women_access').eq('user_id',marriageUser.id).maybeSingle(),marriageDB.rpc('marriage_social_is_test_mode')]);socialTestMode=!!testMode;
+ vipFeatures={};vipTier='silver';if(subs?.[0]?.package_id){const {data:pack}=await marriageDB.from('marriage_vip_packages').select('tier,feature_flags').eq('id',subs[0].package_id).maybeSingle();vipFeatures=pack?.feature_flags||{};vipTier=pack?.tier||'silver';}
  isVip=!!((subs&&subs.length)&&(memberVip?.vip_men_access||memberVip?.vip_women_access));const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
- $('scEntitlement').textContent=socialTestMode?'صلاحيات اختبار مؤقتة لحسابك':isVip?'عضوية VIP فعّالة · جميع الميزات الاجتماعية':trialActive?'عضوية مجانية · التصفح والإعجاب متاحان، والميزات المميزة لـ VIP':'عضوية مجانية · 5 إعجابات يومياً · طلبا تعارف أسبوعياً';
- $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل لحسابك.':isVip?'عضوية VIP فعّالة: جميع أدوات النشر والتفاعل متاحة.':'يمكنك التصفح والإعجاب 5 مرات يومياً وإرسال طلبَي تعارف أسبوعياً. الصور والفيديو والتعليقات والمتابعة ونشر الستوري حصرياً لـ VIP.';
+ $('scEntitlement').textContent=socialTestMode?'صلاحيات اختبار مؤقتة لحسابك':isVip?'عضوية VIP '+({silver:'فضية',gold:'ذهبية',royal:'ملكية'}[vipTier]||'فعّالة')+' · مزايا باقتك متاحة':trialActive?'عضوية مجانية · التصفح والإعجاب متاحان، والميزات المميزة لـ VIP':'عضوية مجانية · 5 إعجابات يومياً · طلبا تعارف أسبوعياً';
+ $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل لحسابك.':isVip?'عضوية VIP فعّالة: أدوات النشر والتفاعل متاحة وفق مزايا باقتك.':'يمكنك التصفح والإعجاب 5 مرات يومياً وإرسال طلبَي تعارف أسبوعياً. الصور والفيديو والتعليقات والمتابعة ونشر الستوري حصرياً لـ VIP.';
  $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=false;$('scMedia').disabled=false;document.querySelector('label[for="scMedia"]')?.classList.remove('sc-disabled');$('scAsStory').disabled=false;
  $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';
  const {data:p}=await marriageDB.from('marriage_member_profiles').select('nickname,avatar').eq('user_id',marriageUser.id).maybeSingle();
@@ -444,6 +445,8 @@ function profileDetailsMarkup(details){
  return '<div class="sc-profile-details">'+rows.map(([key,label])=>'<div class="sc-profile-detail"><small>'+esc(label)+'</small><b>'+esc(profileDisplayValue(key,details[key]))+'</b></div>').join('')+'</div>';
 }
 async function showProfile(uid){
+ const own=uid===marriageUser.id;
+ if(!own){const {error:viewError}=await marriageDB.rpc('marriage_social_record_profile_view',{p_profile_id:uid});if(viewError){if(/5 ملفات|تصفح/.test(viewError.message||''))vipNotice('تصفح الملفات بلا حدود');else toast(viewError.message||'تعذر فتح الملف حالياً.');return}}
  if(!profiles[uid]||!Object.prototype.hasOwnProperty.call(profileCosmetics,uid)){
   const [pr,pp,co]=await Promise.all([marriageDB.from('marriage_member_profiles').select('user_id,nickname,avatar').eq('user_id',uid).maybeSingle(),marriageDB.rpc('marriage_social_get_public_profiles',{p_user_ids:[uid]}),marriageDB.rpc('marriage_social_get_public_cosmetics_batch',{p_user_ids:[uid]})]);
   if(pr.data)profiles[uid]={...pr.data};const safe=pp.data?.[uid];if(safe)profiles[uid]={...(profiles[uid]||{}),gender:safe.gender,joined:safe.joined};profileCosmetics[uid]=co.data?.[uid]||[];
@@ -451,15 +454,24 @@ async function showProfile(uid){
  const a=author(uid),{data:stats}=await marriageDB.rpc('marriage_social_get_public_profile_stats',{p_user_id:uid}),level=stats?.level_label||'قيد التهيئة',joined=a.joined?new Date(a.joined).toLocaleDateString('ar-SY'):'عضو في المجتمع',cosmetics=a.cosmetics||[];
  const {data:profileResult,error:profileError}=await marriageDB.rpc('marriage_social_get_profile_details',{p_user_id:uid});
  const details=profileResult?.details||{};
- const own=uid===marriageUser.id;
  const modal=document.createElement('div');modal.className='sc-dialog-backdrop';
- modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-profile-cover"><span>زواج <em>بوك</em></span></div><div class="sc-profile-emblem'+(a.frame?' sc-profile-frame':'')+'">'+a.avatar+'</div><span class="sc-profile-label">الملف الشخصي</span><h3'+nameAttrs(a)+'>'+nameMarkup(a)+'</h3><div class="sc-profile-pills"><span>'+esc(level)+'</span><span>'+a.gender+'</span></div><p>عضو منذ '+joined+'</p>'+(cosmetics?.length?'<div class="sc-cosmetics">'+cosmetics.map(x=>'<span>'+esc(x.name)+'</span>').join('')+'</div>':'')+'<div id="scProfileDetails">'+(profileError?'<p class="sc-private-note">تعذر تحميل التفاصيل حالياً.</p>':profileDetailsMarkup(details))+'</div>'+(own?'<button class="sc-gold-btn" id="scProfileEdit" type="button">تعديل معلوماتي وخصوصيتي</button>':'<button class="sc-gold-btn" id="scProfileFollow" type="button">'+(followed.has(uid)?'✓ تتابعه':'＋ متابعة')+(featureOpen('follow')?'':' · VIP')+'</button><button class="sc-outline-btn" id="scProfileIntro" type="button">✉ طلب التعارف'+(isVip?'':' · طلبان أسبوعياً')+'</button><button class="sc-outline-btn" id="scProfileItemGift" type="button">✧ إهداء مقتنى</button><button class="sc-outline-btn" id="scProfileGift" type="button">✧ إهداء VIP</button>')+'</div>';
+ modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><div class="sc-profile-cover"><span>زواج <em>بوك</em></span></div><div class="sc-profile-emblem'+(a.frame?' sc-profile-frame':'')+'">'+a.avatar+'</div><span class="sc-profile-label">الملف الشخصي</span><h3'+nameAttrs(a)+'>'+nameMarkup(a)+'</h3><div class="sc-profile-pills"><span>'+esc(level)+'</span><span>'+a.gender+'</span></div><p>عضو منذ '+joined+'</p>'+(cosmetics?.length?'<div class="sc-cosmetics">'+cosmetics.map(x=>'<span>'+esc(x.name)+'</span>').join('')+'</div>':'')+'<div id="scProfileDetails">'+(profileError?'<p class="sc-private-note">تعذر تحميل التفاصيل حالياً.</p>':profileDetailsMarkup(details))+'</div>'+(own?'<button class="sc-gold-btn" id="scProfileVisitors" type="button">👁 من زار ملفي'+(featureOpen('profile_visitors')?'':' · VIP')+'</button><button class="sc-gold-btn" id="scProfileEdit" type="button">تعديل معلوماتي وخصوصيتي</button>':'<button class="sc-gold-btn" id="scProfileFollow" type="button">'+(followed.has(uid)?'✓ تتابعه':'＋ متابعة')+(featureOpen('follow')?'':' · VIP')+'</button><button class="sc-outline-btn" id="scProfileIntro" type="button">✉ طلب التعارف'+(isVip?'':' · طلبان أسبوعياً')+'</button><button class="sc-outline-btn" id="scProfileItemGift" type="button">✧ إهداء مقتنى</button><button class="sc-outline-btn" id="scProfileGift" type="button">✧ إهداء VIP</button>')+'</div>';
  document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
+ modal.querySelector('#scProfileVisitors')?.addEventListener('click',()=>{modal.remove();showProfileVisitors()});
  modal.querySelector('#scProfileEdit')?.addEventListener('click',()=>{modal.remove();showMyProfileEditor()});
  modal.querySelector('#scProfileFollow')?.addEventListener('click',async()=>{if(!featureOpen('follow')){vipNotice('المتابعة');return}const {data,error}=await marriageDB.rpc('marriage_social_follow',{p_target_id:uid});if(error){toast(error.message);return}if(data)followed.add(uid);else followed.delete(uid);modal.querySelector('#scProfileFollow').textContent=data?'✓ تتابعه':'＋ متابعة'});
  modal.querySelector('#scProfileIntro')?.addEventListener('click',()=>{modal.remove();requestIntroduction(uid)});
  modal.querySelector('#scProfileItemGift')?.addEventListener('click',()=>{modal.remove();giftItemFlow(uid)});
  modal.querySelector('#scProfileGift')?.addEventListener('click',()=>{modal.remove();giftFlow(uid)});
+}
+async function showProfileVisitors(){
+ const {data,error}=await marriageDB.rpc('marriage_social_get_profile_visitors');
+ if(error){vipNotice('معرفة أسماء زوار ملفك');return}
+ const rows=data||[],modal=document.createElement('div');modal.className='sc-dialog-backdrop';
+ const body=rows.length?rows.map(v=>{const av=String(v.avatar||'👤'),avatar=av.startsWith('http')?'<img alt="" src="'+esc(av)+'">':esc(av.includes('/')?'👤':av);return '<button class="sc-visitor-row" type="button" data-visitor-profile="'+esc(v.viewer_id)+'"><span class="sc-visitor-avatar">'+avatar+'</span><span class="sc-visitor-copy"><b>'+esc(v.nickname||'عضو زواج بوك')+'</b><small>آخر زيارة: '+fmt(v.last_viewed_at)+' · '+Number(v.view_count||1)+' زيارة</small></span><span class="sc-visitor-arrow">‹</span></button>'}).join(''):'<p class="sc-private-note">لا توجد زيارات مسجلة لملفك بعد. شارك ملفك في زواج بوك ليكتشفك الأعضاء.</p>';
+ modal.innerHTML='<div class="sc-dialog sc-wide-dialog"><button class="sc-dialog-close" type="button">×</button><span class="sc-profile-label">مساحة VIP</span><h3>من زار ملفي؟</h3><p class="sc-private-note">آخر 100 زائر، مع عدد مرات الزيارة.</p><div class="sc-visitors-list">'+body+'</div></div>';
+ document.body.appendChild(modal);modal.querySelector('.sc-dialog-close').onclick=()=>modal.remove();modal.onclick=e=>{if(e.target===modal)modal.remove()};
+ modal.querySelectorAll('[data-visitor-profile]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.visitorProfile;modal.remove();showProfile(id)}));
 }
 async function showMyProfileEditor(){
  const [{data:detailResult,error:detailError},{data:profile,error:profileError}]=await Promise.all([
