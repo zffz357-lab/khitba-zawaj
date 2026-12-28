@@ -47,7 +47,7 @@ jobs:
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
           grep -q "vipPackagesList" /tmp/pages-check.out
           grep -q 'js/app.js?v=20261228-vip-tier-quotas-1' /tmp/pages-check.out
-          grep -q 'sw.js?v=20261228-community-social-vip-2' /tmp/pages-check.out
+          grep -q 'sw.js?v=20261228-community-social-vip-3' /tmp/pages-check.out
           check "/admin/"
           grep -q 'إدارة زواج بالحلال' /tmp/pages-check.out
           grep -q 'adminQuickNav' /tmp/pages-check.out
@@ -64,7 +64,7 @@ jobs:
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261228-community-reports-1"
           grep -q "saSocialReports" /tmp/pages-check.out
-          check "/css/style.css?v=20261228-community-social-vip-2"
+          check "/css/style.css?v=20261228-community-social-vip-3"
           grep -q ".sc-profile-detail b" /tmp/pages-check.out
           grep -q ".sc-avatar-frame::after" /tmp/pages-check.out
           grep -q "sc-name-tone-royal" /tmp/pages-check.out
@@ -75,7 +75,7 @@ jobs:
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
-          check "/js/social-community.js?v=20261228-community-social-vip-2"
+          check "/js/social-community.js?v=20261228-community-social-vip-3"
           grep -q "IntersectionObserver" /tmp/pages-check.out
           grep -q "data-video-sound" /tmp/pages-check.out
           grep -q "marriage_social_get_profile_details" /tmp/pages-check.out
@@ -99,7 +99,7 @@ jobs:
           grep -q "scWomenWheelEntry" /tmp/pages-check.out
           check "/manifest.webmanifest"
           check "/sw.js"
-          grep -q "zawaj-public-pwa-v154" /tmp/pages-check.out
+          grep -q "zawaj-public-pwa-v155" /tmp/pages-check.out
           check "/js/update-announcements.js?v=20261216-1"
           check "/icons/app.svg"
           check "/admin/sw.js"
