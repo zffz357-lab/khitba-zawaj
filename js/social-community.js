@@ -180,7 +180,7 @@ async function loadEntitlements(){
  isVip=!!((subs&&subs.length)&&(memberVip?.vip_men_access||memberVip?.vip_women_access));const open=featureOpen('publish_text')||featureOpen('publish_media')||featureOpen('stories');
  $('scEntitlement').textContent=socialTestMode?'صلاحيات اختبار مؤقتة لحسابك':trialActive?'الأسبوع التجريبي مفتوح بكل ميزاته':isVip?'عضوية VIP فعّالة · جميع الميزات الاجتماعية':'عضوية مجانية · تصفح وإعجاب';
  $('scComposeHint').textContent=socialTestMode?'وضع الاختبار المؤقت مفعل: يمكنك النشر المتكرر ورفع الوسائط والستوريات.':open?'النشر والتعليق والمتابعة والستوريات متاحة لك.':'النشر والتعليق والمتابعة والستوريات متاحة خلال الفترة التجريبية أو مع VIP.';
- $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=false;$('scMedia').disabled=false;document.querySelector('label[for="scMedia"]')?.classList.toggle('sc-disabled',!featureOpen('publish_media'));$('scAsStory').disabled=false;
+ $('scComposer').classList.toggle('sc-locked',!open);$('scPublish').disabled=false;$('scMedia').disabled=false;document.querySelector('label[for="scMedia"]')?.classList.remove('sc-disabled');$('scAsStory').disabled=false;
  $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';
  const {data:p}=await marriageDB.from('marriage_member_profiles').select('nickname,avatar').eq('user_id',marriageUser.id).maybeSingle();
  if(p?.avatar){const ownSrc=profileAvatarUrls[marriageUser.id]||(String(p.avatar).startsWith('http')?p.avatar:'');if(ownSrc)$('scOwnAvatar').innerHTML='<img alt="صورتك الشخصية" src="'+esc(ownSrc)+'">';else $('scOwnAvatar').textContent=marriageMember.gender==='female'?'♡':'✦';}
