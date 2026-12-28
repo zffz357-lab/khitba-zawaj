@@ -687,3 +687,33 @@ begin
 end;
 $function$
 
+
+
+-- Do not allow declined requests to be re-used to bypass daily request quotas.
+CREATE OR REPLACE FUNCTION public.marriage_social_send_friend_request(p_recipient_id uuid)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'auth', 'pg_temp'
+AS $function$
+declare v_uid uuid:=auth.uid();v_tier text;v_limit integer;v_used integer;v_id uuid;v_low uuid;v_high uuid;
+begin
+ if v_uid is null or p_recipient_id is null or p_recipient_id=v_uid then raise exception 'طلب الصداقة غير صالح'; end if;
+ if not exists(select 1 from public.marriage_members where user_id=v_uid and status='approved') or not exists(select 1 from public.marriage_members where user_id=p_recipient_id and status='approved') then raise exception 'يجب أن يكون الطرفان عضوين مفعّلين'; end if;
+ if exists(select 1 from public.marriage_social_blocks where (blocker_id=v_uid and blocked_id=p_recipient_id) or (blocker_id=p_recipient_id and blocked_id=v_uid)) then raise exception 'لا يمكن إرسال طلب لهذا العضو'; end if;
+ v_tier:=public.marriage_social_current_vip_tier();
+ if v_tier is null and not public.marriage_social_is_test_mode() then raise exception 'إرسال طلبات الصداقة ميزة VIP فضي أو أعلى.'; end if;
+ v_limit:=case v_tier when 'silver' then 4 when 'gold' then 7 else null end;
+ if v_limit is not null then
+  perform pg_advisory_xact_lock(hashtextextended(v_uid::text||':social-friends:'||date_trunc('day',now())::text,0));
+  select count(*)::integer into v_used from public.marriage_social_friend_requests where sender_id=v_uid and created_at>=date_trunc('day',now());
+  if v_used>=v_limit then raise exception 'وصلت إلى حد طلبات الصداقة اليومي: % طلبات.',v_limit; end if;
+ end if;
+ v_low:=least(v_uid,p_recipient_id);v_high:=greatest(v_uid,p_recipient_id);
+ if exists(select 1 from public.marriage_social_friendships where user_low=v_low and user_high=v_high) then raise exception 'هذا العضو موجود ضمن أصدقائك بالفعل'; end if;
+ if exists(select 1 from public.marriage_social_friend_requests where sender_id=v_uid and recipient_id=p_recipient_id) then raise exception 'سبق إرسال طلب صداقة لهذا العضو؛ لا يمكن تكراره.'; end if;
+ insert into public.marriage_social_friend_requests(sender_id,recipient_id) values(v_uid,p_recipient_id) returning id into v_id;
+ insert into public.marriage_social_notifications(recipient_id,actor_id,kind,entity_id,body) values(p_recipient_id,v_uid,'friend_request',v_id,'أرسل لك طلب صداقة جديد');
+ return v_id;
+end; $function$
+
