@@ -65,6 +65,7 @@ jobs:
           check "/admin/social.js?v=20261228-launch-settings-1"
           check "/css/style.css?v=20261228-vip-listing-gate-1"
           check "/js/app.js?v=20261228-vip-listing-gate-1"
+          grep -q "vip-listing-access-card" /tmp/pages-check.out
           grep -q "loadVipPackages" /tmp/pages-check.out
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
@@ -78,6 +79,8 @@ jobs:
           grep -q "showMyProfileEditor" /tmp/pages-check.out
           grep -q "marriage_social_get_profile_visitors" /tmp/pages-check.out
           grep -q "marriage_social_search_profiles" /tmp/pages-check.out
+          grep -q "scEditSpecialty" /tmp/pages-check.out
+          grep -q "annual_income_currency" /tmp/pages-check.out
           grep -q "marriage_social_launch_settings" /tmp/pages-check.out
           grep -q "sc-profile-cover" /tmp/pages-check.out
           check "/manifest.webmanifest"
