@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
 <title>خطبة وزواج بالحلال</title>
-<link rel="stylesheet" href="css/style.css?v=20261228-zawajbook-dark-profile-1">
+<link rel="stylesheet" href="css/style.css?v=20261228-zawajbook-dark-profile-2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
 
 </head>
@@ -404,7 +404,7 @@ skip.addEventListener('click',end);setTimeout(play,clash);
   if(loaded||loading)return;
   loading=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='js/social-community.js?v=20261228-zawajbook-profile-1';
+   script.src='js/social-community.js?v=20261228-zawajbook-profile-2';
    script.onload=resolve;
    script.onerror=()=>reject(new Error('تعذر تحميل المجتمع'));
    document.body.appendChild(script);
@@ -422,6 +422,6 @@ skip.addEventListener('click',end);setTimeout(play,clash);
  if(location.hash==='#community')ensureCommunity();
 })();
 </script>
-<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-15").catch(error=>console.warn("PWA:",error)));</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261228-16").catch(error=>console.warn("PWA:",error)));</script>
 
 </body></html>
