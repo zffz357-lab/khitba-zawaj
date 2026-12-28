@@ -4306,3 +4306,9 @@ body{font-size:15px!important}
 .social-community-launch{box-shadow:0 0 0 1px #d7bb7b,0 0 18px 3px #d8b86b55,0 12px 34px #142b4c22!important}
 #socialCommunity{box-shadow:0 0 0 1px #d9bd7d,0 0 0 4px #d9bd7d22,0 0 30px 7px #d8b86b44,0 18px 48px #10274622!important}
 @media(prefers-reduced-motion:reduce){#socialCommunity .sc-avatar.sc-avatar-frame::after,#socialCommunity .sc-story-avatar.sc-avatar-frame::after,#socialCommunity .sc-own-avatar.sc-avatar-frame::after,.sc-dialog-backdrop .sc-profile-emblem.sc-avatar-frame::after{animation:none!important}}
+
+/* Ensure the photo remains clipped inside its frame while the frame itself stays outside */
+.sc-dialog-backdrop .sc-profile-emblem.sc-avatar-frame img{border-radius:16px!important}
+.sc-name-tone-blue .sc-name-text{color:var(--sc-name-color,#1768a7)!important}
+.sc-name-tone-emerald .sc-name-text{color:var(--sc-name-color,#16866b)!important}
+.sc-name-tone-rose .sc-name-text{color:var(--sc-name-color,#c45b91)!important}
