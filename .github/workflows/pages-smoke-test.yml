@@ -40,7 +40,8 @@ jobs:
           test "$(tr -d '\r\n' < CNAME)" = "5etba-w-zawaj.devs.li"
           check "/"
           grep -q 'id="scOpenCommunity"' /tmp/pages-check.out
-          grep -q 'مجتمع خطبة وزواج' /tmp/pages-check.out
+          grep -q 'زواج</span> <em>بوك' /tmp/pages-check.out
+          grep -q 'ZAWAJ BOOK' /tmp/pages-check.out
           grep -q 'supabase-js@2.120.1' /tmp/pages-check.out
           grep -q 'https://www.facebook.com/share/1JjLorfi5q/' /tmp/pages-check.out
           grep -q 'تابع صفحتنا على فيسبوك' /tmp/pages-check.out
@@ -61,13 +62,15 @@ jobs:
           check "/admin/support.js?v=20261216-1"
           grep -q 'window.loadSupportAdmin' /tmp/pages-check.out
           check "/admin/social.js?v=20261224-3"
-          check "/css/style.css?v=20261227-media-publish-2"
+          check "/css/style.css?v=20261228-zawajbook-autoplay-1"
           check "/js/app.js?v=20261216-11"
           check "/js/card-preview.js?v=20261216-1"
           grep -q '20 بطاقة وهمية' /tmp/pages-check.out
           check "/js/account-center.js?v=20261224-2"
           check "/js/private-chat.js?v=20261224-2"
-          check "/js/social-community.js?v=20261228-zawajbook-publish-2"
+          check "/js/social-community.js?v=20261228-zawajbook-autoplay-1"
+          grep -q "IntersectionObserver" /tmp/pages-check.out
+          grep -q "data-video-sound" /tmp/pages-check.out
           check "/manifest.webmanifest"
           check "/sw.js"
           grep -q "zawaj-public-pwa-v106" /tmp/pages-check.out
