@@ -9,6 +9,7 @@ create table if not exists public.marriage_social_profile_view_events (
  check(viewer_id<>profile_id)
 );
 create index if not exists marriage_social_profile_view_events_viewer_day_idx on public.marriage_social_profile_view_events(viewer_id,view_day);
+create index if not exists marriage_social_profile_view_events_profile_idx on public.marriage_social_profile_view_events(profile_id);
 alter table public.marriage_social_profile_view_events enable row level security;
 revoke all on public.marriage_social_profile_view_events from anon,authenticated;
 CREATE OR REPLACE FUNCTION public.marriage_social_record_profile_view(p_profile_id uuid)
