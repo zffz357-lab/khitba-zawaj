@@ -54,7 +54,7 @@ jobs:
           grep -q "email!=='zffz357@gmail.com'" /tmp/pages-check.out
           grep -q "https://5etba-w-zawaj.devs.li/admin/" /tmp/pages-check.out
           grep -q "from('marriage_admins')" /tmp/pages-check.out
-          check "/admin/requests.js?v=20261216-1"
+          check "/admin/requests.js?v=20261228-review-publish-1"
           check "/admin/settings.js?v=20261216-2"
           check "/admin/announcements.js?v=20261216-2"
           grep -q 'updateAnnouncementsAdmin' /tmp/pages-check.out
