@@ -626,3 +626,64 @@ grant execute on function public.marriage_social_get_post_stats(uuid[]) to authe
 grant execute on function public.marriage_social_get_notifications() to authenticated;
 grant execute on function public.marriage_social_spin_women_vip_wheel() to authenticated;
 grant execute on function public.marriage_social_activate_wheel_vip() to authenticated;
+
+
+-- Keep automatic VIP cosmetic grants synchronized with active tier durations.
+CREATE OR REPLACE FUNCTION public.marriage_social_sync_vip_cosmetics()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_tier_rank integer:=0;
+  v_codes text[]:=array[]::text[];
+  v_item record;
+  v_item_rank integer;
+  v_item_expiry timestamptz;
+  v_auto_codes text[]:=array[
+    'vip-silver-frame','vip-silver-glow','vip-silver-name',
+    'vip-gold-frame','vip-gold-crown','vip-gold-glow','vip-gold-name',
+    'vip-royal-frame','vip-royal-crown','vip-royal-glow','vip-royal-name'
+  ];
+begin
+  with active as (
+    select coalesce(case p.tier when 'royal' then 3 when 'gold' then 2 when 'silver' then 1 end,1) as tier_rank
+    from public.marriage_vip_subscriptions s left join public.marriage_vip_packages p on p.id=s.package_id
+    where s.user_id=new.user_id and s.active=true and s.payment_status in ('paid','waived')
+      and s.starts_at<=now() and s.ends_at>now()
+  )
+  select coalesce(max(tier_rank),0) into v_tier_rank from active;
+
+  if v_tier_rank>=1 then v_codes:=v_codes||array['vip-silver-frame','vip-silver-glow','vip-silver-name']; end if;
+  if v_tier_rank>=2 then v_codes:=v_codes||array['vip-gold-frame','vip-gold-crown','vip-gold-glow','vip-gold-name']; end if;
+  if v_tier_rank>=3 then v_codes:=v_codes||array['vip-royal-frame','vip-royal-crown','vip-royal-glow','vip-royal-name']; end if;
+
+  update public.marriage_social_inventory i set equipped=false,expires_at=now()
+  from public.marriage_social_inventory_catalog c
+  where i.item_id=c.id and i.user_id=new.user_id and i.source='vip'
+    and c.code=any(v_auto_codes)
+    and (v_tier_rank=0 or not(c.code=any(v_codes)));
+
+  if v_tier_rank>0 then
+    for v_item in select id,code from public.marriage_social_inventory_catalog where code=any(v_codes) and active=true
+    loop
+      v_item_rank:=case when v_item.code like 'vip-royal-%' then 3 when v_item.code like 'vip-gold-%' then 2 else 1 end;
+      select max(s.ends_at) into v_item_expiry
+      from public.marriage_vip_subscriptions s left join public.marriage_vip_packages p on p.id=s.package_id
+      where s.user_id=new.user_id and s.active=true and s.payment_status in ('paid','waived')
+        and s.starts_at<=now() and s.ends_at>now()
+        and coalesce(case p.tier when 'royal' then 3 when 'gold' then 2 when 'silver' then 1 end,1)>=v_item_rank;
+
+      update public.marriage_social_inventory set expires_at=greatest(coalesce(expires_at,'-infinity'::timestamptz),v_item_expiry)
+      where user_id=new.user_id and item_id=v_item.id and source='vip' and (expires_at is null or expires_at>now());
+      if not found and not exists(select 1 from public.marriage_social_inventory i where i.user_id=new.user_id and i.item_id=v_item.id and (i.expires_at is null or i.expires_at>now())) then
+        insert into public.marriage_social_inventory(user_id,item_id,source,expires_at,equipped,display_on_profile)
+        values(new.user_id,v_item.id,'vip',v_item_expiry,false,false);
+      end if;
+    end loop;
+  end if;
+  return new;
+end;
+$function$
+
