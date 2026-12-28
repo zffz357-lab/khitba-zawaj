@@ -220,10 +220,8 @@ async function loadEntitlements(){
  const now=Date.now();trialActive=!!settings.trial_enabled&&now>=new Date(settings.trial_started_at).getTime()&&now<new Date(settings.trial_ends_at).getTime();
  const nowIso=new Date().toISOString();
  const [{data:subs},{data:memberVip},{data:testMode}]=await Promise.all([marriageDB.from('marriage_vip_subscriptions').select('id,package_id').eq('user_id',marriageUser.id).eq('active',true).in('payment_status',['paid','waived']).lte('starts_at',nowIso).gt('ends_at',nowIso),marriageDB.from('marriage_members').select('vip_men_access,vip_women_access').eq('user_id',marriageUser.id).maybeSingle(),marriageDB.rpc('marriage_social_is_test_mode')]);socialTestMode=!!testMode;
- const activeSubs=subs||[];vipFeatures={};vipTier='silver';
- if(activeSubs.some(x=>!x.package_id)){vipFeatures={};}
- else if(activeSubs.length){
-  const packageIds=[...new Set(activeSubs.map(x=>x.package_id).filter(Boolean))];
+ const activeSubs=subs||[],packageIds=[...new Set(activeSubs.map(x=>x.package_id).filter(Boolean))];vipFeatures={};vipTier='silver';
+ if(packageIds.length){
   const {data:plans,error:plansError}=await marriageDB.from('marriage_vip_packages').select('tier,feature_flags').in('id',packageIds);
   if(plansError||!plans?.length){vipFeatures={publish_text:false,publish_media:false,stories:false,comments:false,follow:false,browse_profiles:false,profile_visitors:false,vip_profile_details:false,view_vip_listings:false,advanced_search:false,priority_profile:false,exclusive_cosmetics:false};}
   else{const rank={silver:1,gold:2,royal:3};for(const plan of plans){if((rank[plan.tier]||0)>(rank[vipTier]||0))vipTier=plan.tier;for(const [key,value] of Object.entries(plan.feature_flags||{})){vipFeatures[key]=!!vipFeatures[key]||value===true;}}}
